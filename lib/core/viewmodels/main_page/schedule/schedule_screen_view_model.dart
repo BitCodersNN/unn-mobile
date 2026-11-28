@@ -32,10 +32,12 @@ class ScheduleScreenViewModel extends BaseViewModel
   final OnlineRequestService _onlineRequestService;
 
   Future<void>? _initialization;
+  bool _lastCanExport = false;
 
   IdType get selectedUser => _selectedUser;
   set selectedUser(IdType value) {
     _selectedUser = value;
+    _lastCanExport = canExport;
     notifyListeners();
   }
 
@@ -83,7 +85,9 @@ class ScheduleScreenViewModel extends BaseViewModel
   @override
   void dispose() {
     for (final model in modelsByType.values) {
-      model.dispose();
+      model
+        ..removeListener(_syncExportAvailability)
+        ..dispose();
     }
     super.dispose();
   }
@@ -102,10 +106,20 @@ class ScheduleScreenViewModel extends BaseViewModel
         _searchHistoryService,
         _offlineScheduleService,
         _onlineRequestService,
-      );
+      )..addListener(_syncExportAvailability);
     }
+    _lastCanExport = canExport;
     notifyListeners();
     await refreshTab();
+  }
+
+  void _syncExportAvailability() {
+    final next = canExport;
+    if (next == _lastCanExport) {
+      return;
+    }
+    _lastCanExport = next;
+    notifyListeners();
   }
 
   Future<void> refreshTab() async {

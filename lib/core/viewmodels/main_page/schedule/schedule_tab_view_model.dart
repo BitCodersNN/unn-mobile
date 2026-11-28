@@ -98,6 +98,7 @@ class ScheduleTabViewModel extends BaseViewModel {
       needsDefaultIdRefresh = false;
       return;
     }
+    final previousDefaultId = defaultId;
     if (_userType == IdType.group && profile is StudentData) {
       final groupId = await _onlineRequestService.execute(
         () => _searchIdService.findIdOnPortal(
@@ -121,6 +122,9 @@ class ScheduleTabViewModel extends BaseViewModel {
         defaultId = currentUserId?.id;
         needsDefaultIdRefresh = defaultId == null;
       }
+    }
+    if (defaultId != previousDefaultId) {
+      notifyListeners();
     }
   }
 
@@ -291,16 +295,20 @@ class ScheduleTabViewModel extends BaseViewModel {
     } while (_refreshRequested && !disposed);
   }
 
+  void _updateSearchSelection({String? id, String? name}) {
+    selectedId = id;
+    foundName = name;
+    notifyListeners();
+  }
+
   Future<void> applySearchSuggestion(ScheduleSearchSuggestionItem s) async {
-    selectedId = s.id;
-    foundName = s.label;
+    _updateSearchSelection(id: s.id, name: s.label);
     await _searchHistoryService.pushToHistory(_userType, s);
     await refresh();
   }
 
   Future<void> clearSearch() async {
-    selectedId = null;
-    foundName = null;
+    _updateSearchSelection();
     await refresh();
   }
 
