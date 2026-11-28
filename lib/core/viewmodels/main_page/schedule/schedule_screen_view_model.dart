@@ -32,10 +32,12 @@ class ScheduleScreenViewModel extends BaseViewModel
   final OnlineRequestService _onlineRequestService;
 
   Future<void>? _initialization;
+  bool _lastCanExport = false;
 
   IdType get selectedUser => _selectedUser;
   set selectedUser(IdType value) {
     _selectedUser = value;
+    _lastCanExport = canExport;
     notifyListeners();
   }
 
@@ -57,6 +59,8 @@ class ScheduleScreenViewModel extends BaseViewModel
   ScheduleTabViewModel? get currentTab => modelsByType[selectedUser];
 
   bool get canExport => currentTab?.hasAnyId ?? false;
+
+  bool get isExportUsingRaspFallback => currentTab?.usesRaspSchedule ?? false;
 
   int get weekNumber {
     final monday = selectedWeek.start;
@@ -81,7 +85,9 @@ class ScheduleScreenViewModel extends BaseViewModel
   @override
   void dispose() {
     for (final model in modelsByType.values) {
-      model.dispose();
+      model
+        ..removeListener(_syncExportAvailability)
+        ..dispose();
     }
     super.dispose();
   }
@@ -100,10 +106,20 @@ class ScheduleScreenViewModel extends BaseViewModel
         _searchHistoryService,
         _offlineScheduleService,
         _onlineRequestService,
-      );
+      )..addListener(_syncExportAvailability);
     }
+    _lastCanExport = canExport;
     notifyListeners();
     await refreshTab();
+  }
+
+  void _syncExportAvailability() {
+    final next = canExport;
+    if (next == _lastCanExport) {
+      return;
+    }
+    _lastCanExport = next;
+    notifyListeners();
   }
 
   Future<void> refreshTab() async {
@@ -137,23 +153,31 @@ class ScheduleScreenViewModel extends BaseViewModel
       _exportScheduleService.requestCalendarPermission();
 
   Future<bool> exportSchedule(DateTimeRangeType type) async {
+    final tab = currentTab;
+    if (tab == null) {
+      return false;
+    }
+
     final range = type.getRange(
       startDate: selectedWeek.start,
       referenceDate: selectedWeek.end,
     );
 
-    final exportScheduleFilter = currentTab?.searchFilter?.copyWith(
-      dateTimeRange: range,
-    );
-
+    final exportScheduleFilter = await tab.resolveExportFilter(range);
     if (exportScheduleFilter == null) {
       return false;
     }
 
-    final res = await _exportScheduleService.exportSchedule(
-      exportScheduleFilter,
-    );
-    return res == ExportScheduleResult.success;
+    return _tryExport(exportScheduleFilter);
+  }
+
+  Future<bool> _tryExport(ScheduleFilter filter) async {
+    try {
+      return await _exportScheduleService.exportSchedule(filter) ==
+          ExportScheduleResult.success;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future openSettingsWindow() async {
