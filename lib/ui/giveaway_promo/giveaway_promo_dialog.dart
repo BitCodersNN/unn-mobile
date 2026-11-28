@@ -5,8 +5,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:unn_mobile/core/misc/giveaway_promo/giveaway_promo_manager.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
+import 'package:unn_mobile/core/misc/hex_color.dart';
 import 'package:unn_mobile/core/models/giveaway_promo/announcement_catalog.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/giveaway_promo/giveaway_promo_view_model.dart';
 import 'package:unn_mobile/ui/giveaway_promo/f1_car_painter.dart';
@@ -506,10 +508,10 @@ class _GiveawayCard extends StatelessWidget {
                             ),
                   ),
                   SizedBox(height: isCompact ? 6 : 8),
-                  Text(
-                    model.body,
+                  HtmlWidget(
+                    model.htmlBody,
                     key: const ValueKey('giveaway_body'),
-                    style:
+                    textStyle:
                         (isCompact
                                 ? theme.textTheme.bodySmall
                                 : theme.textTheme.bodyMedium)
@@ -517,6 +519,10 @@ class _GiveawayCard extends StatelessWidget {
                               height: isCompact ? 1.35 : 1.45,
                               color: colors.onSurfaceVariant,
                             ),
+                    customStylesBuilder: (element) => element.localName == 'a'
+                        ? {'color': '#${colors.primary.toHexRgb()}'}
+                        : null,
+                    onTapUrl: model.openLink,
                   ),
                   if (model.images.isNotEmpty) ...[
                     SizedBox(height: isCompact ? 8 : 14),

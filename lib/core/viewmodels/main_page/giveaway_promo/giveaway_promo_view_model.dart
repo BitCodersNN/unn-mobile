@@ -46,6 +46,7 @@ class GiveawayPromoViewModel extends BaseViewModel {
   static const wheelspinHapticStep = 0.032;
   static const f1TowDuration = Duration(milliseconds: 3600);
   static const defaultAnimationDuration = Duration(milliseconds: 420);
+  static const _allowedLinkSchemes = {'http', 'https', 'tg', 'mailto'};
 
   final AnnouncementCategory category;
   final AnnouncementAnimation animation;
@@ -104,6 +105,8 @@ class GiveawayPromoViewModel extends BaseViewModel {
 
   bool get isClosing => _closing;
 
+  String get htmlBody => body.replaceAll('\r\n', '\n').replaceAll('\n', '<br>');
+
   void notifyShown() {
     if (_shownNotified) {
       return;
@@ -131,6 +134,13 @@ class GiveawayPromoViewModel extends BaseViewModel {
       _nextWheelspinHapticT += wheelspinHapticStep;
     } while (_nextWheelspinHapticT <= t &&
         _nextWheelspinHapticT <= wheelspinEnd);
+    return true;
+  }
+
+  Future<bool> openLink(String url) async {
+    if (_isAllowedLinkUrl(url)) {
+      await _tryOpenUrl(url);
+    }
     return true;
   }
 
@@ -245,6 +255,14 @@ class GiveawayPromoViewModel extends BaseViewModel {
     );
   }
 
+  Future<bool> _tryOpenUrl(String url) async {
+    try {
+      return await onOpenUrl(url);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> _tryPerformAction() async {
     try {
       return await _performAction();
@@ -268,6 +286,21 @@ class GiveawayPromoViewModel extends BaseViewModel {
       _dismissNotified = true;
       unawaited(Future<void>.sync(() => onDismissed?.call()));
     }
+  }
+
+  static bool _isAllowedLinkUrl(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null || !uri.hasScheme) {
+      return false;
+    }
+    final scheme = uri.scheme.toLowerCase();
+    if (!_allowedLinkSchemes.contains(scheme)) {
+      return false;
+    }
+    if (scheme == 'http' || scheme == 'https') {
+      return uri.host.isNotEmpty;
+    }
+    return uri.host.isNotEmpty || uri.path.isNotEmpty || uri.query.isNotEmpty;
   }
 
   static String? _trimOrNull(String? value) {
