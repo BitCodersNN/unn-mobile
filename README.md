@@ -139,6 +139,7 @@
 Приложение написано на **Flutter / Dart** с использованием архитектуры **MVVM**, навигации **GoRouter**, DI через **Injector** и аналитики/отчётов о сбоях **Firebase**.
 
 - 🛠️ **[Инструкция по сборке, настройке Firebase и flavors](docs/BUILDING.md)**
+- 🤝 **[Руководство по участию в разработке (Contributing)](CONTRIBUTING.md)**
 - 📖 **[Документация проекта (Wiki)](https://github.com/BitCodersNN/unn-mobile/wiki)**
 - 🐛 **[Сообщить об ошибке или предложить идею](https://github.com/BitCodersNN/unn-mobile/issues)**
 
