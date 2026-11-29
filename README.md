@@ -163,12 +163,3 @@
 - **Участвовали ранее**: Соколова Дарья, Ванюшкин Дмитрий, Паймухин Виталий
 
 ---
-
-<!--
-SEO-ЗАМЕТКА ДЛЯ НАСТРОЕК РЕПОЗИТОРИЯ GITHUB (Settings -> About):
-Description:
-Неофициальное мобильное приложение для Портала ННГУ (UNN Portal / UNN Mobile): расписание занятий, живая лента, чаты, зачётная книжка, учебный план, материалы и справки онлайн.
-
-Topics:
-unn, unn-portal, unn-mobile, nngu, lobachevsky-university, russia-university, student-app, flutter, dart, android, ios
--->
