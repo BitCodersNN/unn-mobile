@@ -5,7 +5,7 @@
     <img
       width="180"
       src="docs/assets/logo-light.png"
-      alt="Логотип UNN Mobile — Студенческий Хаб для ННГУ"
+      alt="Логотип Студенческого Хаба для ННГУ (UNN Mobile)"
     />
   </picture>
 
@@ -18,7 +18,7 @@
   [![License](https://img.shields.io/github/license/BitCodersNN/unn-mobile?style=flat-square&color=blue)](LICENSE)
   [![GitHub Downloads](https://img.shields.io/github/downloads/BitCodersNN/unn-mobile/total?style=flat-square&label=GitHub%20Releases&color=24292e)](https://github.com/BitCodersNN/unn-mobile/releases)
   [![RuStore](https://img.shields.io/badge/RuStore-6000%2B%20%E2%98%854.6-0077FF?style=flat-square)](https://www.rustore.ru/catalog/app/ru.unn.unn_mobile)
-  [![Google Play](https://img.shields.io/badge/Google%20Play-Open%20Testing-34A853?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=ru.bitcodersnn.unnstudenthub)
+  [![Google Play](https://img.shields.io/badge/Google%20Play-Download-34A853?style=flat-square&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=ru.bitcodersnn.unnstudenthub)
   [![Telegram](https://img.shields.io/badge/Telegram-@unn__mobile-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/unn_mobile)
 </div>
 
@@ -28,7 +28,7 @@
 <p align="center">
   <img
     src="docs/screenshots/banner.png"
-    alt="UNN Mobile — Студенческий Хаб для ННГУ: экраны расписания и зачётной книжки"
+    alt="Студенческий Хаб для ННГУ (UNN Mobile): экраны расписания и зачётной книжки"
     width="100%"
   />
 </p>
@@ -69,9 +69,10 @@
 
 ### 📰 Живая лента
 - Чтение всех постов портала, включая важные и закреплённые объявления, поиск по постам, реакции на посты, счётчик просмотров и список просмотревших.
+- Подтверждение прочтения важных постов, а также закрепление и открепление постов.
 - Комментарии с настройкой порядка отображения (сначала новые / сначала старые), реакции на комментарии.
 - Просмотр вложенных изображений и файлов, переход в профили авторов и комментаторов.
-- Кнопка «Поделиться» для поста
+- Кнопка «Поделиться» для поста.
 
 ### 💬 Чаты и сообщения
 - Список диалогов со счётчиком непрочитанных и поиск по чатам и пользователям.
@@ -115,10 +116,10 @@
 
 ## Установка
 
-Выберите удобный способ установки **UNN Mobile**:
+Выберите удобный способ установки **Студенческого Хаба для ННГУ**:
 
 - **Android — RuStore**: [Скачать из RuStore](https://www.rustore.ru/catalog/app/ru.unn.unn_mobile)
-- **Android — Google Play**: [Открыть в Google Play](https://play.google.com/store/apps/details?id=ru.bitcodersnn.unnstudenthub) *(сейчас доступно в открытом тестировании; публикация в релиз запланирована с версии `0.7.0`)*
+- **Android — Google Play**: [Скачать из Google Play](https://play.google.com/store/apps/details?id=ru.bitcodersnn.unnstudenthub)
 - **Android (APK) и iOS (IPA) — GitHub Releases**: [Скачать последнюю версию](https://github.com/BitCodersNN/unn-mobile/releases)
   - Подробная инструкция по установке `.ipa` на iOS доступна в нашем [Telegram-канале](https://t.me/unn_mobile/25).
 
@@ -129,7 +130,7 @@
 Приложением ежедневно пользуются студенты, преподаватели и сотрудники ННГУ:
 
 - **RuStore**: более **6 000** скачиваний | ⭐ **4.6 / 5** на основе **53** оценок ([смотреть отзывы](https://www.rustore.ru/catalog/app/ru.unn.unn_mobile)).
-- **Google Play**: публикация в релиз запланирована с версии `0.7.0` (сейчас доступно в режиме открытого тестирования).
+- **Google Play**: доступно для Android ([страница в Google Play](https://play.google.com/store/apps/details?id=ru.bitcodersnn.unnstudenthub)).
 
 ---
 
