@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
+import 'package:unn_mobile/ui/widgets/route_back_scope.dart';
 
 typedef GradeDetailsCallback = void Function(
   BuildContext context,
@@ -45,6 +46,7 @@ class _GradeDetailsPopoverState extends State<GradeDetailsPopover>
   Rect? _anchor;
   ScrollPosition? _scrollPosition;
   Rect? _viewportBounds;
+  VoidCallback? _unregisterBack;
   int _openVersion = 0;
 
   @override
@@ -58,9 +60,15 @@ class _GradeDetailsPopoverState extends State<GradeDetailsPopover>
 
   void _onAnimationStatus(AnimationStatus status) {
     if (status == AnimationStatus.dismissed) {
+      _removeBackHandler();
       _portal.hide();
       setState(() => _selected = null);
     }
+  }
+
+  void _removeBackHandler() {
+    _unregisterBack?.call();
+    _unregisterBack = null;
   }
 
   Future<void> _closeDetails() async {
@@ -132,12 +140,17 @@ class _GradeDetailsPopoverState extends State<GradeDetailsPopover>
       _anchor = anchor;
       _viewportBounds = viewportBounds;
     });
+    _unregisterBack ??= RootRouteBackScope.registerBranchOverlay(
+      context,
+      _closeDetails,
+    );
     _portal.show();
     _animation.forward();
   }
 
   @override
   void dispose() {
+    _removeBackHandler();
     _scrollPosition?.removeListener(_closeDetails);
     _animation
       ..removeStatusListener(_onAnimationStatus)

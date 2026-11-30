@@ -12,6 +12,7 @@ import 'package:unn_mobile/ui/views/main_page/tab_bar/tab_bar_context_menu_sessi
 import 'package:unn_mobile/ui/views/main_page/tab_bar/tab_bar_drag_feedback.dart';
 import 'package:unn_mobile/ui/views/main_page/tab_bar/tab_bar_gesture_detector.dart';
 import 'package:unn_mobile/ui/views/main_page/tab_bar/tab_bar_item_content.dart';
+import 'package:unn_mobile/ui/widgets/route_back_scope.dart';
 
 Future<TabBarContextMenuResult?> showTabBarContextMenu(
   BuildContext context, {
@@ -23,7 +24,10 @@ Future<TabBarContextMenuResult?> showTabBarContextMenu(
   final overlay = Navigator.of(context, rootNavigator: true).overlay!;
   final themes = InheritedTheme.capture(from: context, to: overlay.context);
   late final OverlayEntry entry;
-  LocalHistoryEntry? history;
+  final unregisterBack = RootRouteBackScope.registerRootOverlay(
+    context,
+    session.cancel,
+  );
   TabBarContextMenuResult? dismissedResult;
   bool removed = false;
   void removeOverlay() {
@@ -31,7 +35,7 @@ Future<TabBarContextMenuResult?> showTabBarContextMenu(
       return;
     }
     removed = true;
-    history?.remove();
+    unregisterBack();
     entry
       ..remove()
       ..dispose();
@@ -54,8 +58,6 @@ Future<TabBarContextMenuResult?> showTabBarContextMenu(
       ),
     ),
   );
-  history = LocalHistoryEntry(onRemove: session.cancel);
-  ModalRoute.of(context)?.addLocalHistoryEntry(history);
   overlay.insert(entry);
   return completion.future;
 }
