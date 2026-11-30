@@ -32,11 +32,9 @@ Future<void> pruneLoadingPageLogoCache(
   folder: _logoFolder,
   keep: [
     for (final fileName in resource.data.logoPaths)
-      if (resolveLoadingPageLogoCachePath(
-            fileName,
-            revision: resource.sha ?? GitPath.branch,
-          )
-          case final path?)
-        path,
+      ?resolveLoadingPageLogoCachePath(
+        fileName,
+        revision: resource.sha ?? GitPath.branch,
+      ),
   ],
 );

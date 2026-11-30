@@ -74,8 +74,7 @@ class AnnouncementCatalogCacheProvider
         folder: GitPath.announcements.directory,
         keep: [
           for (final imagePath in imagePaths)
-            if (resolveAnnouncementImageCachePath(imagePath) case final path?)
-              path,
+            ?resolveAnnouncementImageCachePath(imagePath),
         ],
       );
 
