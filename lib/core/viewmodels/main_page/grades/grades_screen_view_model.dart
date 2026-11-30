@@ -161,8 +161,8 @@ class GradesScreenViewModel extends BaseViewModel {
       _onlineRequestService.executeAuthorized(() async {
         final gradeBook = await _gradeBookService.getGradeBook();
         if (gradeBook != null) {
-          await _markBySubjectProvider.saveData(gradeBook);
+          await _markBySubjectProvider.saveGradeBook(gradeBook);
         }
         return gradeBook;
-      }, offline: _markBySubjectProvider.getData);
+      }, offline: _markBySubjectProvider.readGradeBook);
 }
