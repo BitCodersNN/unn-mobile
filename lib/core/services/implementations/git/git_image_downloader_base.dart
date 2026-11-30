@@ -23,11 +23,14 @@ abstract class GitImageDownloaderBase {
   GitPath get gitPath;
 
   @protected
-  GitImageCachePath? resolveCachePath(String fileName);
+  GitImageCachePath? resolveCachePath(String fileName, {String? revision});
 
-  Future<File?> getValidatedCachedFile(String fileName) async {
+  Future<File?> getValidatedCachedFile(
+    String fileName, {
+    String? revision,
+  }) async {
     try {
-      return await _getValidatedCachedFile(fileName);
+      return await _getValidatedCachedFile(fileName, revision: revision);
     } catch (error, stack) {
       logger.logError(error, stack);
       return null;
@@ -37,9 +40,14 @@ abstract class GitImageDownloaderBase {
   Future<File?> downloadAndValidateFile(
     String fileName, {
     required String revision,
+    Future<File?> Function()? readFallbackCache,
   }) async {
     try {
-      return await _downloadAndValidateFile(fileName, revision);
+      return await _downloadAndValidateFile(
+        fileName,
+        revision,
+        readFallbackCache,
+      );
     } catch (error, stack) {
       logger.logError(error, stack);
       return null;
@@ -57,27 +65,28 @@ abstract class GitImageDownloaderBase {
     return results.any((file) => file == null) ? null : results.cast<File>();
   }
 
-  Future<File?> _getValidatedCachedFile(String fileName) async {
-    final location = await _resolveLocalLocation(fileName);
+  Future<File?> _getValidatedCachedFile(
+    String fileName, {
+    String? revision,
+  }) async {
+    final location = await _resolveLocalLocation(fileName, revision: revision);
     if (location == null) {
       return null;
     }
-    return _validatedFile(
-      File(p.join(location.basePath, location.folder, location.name)),
-    );
+    return _validatedFile(location.file);
   }
 
   Future<File?> _downloadAndValidateFile(
     String fileName,
     String revision,
+    Future<File?> Function()? readFallbackCache,
   ) async {
-    final location = await _resolveLocalLocation(fileName);
+    final location = await _resolveLocalLocation(fileName, revision: revision);
     if (location == null) {
       return null;
     }
-    final cached = await _validatedFile(
-      File(p.join(location.basePath, location.folder, location.name)),
-    );
+    final cached =
+        await _validatedFile(location.file) ?? await readFallbackCache?.call();
     if (cached != null) {
       return cached;
     }
@@ -90,9 +99,11 @@ abstract class GitImageDownloaderBase {
     return downloaded == null ? null : _validatedFile(downloaded);
   }
 
-  Future<({String basePath, String folder, String name})?>
-  _resolveLocalLocation(String fileName) async {
-    final path = resolveCachePath(fileName);
+  Future<({String folder, File file})?> _resolveLocalLocation(
+    String fileName, {
+    String? revision,
+  }) async {
+    final path = resolveCachePath(fileName, revision: revision);
     if (path == null) {
       return null;
     }
@@ -100,7 +111,10 @@ abstract class GitImageDownloaderBase {
     if (basePath == null) {
       return null;
     }
-    return (basePath: basePath, folder: path.folder, name: path.name);
+    return (
+      folder: path.folder,
+      file: File(p.join(basePath, path.folder, path.name)),
+    );
   }
 
   Future<File?> _validatedFile(File file) async {

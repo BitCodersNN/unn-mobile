@@ -15,6 +15,7 @@ class GitResourceRepositoryImpl<T> implements GitResourceRepository<T> {
   final LastCommitShaService _shaService;
   final LoggerService _logger;
   final bool Function(Object?) _needsRefresh;
+  final Future<void>? Function(CachedGitResource<Object?>) _onCacheUpdated;
   Future<CachedGitResource<T>?>? _refreshing;
 
   GitResourceRepositoryImpl(
@@ -23,7 +24,10 @@ class GitResourceRepositoryImpl<T> implements GitResourceRepository<T> {
     this._shaService,
     this._logger, {
     bool Function(T)? needsRefresh,
-  }) : _needsRefresh = ((data) => needsRefresh?.call(data as T) ?? false);
+    Future<void> Function(CachedGitResource<T>)? onCacheUpdated,
+  }) : _needsRefresh = ((data) => needsRefresh?.call(data as T) ?? false),
+       _onCacheUpdated = ((resource) =>
+           onCacheUpdated?.call(resource as CachedGitResource<T>));
 
   @override
   Future<CachedGitResource<T>?> get() async {
@@ -67,6 +71,11 @@ class GitResourceRepositoryImpl<T> implements GitResourceRepository<T> {
     }
     final updated = CachedGitResource(data: data, sha: sha);
     await _cache.saveData(updated);
+    try {
+      await _onCacheUpdated(updated);
+    } catch (error, stack) {
+      _logger.logError(error, stack);
+    }
     return updated;
   }
 }

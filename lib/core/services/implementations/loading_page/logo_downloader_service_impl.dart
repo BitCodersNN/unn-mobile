@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
 import 'package:unn_mobile/core/misc/git/git_image_cache_path.dart';
+import 'package:unn_mobile/core/misc/loading_page/loading_page_logo_cache.dart';
 import 'package:unn_mobile/core/services/implementations/git/git_image_downloader_base.dart';
 import 'package:unn_mobile/core/services/interfaces/loading_page/logo_downloader_service.dart';
 
@@ -16,18 +17,16 @@ class LogoDownloaderServiceImpl extends GitImageDownloaderBase
   GitPath get gitPath => GitPath.loadingScreen;
 
   @override
-  GitImageCachePath? resolveCachePath(String fileName) =>
-      resolveGitImageCachePath(
-        fileName,
-        resolveFolder: (segments) =>
-            segments.length >= 2 && segments.first == 'logos'
-            ? segments.take(segments.length - 1).join('/')
-            : null,
-      );
+  GitImageCachePath? resolveCachePath(String fileName, {String? revision}) =>
+      resolveLoadingPageLogoCachePath(fileName, revision: revision);
 
   @override
   Future<File?> downloadFile(String fileName, {required String revision}) =>
-      downloadAndValidateFile(fileName, revision: revision);
+      downloadAndValidateFile(
+        fileName,
+        revision: revision,
+        readFallbackCache: () => getValidatedCachedFile(fileName),
+      );
 
   @override
   Future<List<File>?> downloadFiles({

@@ -26,12 +26,14 @@ import 'package:unn_mobile/core/misc/git/git_folder.dart';
 import 'package:unn_mobile/core/misc/giveaway_promo/announcement_environment_provider.dart';
 import 'package:unn_mobile/core/misc/giveaway_promo/giveaway_promo_manager.dart';
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
+import 'package:unn_mobile/core/misc/loading_page/loading_page_logo_cache.dart';
 import 'package:unn_mobile/core/misc/schedule_activity/schedule_activity_platform.dart';
 import 'package:unn_mobile/core/misc/user/current_user_sync_storage.dart';
 import 'package:unn_mobile/core/models/about/authors_catalog.dart';
 import 'package:unn_mobile/core/models/birthday/birthday_greeting_catalog.dart';
 import 'package:unn_mobile/core/models/common/online_status_data.dart';
 import 'package:unn_mobile/core/models/feed/blog_post_type.dart';
+import 'package:unn_mobile/core/models/git/cached_git_resource.dart';
 import 'package:unn_mobile/core/models/giveaway_promo/announcement_catalog.dart';
 import 'package:unn_mobile/core/models/loading_page/loading_page_catalog.dart';
 import 'package:unn_mobile/core/providers/implementations/authorisation/authorisation_data_provider_impl.dart';
@@ -238,6 +240,7 @@ void registerDependencies() {
     required JsonMap Function(T data) toJson,
     GitResourceSource<T>? source,
     bool Function(T)? needsRefresh,
+    Future<void> Function(CachedGitResource<T>)? onCacheUpdated,
   }) {
     injector.registerSingleton<GitResourceRepository<T>>(
       () => GitResourceRepositoryImpl(
@@ -257,6 +260,7 @@ void registerDependencies() {
         get<LastCommitShaService>(),
         get<LoggerService>(),
         needsRefresh: needsRefresh,
+        onCacheUpdated: onCacheUpdated,
       ),
     );
   }
@@ -895,6 +899,7 @@ void registerDependencies() {
     cacheKey: GitResourceCacheKeys.loadingPages,
     toJson: (catalog) => catalog.toJson(),
     needsRefresh: (catalog) => !catalog.isCurrentFormat,
+    onCacheUpdated: pruneLoadingPageLogoCache,
     source: LoadingPageResourceSource(
       get<GitConfigService>(),
       get<LogoDownloaderService>(),

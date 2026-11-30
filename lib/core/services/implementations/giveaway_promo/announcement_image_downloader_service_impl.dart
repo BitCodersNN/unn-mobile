@@ -17,7 +17,7 @@ class AnnouncementImageDownloaderServiceImpl extends GitImageDownloaderBase
   GitPath get gitPath => GitPath.announcements;
 
   @override
-  GitImageCachePath? resolveCachePath(String fileName) =>
+  GitImageCachePath? resolveCachePath(String fileName, {String? revision}) =>
       resolveAnnouncementImageCachePath(fileName);
 
   @override
