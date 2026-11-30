@@ -139,6 +139,9 @@ class AnnouncementItem {
     );
   }
 
+  bool appliesTo(AnnouncementEnvironment environment) =>
+      enabled && target.matches(environment);
+
   static String? _parseBadge(JsonMap json, AnnouncementCategory category) {
     if (!json.containsKey(AnnouncementJsonKeys.badge)) {
       return category.defaultBadge;

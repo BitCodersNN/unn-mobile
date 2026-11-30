@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:unn_mobile/core/constants/regular_expressions.dart';
@@ -26,6 +27,20 @@ class AnnouncementEnvironment {
     this.flavor = '',
     this.userType,
   });
+
+  String get cacheScope => jsonEncode([
+    appVersion,
+    buildNumber,
+    isTesting,
+    storeName,
+    platform,
+    flavor,
+    for (final role in [
+      AnnouncementUserType.student,
+      AnnouncementUserType.employee,
+    ])
+      if (role.matches(userType)) role.value,
+  ]);
 }
 
 class AnnouncementTarget {

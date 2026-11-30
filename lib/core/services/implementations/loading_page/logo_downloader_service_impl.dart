@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
+import 'package:unn_mobile/core/misc/git/git_image_cache_path.dart';
 import 'package:unn_mobile/core/services/implementations/git/git_image_downloader_base.dart';
 import 'package:unn_mobile/core/services/interfaces/loading_page/logo_downloader_service.dart';
 
@@ -15,12 +16,14 @@ class LogoDownloaderServiceImpl extends GitImageDownloaderBase
   GitPath get gitPath => GitPath.loadingScreen;
 
   @override
-  String? resolveDownloadFolder(List<String> segments) {
-    if (segments.length < 2 || segments.first != 'logos') {
-      return null;
-    }
-    return segments.take(segments.length - 1).join('/');
-  }
+  GitImageCachePath? resolveCachePath(String fileName) =>
+      resolveGitImageCachePath(
+        fileName,
+        resolveFolder: (segments) =>
+            segments.length >= 2 && segments.first == 'logos'
+            ? segments.take(segments.length - 1).join('/')
+            : null,
+      );
 
   @override
   Future<File?> downloadFile(String fileName, {required String revision}) =>

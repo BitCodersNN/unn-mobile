@@ -4,6 +4,7 @@
 import 'dart:convert';
 
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
+import 'package:unn_mobile/core/misc/requests/serial_task_queue.dart';
 import 'package:unn_mobile/core/models/giveaway_promo/announcement_catalog.dart';
 import 'package:unn_mobile/core/providers/interfaces/giveaway_promo/giveaway_promo_provider.dart';
 import 'package:unn_mobile/core/services/interfaces/common/storage_service.dart';
@@ -15,11 +16,15 @@ class _GiveawayPromoProviderKeys {
 
 class GiveawayPromoProviderImpl implements GiveawayPromoProvider {
   final StorageService _storage;
+  final _queue = SerialTaskQueue();
 
   GiveawayPromoProviderImpl(this._storage);
 
   @override
-  Future<Map<String, AnnouncementUserState>> getStates() async {
+  Future<Map<String, AnnouncementUserState>> getStates() =>
+      _queue.run(_readStates);
+
+  Future<Map<String, AnnouncementUserState>> _readStates() async {
     final raw = await _storage.read(key: _GiveawayPromoProviderKeys.states);
     if (raw == null || raw.isEmpty) {
       return {};
@@ -28,32 +33,31 @@ class GiveawayPromoProviderImpl implements GiveawayPromoProvider {
   }
 
   @override
-  Future<AnnouncementUserState> getState(String announcementId) async =>
-      (await getStates())[announcementId] ?? const AnnouncementUserState();
-
-  @override
-  Future<void> saveState(
+  Future<void> updateState(
     String announcementId,
-    AnnouncementUserState state,
-  ) async {
-    final states = await getStates();
-    states[announcementId] = state;
+    AnnouncementUserState Function(AnnouncementUserState) update, {
+    bool rememberAsLastPicked = false,
+  }) => _queue.run(() async {
+    final states = await _readStates();
+    final current = states[announcementId] ?? const AnnouncementUserState();
+    states[announcementId] = update(current);
     await _storage.write(
       key: _GiveawayPromoProviderKeys.states,
       value: jsonEncode({
         for (final entry in states.entries) entry.key: entry.value.toJson(),
       }),
     );
-  }
+    if (rememberAsLastPicked) {
+      await _storage.write(
+        key: _GiveawayPromoProviderKeys.lastPickedId,
+        value: announcementId,
+      );
+    }
+  });
 
   @override
-  Future<String?> getLastPickedId() =>
-      _storage.read(key: _GiveawayPromoProviderKeys.lastPickedId);
-
-  @override
-  Future<void> saveLastPickedId(String announcementId) => _storage.write(
-    key: _GiveawayPromoProviderKeys.lastPickedId,
-    value: announcementId,
+  Future<String?> getLastPickedId() => _queue.run(
+    () => _storage.read(key: _GiveawayPromoProviderKeys.lastPickedId),
   );
 
   Map<String, AnnouncementUserState> _decodeStates(String raw) {

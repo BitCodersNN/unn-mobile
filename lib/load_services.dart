@@ -23,6 +23,7 @@ import 'package:unn_mobile/core/misc/app_open_tracker.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/misc/birthday/birthday_greeting_manager.dart';
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
+import 'package:unn_mobile/core/misc/giveaway_promo/announcement_environment_provider.dart';
 import 'package:unn_mobile/core/misc/giveaway_promo/giveaway_promo_manager.dart';
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
 import 'package:unn_mobile/core/misc/schedule_activity/schedule_activity_platform.dart';
@@ -40,6 +41,7 @@ import 'package:unn_mobile/core/providers/implementations/common/message_ignored
 import 'package:unn_mobile/core/providers/implementations/feed/blog_post_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/feed/last_feed_load_date_time_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/git/git_resource_cache_provider_impl.dart';
+import 'package:unn_mobile/core/providers/implementations/giveaway_promo/announcement_catalog_cache_provider.dart';
 import 'package:unn_mobile/core/providers/implementations/giveaway_promo/giveaway_promo_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/grade_book/mark_by_subject_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/main_page/menu_order_provider_impl.dart';
@@ -299,6 +301,9 @@ void registerDependencies() {
     ..registerSingleton<GiveawayPromoProvider>(
       () => GiveawayPromoProviderImpl(get<StorageService>()),
     )
+    ..registerSingleton<AnnouncementEnvironmentProvider>(
+      () => AnnouncementEnvironmentProvider(get<CurrentUserSyncStorage>()),
+    )
     ..registerSingleton<GiveawayPromoManager>(
       () => GiveawayPromoManager(
         get<GiveawayPromoProvider>(),
@@ -306,6 +311,7 @@ void registerDependencies() {
         get<GitResourceRepository<AnnouncementCatalog>>(),
         get<AnnouncementImageDownloaderService>(),
         get<CurrentUserSyncStorage>(),
+        environmentProvider: get<AnnouncementEnvironmentProvider>(),
       ),
     )
     // =========================================================================
@@ -906,16 +912,31 @@ void registerDependencies() {
     cacheKey: GitResourceCacheKeys.birthday,
     toJson: (catalog) => catalog.toJson(),
   );
-  registerGitResource<AnnouncementCatalog>(
-    GitPath.announcements,
-    AnnouncementCatalog.fromJson,
-    cacheKey: GitResourceCacheKeys.announcements,
-    toJson: (catalog) => catalog.toJson(),
-    source: AnnouncementResourceSource(
-      get<GitConfigService>(),
-      get<AnnouncementImageDownloaderService>(),
-    ),
-  );
+  injector.registerSingleton<GitResourceRepository<AnnouncementCatalog>>(() {
+    final environment = get<AnnouncementEnvironmentProvider>();
+    final logger = get<LoggerService>();
+    return GitResourceRepositoryImpl(
+      AnnouncementCatalogCacheProvider(
+        GitResourceCacheProviderImpl(
+          get<StorageService>(),
+          logger,
+          AnnouncementCatalog.fromJson,
+          key: GitResourceCacheKeys.announcements,
+          toJson: (catalog) => catalog.toJson(),
+        ),
+        environment,
+        logger,
+      ),
+      AnnouncementResourceSource(
+        get<GitConfigService>(),
+        get<AnnouncementImageDownloaderService>(),
+        environment,
+      ),
+      get<LastCommitShaService>(),
+      logger,
+      needsRefresh: (catalog) => catalog.cacheScope == null,
+    );
+  });
 
   for (final type in BlogPostType.values) {
     injector.registerDependency<BlogPostProvider>(
