@@ -8,6 +8,13 @@ import 'package:unn_mobile/core/models/changelog/changelog_release.dart';
 
 const List<ChangelogRelease> changelogReleases = [
   ChangelogRelease(
+    version: '0.7.1',
+    changes: [
+      'Приложение сохраняет только оповещения, подходящие пользователю, его платформе и версии приложения',
+      'Оповещения с истёкшим сроком показа и ненужные изображения очищаются из кэша',
+    ],
+  ),
+  ChangelogRelease(
     version: '0.7.0',
     changes: [
       'Обновлённая навигация в приложении: убрано боковое меню, добавлена возможность кастомизации порядка разделов',
