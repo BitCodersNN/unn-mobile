@@ -16,7 +16,7 @@ class AuthorisationDataProviderImpl implements AuthDataProvider {
   AuthorisationDataProviderImpl(this._storage);
 
   @override
-  Future<AuthData> getData() async {
+  Future<AuthData> readCredentials() async {
     final results = await Future.wait([
       _storage.read(key: _AuthDataProviderKeys._loginKey, secure: true),
       _storage.read(key: _AuthDataProviderKeys._passwordKey, secure: true),
@@ -29,7 +29,7 @@ class AuthorisationDataProviderImpl implements AuthDataProvider {
   }
 
   @override
-  Future<void> saveData(AuthData authData) => Future.wait([
+  Future<void> saveCredentials(AuthData authData) => Future.wait([
     _storage.write(
       key: _AuthDataProviderKeys._loginKey,
       value: authData.login,
@@ -43,7 +43,7 @@ class AuthorisationDataProviderImpl implements AuthDataProvider {
   ]);
 
   @override
-  Future<bool> isContained() async {
+  Future<bool> hasCredentials() async {
     final results = await Future.wait([
       _storage.containsKey(key: _AuthDataProviderKeys._loginKey, secure: true),
       _storage.containsKey(
@@ -53,10 +53,4 @@ class AuthorisationDataProviderImpl implements AuthDataProvider {
     ]);
     return results.every((isPresent) => isPresent);
   }
-
-  @override
-  Future<void> removeData() => Future.wait([
-    _storage.remove(key: _AuthDataProviderKeys._loginKey, secure: true),
-    _storage.remove(key: _AuthDataProviderKeys._passwordKey, secure: true),
-  ]);
 }

@@ -20,8 +20,8 @@ class MarkBySubjectProviderImpl implements MarkBySubjectProvider {
   MarkBySubjectProviderImpl(this._storage, this._loggerService);
 
   @override
-  Future<Map<int, List<MarkBySubject>>?> getData() async {
-    if (!(await isContained())) {
+  Future<Map<int, List<MarkBySubject>>?> readGradeBook() async {
+    if (!(await _hasStoredGradeBook())) {
       return null;
     }
     final jsonString = jsonDecode(
@@ -43,13 +43,12 @@ class MarkBySubjectProviderImpl implements MarkBySubjectProvider {
     return gradeBook;
   }
 
-  @override
-  Future<bool> isContained() => _storage.containsKey(
+  Future<bool> _hasStoredGradeBook() => _storage.containsKey(
     key: _OfflineMarkBySubjectProviderKeys.markBySubject,
   );
 
   @override
-  Future<void> saveData(Map<int, List<MarkBySubject>>? gradeBook) async {
+  Future<void> saveGradeBook(Map<int, List<MarkBySubject>>? gradeBook) async {
     if (gradeBook == null) {
       return;
     }
@@ -65,8 +64,4 @@ class MarkBySubjectProviderImpl implements MarkBySubjectProvider {
       value: jsonEncode(jsonString),
     );
   }
-
-  @override
-  Future<void> removeData() =>
-      _storage.remove(key: _OfflineMarkBySubjectProviderKeys.markBySubject);
 }

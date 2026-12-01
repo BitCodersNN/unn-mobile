@@ -36,7 +36,7 @@ FutureOr<T?> refreshSessionAndRetrieveData<T>(
     return null;
   }
   if (!isSessionAlive) {
-    final authData = await authDataProvider.getData();
+    final authData = await authDataProvider.readCredentials();
     await authorisationService.auth(authData.login, authData.password);
   }
 
