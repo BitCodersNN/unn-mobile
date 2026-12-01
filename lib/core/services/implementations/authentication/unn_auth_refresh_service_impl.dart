@@ -29,7 +29,7 @@ class AuthRefreshServiceImpl implements AuthRefreshService {
 
   Future<bool> _userDataExistsInStorage() async {
     try {
-      final AuthData authData = await _authDataProvider.getData();
+      final AuthData authData = await _authDataProvider.readCredentials();
       return !(authData.login == AuthData.getDefaultParameter() ||
           authData.login == AuthData.getDefaultParameter());
     } on PlatformException catch (error, stack) {
@@ -45,7 +45,7 @@ class AuthRefreshServiceImpl implements AuthRefreshService {
       _authorisationService.logout();
       return null;
     }
-    final AuthData authData = await _authDataProvider.getData();
+    final AuthData authData = await _authDataProvider.readCredentials();
 
     const demoPrefixLength = DemoModeConstants.demoUserPrefix.length;
 

@@ -27,8 +27,8 @@ class UserDataProviderImpl implements UserDataProvider {
   UserDataProviderImpl(this._storage, this._loggerService);
 
   @override
-  Future<UserData?> getData() async {
-    if (!(await isContained())) {
+  Future<UserData?> readProfile() async {
+    if (!(await _hasStoredProfile())) {
       return null;
     }
 
@@ -64,7 +64,7 @@ class UserDataProviderImpl implements UserDataProvider {
   }
 
   @override
-  Future<void> saveData(UserData? userData) async {
+  Future<void> saveProfile(UserData? userData) async {
     if (userData == null) {
       return;
     }
@@ -81,8 +81,7 @@ class UserDataProviderImpl implements UserDataProvider {
     ]);
   }
 
-  @override
-  Future<bool> isContained() async {
+  Future<bool> _hasStoredProfile() async {
     final results = await Future.wait([
       _storage.containsKey(key: _UserDataProvideKeys._userTypeKey),
       _storage.containsKey(key: _UserDataProvideKeys._userDataKey),
@@ -90,10 +89,4 @@ class UserDataProviderImpl implements UserDataProvider {
 
     return results.every((isPresent) => isPresent);
   }
-
-  @override
-  Future<void> removeData() => Future.wait([
-    _storage.remove(key: _UserDataProvideKeys._userTypeKey),
-    _storage.remove(key: _UserDataProvideKeys._userDataKey),
-  ]);
 }
