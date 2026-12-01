@@ -39,7 +39,7 @@ class CurrentUserSyncStorage extends ChangeNotifier
 
   /// Обновляет хранимую информацию о текущем пользователе
   Future<void> updateCurrentUserInfo() async {
-    final cachedUser = await _userDataProvider.getData();
+    final cachedUser = await _userDataProvider.readProfile();
     final refreshProfile = await _appOpenTracker.isFirstTimeOpenOnVersion();
     _currentUserData = cachedUser;
     if (cachedUser == null || refreshProfile) {
@@ -48,7 +48,7 @@ class CurrentUserSyncStorage extends ChangeNotifier
       if (profile != null) {
         _currentUserData = profile;
         try {
-          await _userDataProvider.saveData(profile);
+          await _userDataProvider.saveProfile(profile);
         } catch (error, stack) {
           _logger.logError(error, stack);
         }
