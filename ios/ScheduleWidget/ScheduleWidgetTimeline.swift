@@ -11,26 +11,18 @@ struct ScheduleEntry: TimelineEntry {
     let appearance: ScheduleAppearance
     var readError: ScheduleSnapshotReadError? = nil
 
-    var remainingLessons: [ScheduleLesson] {
-        guard data?.covers(date) == true else { return [] }
-        return data?.remaining(at: date) ?? []
-    }
+    var widgetDay: ScheduleWidgetDay? { data?.widgetDay(at: date) }
 
-    var currentOrNextLesson: ScheduleLesson? {
-        let lessons = remainingLessons
-        return lessons.first { $0.startDate <= date && date < $0.endDate } ?? lessons.first
-    }
-
-    var emptyMessage: String {
-        guard let data = data else {
+    func emptyMessage(for day: ScheduleWidgetDay?) -> String {
+        guard data != nil else {
             switch readError {
             case .storageUnavailable: return "Нет доступа к общему хранилищу приложения"
             case .invalid: return "Не удалось прочитать расписание. Обновите его в приложении"
             case .missing, nil: return "Откройте приложение и обновите расписание"
             }
         }
-        guard data.covers(date) else { return "Обновите расписание в приложении" }
-        return data.today(at: date).isEmpty ? "Сегодня занятий нет" : "На сегодня занятий больше нет"
+        guard let day else { return "Обновите расписание в приложении" }
+        return day.hadLessonsToday ? "На сегодня занятий больше нет" : "Сегодня занятий нет"
     }
 }
 

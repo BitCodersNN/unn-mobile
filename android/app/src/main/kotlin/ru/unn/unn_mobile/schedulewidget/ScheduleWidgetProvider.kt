@@ -14,7 +14,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.widget.RemoteViews
-import java.util.Calendar
 import ru.bitcodersnn.unnstudenthub.R
 import ru.bitcodersnn.unnstudenthub.schedule.ScheduleSnapshot
 import ru.bitcodersnn.unnstudenthub.schedule.ScheduleSnapshotProvider
@@ -67,7 +66,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val data = ScheduleSnapshotProvider(context).read()
             val now = System.currentTimeMillis()
             ids.forEach { id -> manager.updateAppWidget(id, render(context, manager, id, data, now)) }
-            val midnight = ScheduleTime.dayStart(now).apply { add(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
+            val midnight = ScheduleTime.dayStart(now, dayOffset = 1).timeInMillis
             val nextBoundary = data?.lessons?.flatMap { listOf(it.start, it.end) }
                 ?.filter { it > now && it < midnight }?.minOrNull() ?: midnight
             alarmManager(context).set(AlarmManager.RTC, nextBoundary, updateIntent(context))

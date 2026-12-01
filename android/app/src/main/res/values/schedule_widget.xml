@@ -25,8 +25,9 @@
     <string name="schedule_widget_show_location">Показывать аудиторию</string>
     <string name="schedule_widget_show_lecturer">Показывать преподавателя</string>
     <string name="schedule_widget_name">Расписание ННГУ</string>
-    <string name="schedule_widget_description">Оставшиеся занятия на сегодня</string>
+    <string name="schedule_widget_description">Оставшиеся занятия на сегодня или расписание на завтра</string>
     <string name="schedule_widget_title">Расписание</string>
+    <string name="schedule_widget_tomorrow_date">Завтра, %1$s</string>
     <string name="schedule_widget_open">Открыть расписание</string>
     <string name="schedule_widget_sign_in">Откройте приложение и войдите в аккаунт</string>
     <string name="schedule_widget_outdated">Обновите расписание в приложении</string>
