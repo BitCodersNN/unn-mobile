@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
-import 'dart:io';
-
-import 'package:path/path.dart' as p;
-import 'package:unn_mobile/core/misc/file_helpers/file_functions.dart';
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
+import 'package:unn_mobile/core/misc/git/git_image_cache_cleanup.dart';
 import 'package:unn_mobile/core/misc/giveaway_promo/announcement_environment_provider.dart';
 import 'package:unn_mobile/core/misc/giveaway_promo/announcement_image_cache_path.dart';
 import 'package:unn_mobile/core/misc/requests/serial_task_queue.dart';
@@ -73,29 +70,12 @@ class AnnouncementCatalogCacheProvider
     );
   }
 
-  Future<void> _removeUnusedImages(Set<String> imagePaths) async {
-    final cachePath = await getDownloadPath();
-    if (cachePath == null) {
-      return;
-    }
-    final directory = Directory(
-      p.join(cachePath, GitPath.announcements.directory),
-    );
-    if (!await directory.exists()) {
-      return;
-    }
-    final keep = {
-      for (final imagePath in imagePaths)
-        if (resolveAnnouncementImageCachePath(imagePath) case final path?)
-          p.join(cachePath, path.folder, path.name),
-    };
-    await for (final entity in directory.list(
-      recursive: true,
-      followLinks: false,
-    )) {
-      if (entity is File && !keep.contains(entity.path)) {
-        await entity.delete();
-      }
-    }
-  }
+  Future<void> _removeUnusedImages(Set<String> imagePaths) =>
+      pruneGitImageCache(
+        folder: GitPath.announcements.directory,
+        keep: [
+          for (final imagePath in imagePaths)
+            ?resolveAnnouncementImageCachePath(imagePath),
+        ],
+      );
 }
