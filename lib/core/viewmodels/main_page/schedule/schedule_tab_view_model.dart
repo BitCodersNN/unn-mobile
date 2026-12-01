@@ -247,14 +247,12 @@ class ScheduleTabViewModel extends BaseViewModel {
       );
 
   Future<List<ScheduleSearchSuggestionItem>> getSuggestions(String text) async {
-    if (text.length <= 2) {
-      final history = await _searchHistoryService.getHistory(_userType);
-      if (history.isNotEmpty) {
-        return history;
-      }
+    final query = text.trim();
+    if (query.length < 3) {
+      return await _searchHistoryService.getHistory(_userType);
     }
     return await _onlineRequestService.execute(
-          () => _searchIdService.findIdOnPortal(text, _userType),
+          () => _searchIdService.findIdOnPortal(query, _userType),
         ) ??
         <ScheduleSearchSuggestionItem>[];
   }
