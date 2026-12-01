@@ -30,6 +30,11 @@ class HexColorHeader extends StatefulWidget {
 class _HexColorHeaderState extends State<HexColorHeader> {
   static const double _controlSize = 42;
   static const double _hexFieldBorderRadius = _controlSize / 2;
+  static final _inputFormatters = [
+    FilteringTextInputFormatter.allow(RegularExpressions.allowedHexCharsRegExp),
+    const _HexPrefixFormatter(),
+    LengthLimitingTextInputFormatter(7),
+  ];
 
   late final TextEditingController _hexController;
 
@@ -47,9 +52,7 @@ class _HexColorHeaderState extends State<HexColorHeader> {
       oldWidget.focusNode.removeListener(_handleFocusChange);
       widget.focusNode.addListener(_handleFocusChange);
     }
-    if (widget.hex != oldWidget.hex &&
-        (!widget.focusNode.hasFocus ||
-            _normalizeHex(_hexController.text) != widget.hex.toUpperCase())) {
+    if (widget.hex != oldWidget.hex && !widget.focusNode.hasFocus) {
       _syncControllerText(widget.hex);
     }
   }
@@ -72,11 +75,6 @@ class _HexColorHeaderState extends State<HexColorHeader> {
       text: value,
       selection: TextSelection.collapsed(offset: value.length),
     );
-  }
-
-  String _normalizeHex(String input) {
-    final cleaned = input.trim().replaceFirst('#', '').toUpperCase();
-    return '#$cleaned';
   }
 
   void _handleHexSubmitted(String value) {
@@ -136,12 +134,7 @@ class _HexColorHeaderState extends State<HexColorHeader> {
                 fontWeight: FontWeight.w600,
                 letterSpacing: 1.0,
               ),
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(7),
-                FilteringTextInputFormatter.allow(
-                  RegularExpressions.allowedHexCharsRegExp,
-                ),
-              ],
+              inputFormatters: _inputFormatters,
               decoration: const InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
@@ -169,6 +162,31 @@ class _HexColorHeaderState extends State<HexColorHeader> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _HexPrefixFormatter extends TextInputFormatter {
+  const _HexPrefixFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final selection = newValue.selection;
+    final composing = newValue.composing;
+    return newValue.copyWith(
+      text: '#${newValue.text}',
+      selection: selection.isValid
+          ? selection.copyWith(
+              baseOffset: selection.baseOffset + 1,
+              extentOffset: selection.extentOffset + 1,
+            )
+          : selection,
+      composing: composing.isValid
+          ? TextRange(start: composing.start + 1, end: composing.end + 1)
+          : composing,
     );
   }
 }

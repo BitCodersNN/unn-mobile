@@ -19,6 +19,7 @@ import 'package:unn_mobile/ui/views/main_page/main_page_route_data.dart';
 import 'package:unn_mobile/ui/views/main_page/main_page_routing.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/settings.dart';
 import 'package:unn_mobile/ui/views/main_page/widgets/main_page_app_bar.dart';
+import 'package:unn_mobile/ui/widgets/route_back_scope.dart';
 import 'package:unn_mobile/ui/widgets/theme_aware_indexed_stack.dart';
 
 class AppRouter extends ChangeNotifier {
@@ -26,6 +27,7 @@ class AppRouter extends ChangeNotifier {
   final ValueListenable<Type>? userType;
   final List<MainPageRouteData> _routes;
   final StatefulShellRouteBuilder? shellBuilder;
+  final _rootRouteTransitions = RootRouteTransitions();
   final GlobalKey<StatefulNavigationShellState> _shellKey =
       GlobalKey<StatefulNavigationShellState>();
   final Map<String, ({MainPageRouteData route, StatefulShellBranch branch})>
@@ -50,6 +52,7 @@ class AppRouter extends ChangeNotifier {
     _routingConfig = ValueNotifier(_buildRoutingConfig());
     _router = GoRouter.routingConfig(
       routingConfig: _routingConfig,
+      observers: [_rootRouteTransitions],
       initialLocation: initialLocation,
     );
     _router.routerDelegate.addListener(_rememberLocation);
@@ -167,13 +170,15 @@ class AppRouter extends ChangeNotifier {
           name: route.pageTitle,
           pageBuilder: (context, state) => NoTransitionPage(
             key: ValueKey(route.pagePath),
-            child: route.pagePath == MainPagePaths.more
-                ? route.builder(context, state)
-                : MainPageTabScope(
-                    title: route.pageTitle,
-                    showDate: AppSettings.showTabBarDate,
-                    child: route.builder(context, state),
-                  ),
+            child: ShellBranchBackScope(
+              child: route.pagePath == MainPagePaths.more
+                  ? route.builder(context, state)
+                  : MainPageTabScope(
+                      title: route.pageTitle,
+                      showDate: AppSettings.showTabBarDate,
+                      child: route.builder(context, state),
+                    ),
+            ),
           ),
           routes: _buildSubroutes(route.subroutes),
         ),
@@ -228,6 +233,9 @@ class AppRouter extends ChangeNotifier {
     return canonical == state.uri ? null : canonical.toString();
   }
 
+  Widget _guardRootRoute(Widget child) =>
+      RootRouteBackScope(transitions: _rootRouteTransitions, child: child);
+
   RoutingConfig _buildRoutingConfig() => RoutingConfig(
     routes: [
       GoRoute(
@@ -238,22 +246,23 @@ class AppRouter extends ChangeNotifier {
       GoRoute(
         path: authPageRoute,
         name: 'auth',
-        builder: (context, state) => const AuthPage(),
+        builder: (context, state) => _guardRootRoute(const AuthPage()),
         routes: [
           GoRoute(
             path: settingsPath,
             name: 'settings',
-            builder: (_, _) => const SettingsScreenView(hasAccount: false),
+            builder: (_, _) =>
+                _guardRootRoute(const SettingsScreenView(hasAccount: false)),
           ),
           GoRoute(
             path: aboutPath,
             name: 'about',
-            builder: (_, _) => const AboutScreenView(),
+            builder: (_, _) => _guardRootRoute(const AboutScreenView()),
           ),
           GoRoute(
             path: supportPath,
             name: 'support',
-            builder: (_, _) => const DonationsScreenView(),
+            builder: (_, _) => _guardRootRoute(const DonationsScreenView()),
           ),
         ],
       ),
@@ -266,12 +275,14 @@ class AppRouter extends ChangeNotifier {
         key: _shellKey,
         pageBuilder: (context, state, shell) => NoTransitionPage(
           key: const ValueKey('main-shell'),
-          child: AppRouterScope(
-            router: this,
-            child: Builder(
-              builder: (context) =>
-                  shellBuilder?.call(context, state, shell) ??
-                  MainPage(shell: shell),
+          child: _guardRootRoute(
+            AppRouterScope(
+              router: this,
+              child: Builder(
+                builder: (context) =>
+                    shellBuilder?.call(context, state, shell) ??
+                    MainPage(shell: shell),
+              ),
             ),
           ),
         ),
@@ -287,6 +298,7 @@ class AppRouter extends ChangeNotifier {
     userType?.removeListener(_updateRoutes);
     _router.routerDelegate.removeListener(_rememberLocation);
     _router.dispose();
+    _rootRouteTransitions.dispose();
     _routingConfig.dispose();
     super.dispose();
   }
@@ -304,7 +316,8 @@ List<GoRoute> _buildSubroutes(List<MainPageRouteData> routes) => [
   for (final route in routes)
     GoRoute(
       path: route.pagePath,
-      builder: route.builder,
+      builder: (context, state) =>
+          ShellBranchBackScope(child: route.builder(context, state)),
       routes: _buildSubroutes(route.subroutes),
     ),
 ];
