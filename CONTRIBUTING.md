@@ -39,8 +39,9 @@
   ```
 - **Разделение слоёв (MVVM и Clean Architecture)**:
   - `lib/core/` — модели, сервисы, провайдеры, репозитории, утилиты и ViewModel (`lib/core/viewmodels/`); слой `lib/core/` не должен импортировать `lib/ui/`.
-  - `lib/ui/` — экраны (`lib/ui/views/`), переиспользуемые виджеты (`lib/ui/widgets/`), темы и маршрутизация (`lib/ui/router.dart`).
-- **Интерфейсы и DI**: новые сервисы, провайдеры и репозитории разделяйте на `interfaces/` и `implementations/` и регистрируйте в [`lib/load_services.dart`](lib/load_services.dart).
+  - `lib/ui/` — экраны (`lib/ui/views/`), переиспользуемые виджеты (`lib/ui/widgets/`) и темы.
+  - `lib/app/` — [запуск](lib/app/bootstrap.dart), [маршрутизация](lib/app/navigation/app_router.dart), сборка зависимостей и оболочка с Tab Bar.
+- **Интерфейсы и DI**. Регистрируйте зависимости в соответствующих модулях [`lib/app/di/`](lib/app/di/). Передавайте зависимости новым компонентам через конструкторы.
 - **Чистота анализатора**: не добавляйте `// ignore:` без согласования с мейнтейнерами.
 - **Общие константы**: регулярные выражения выносите в [`lib/core/constants/regular_expressions.dart`](lib/core/constants/regular_expressions.dart), паттерны дат — в [`lib/core/constants/date_pattern.dart`](lib/core/constants/date_pattern.dart).
 - **Обработка ошибок**: держите блоки `try` максимально короткими (в идеале — один вызов внутри `try`) и логируйте ошибки через `LoggerService`.
