@@ -45,6 +45,8 @@ struct ScheduleWidgetView: View {
     var body: some View {
         GeometryReader { geometry in
             let capacity = lessonCapacity(for: geometry.size.height)
+            let day = entry.widgetDay
+            let lessons = day?.lessons ?? []
             VStack(alignment: .leading, spacing: itemSpacing) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
@@ -52,8 +54,8 @@ struct ScheduleWidgetView: View {
                             .font(textFont(13, weight: .semibold))
                             .foregroundColor(accent)
                         Spacer(minLength: 0)
-                        if !entry.remainingLessons.isEmpty {
-                            Text("\(entry.remainingLessons.count)")
+                        if !lessons.isEmpty {
+                            Text("\(lessons.count)")
                                 .font(textFont(11, weight: .semibold))
                                 .foregroundColor(accent)
                                 .frame(
@@ -63,23 +65,23 @@ struct ScheduleWidgetView: View {
                                 .background(Circle().fill(accent.opacity(0.12)))
                         }
                     }
-                    Text(dateLabel)
+                    Text(dateLabel(for: day))
                         .font(textFont(family == .systemMedium ? 10 : 11))
                         .foregroundColor(secondary)
                         .lineLimit(1)
                 }
-                if entry.remainingLessons.isEmpty {
+                if lessons.isEmpty {
                     Spacer(minLength: 0)
-                    Text(entry.emptyMessage).font(textFont(13)).foregroundColor(secondary)
+                    Text(entry.emptyMessage(for: day)).font(textFont(13)).foregroundColor(secondary)
                     Spacer(minLength: 0)
                 } else {
-                    ForEach(entry.remainingLessons.prefix(capacity)) { lesson in
+                    ForEach(lessons.prefix(capacity)) { lesson in
                         lessonRow(lesson)
                     }
                     Spacer(minLength: 0)
                 }
                 HStack(spacing: 4) {
-                    Text(entry.remainingLessons.count > capacity ? "Ещё \(entry.remainingLessons.count - capacity) · открыть" : "Открыть расписание")
+                    Text(lessons.count > capacity ? "Ещё \(lessons.count - capacity) · открыть" : "Открыть расписание")
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                     Image(systemName: "arrow.up.right")
@@ -95,13 +97,17 @@ struct ScheduleWidgetView: View {
         .widgetURL(ScheduleNavigation.url)
     }
 
-    private var dateLabel: String {
-        return [ScheduleTime.format(entry.date, pattern: "EEE, d MMM"), entry.data?.ownerLabel ?? ""]
+    private func dateLabel(for day: ScheduleWidgetDay?) -> String {
+        let date = day?.date ?? entry.date
+        let label = day?.isTomorrow == true
+            ? "Завтра, \(ScheduleTime.format(date, pattern: "d MMM"))"
+            : ScheduleTime.format(date, pattern: "EEE, d MMM")
+        return [label, entry.data?.ownerLabel ?? ""]
             .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func lessonRow(_ lesson: ScheduleLesson) -> some View {
-        let current = lesson.startDate <= entry.date && entry.date < lesson.endDate
+        let current = lesson.isInProgress(at: entry.date)
         let compact = family == .systemMedium
         let lessonColor = SchedulePalette.color(palette.lessonAccent(typeKey: lesson.typeKey, fallback: lesson.accentColor))
         return HStack(alignment: .top, spacing: 7) {
@@ -191,7 +197,7 @@ struct ScheduleWidget: Widget {
 private extension WidgetConfiguration {
     func scheduleWidgetPresentation() -> some WidgetConfiguration {
         configurationDisplayName("Расписание ННГУ")
-            .description("Оставшиеся занятия на сегодня")
+            .description("Оставшиеся занятия на сегодня или расписание на завтра")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .contentMarginsDisabled()
     }

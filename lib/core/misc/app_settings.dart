@@ -19,7 +19,9 @@ class AppSettings {
   static Future<void> updateMoreMenuPaths(List<String> paths) {
     final snapshot = List<String>.unmodifiable(paths);
     moreMenuPaths.value = snapshot;
-    return Injector.appInstance.get<MenuOrderProvider>().saveData(snapshot);
+    return Injector.appInstance.get<MenuOrderProvider>().saveMenuOrder(
+      snapshot,
+    );
   }
 
   static final scheduleActivity = ValueNotifier<ScheduleActivitySettings>(
@@ -29,9 +31,9 @@ class AppSettings {
   static Future<void> updateScheduleActivity(
     ScheduleActivitySettings settings,
   ) async {
-    await Injector.appInstance.get<ScheduleActivitySettingsProvider>().saveData(
-      settings,
-    );
+    await Injector.appInstance
+        .get<ScheduleActivitySettingsProvider>()
+        .saveActivitySettings(settings);
     scheduleActivity.value = settings;
     optionsSaved.broadcast();
   }
@@ -78,10 +80,10 @@ class AppSettings {
   static Future<void> load() async {
     moreMenuPaths.value = await Injector.appInstance
         .get<MenuOrderProvider>()
-        .getData();
+        .readMenuOrder();
     scheduleActivity.value = await Injector.appInstance
         .get<ScheduleActivitySettingsProvider>()
-        .getData();
+        .readActivitySettings();
     vibrationEnabled = await _readValue(
       AppSettingsKeys.vibrationEnabled,
       defaultValue: true,

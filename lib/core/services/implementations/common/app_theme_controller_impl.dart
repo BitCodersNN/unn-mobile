@@ -37,7 +37,7 @@ class AppThemeControllerImpl extends ChangeNotifier
   @override
   Future<void> load() async {
     final (mode, lightTheme, darkTheme, customLight, customDark) = await (
-      _provider.read(),
+      _provider.readThemeMode(),
       _provider.readLightTheme(),
       _provider.readDarkTheme(),
       _provider.readCustomLightPalette(),
@@ -52,8 +52,11 @@ class AppThemeControllerImpl extends ChangeNotifier
   }
 
   @override
-  Future<void> setMode(ThemeMode mode) =>
-      _mode.update(mode, save: _provider.save, onChanged: notifyListeners);
+  Future<void> setMode(ThemeMode mode) => _mode.update(
+    mode,
+    save: _provider.saveThemeMode,
+    onChanged: notifyListeners,
+  );
 
   @override
   Future<void> setLightTheme(AppLightTheme theme) => _lightTheme.update(

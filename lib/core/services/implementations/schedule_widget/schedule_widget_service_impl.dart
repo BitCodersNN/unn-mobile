@@ -85,11 +85,11 @@ class ScheduleWidgetServiceImpl implements ScheduleWidgetService {
     if (user == null || (user is! StudentData && user is! EmployeeData)) {
       return;
     }
-    if (!await _credentials.isContained()) {
+    if (!await _credentials.hasCredentials()) {
       await clear();
       return;
     }
-    final credentials = await _credentials.getData();
+    final credentials = await _credentials.readCredentials();
     if (credentials.login != user.login || generation != _generation) {
       return;
     }
@@ -138,10 +138,10 @@ class ScheduleWidgetServiceImpl implements ScheduleWidgetService {
     int generation, {
     required bool useRasp,
   }) async {
-    if (!await _credentials.isContained()) {
+    if (!await _credentials.hasCredentials()) {
       return false;
     }
-    final credentials = await _credentials.getData();
+    final credentials = await _credentials.readCredentials();
     return generation == _generation &&
         _userStorage.currentUserData?.userId == user.userId &&
         credentials.login == user.login &&

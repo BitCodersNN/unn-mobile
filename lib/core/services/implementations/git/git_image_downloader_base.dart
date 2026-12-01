@@ -11,6 +11,7 @@ import 'package:unn_mobile/core/misc/file_helpers/file_downloader.dart';
 import 'package:unn_mobile/core/misc/file_helpers/file_functions.dart';
 import 'package:unn_mobile/core/misc/file_helpers/image_file_validator.dart';
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
+import 'package:unn_mobile/core/misc/git/git_image_cache_path.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
 
 abstract class GitImageDownloaderBase {
@@ -22,27 +23,14 @@ abstract class GitImageDownloaderBase {
   GitPath get gitPath;
 
   @protected
-  String? resolveDownloadFolder(List<String> segments);
+  GitImageCachePath? resolveCachePath(String fileName, {String? revision});
 
-  bool isValidRelativeSegments(Uri uri, List<String> segments) =>
-      !uri.hasAuthority &&
-      !uri.isAbsolute &&
-      !uri.hasAbsolutePath &&
-      !uri.hasQuery &&
-      !uri.hasFragment &&
-      segments.isNotEmpty &&
-      !segments.any(
-        (segment) =>
-            segment.isEmpty ||
-            segment == '.' ||
-            segment == '..' ||
-            segment.contains('/') ||
-            segment.contains('\\'),
-      );
-
-  Future<File?> getValidatedCachedFile(String fileName) async {
+  Future<File?> getValidatedCachedFile(
+    String fileName, {
+    String? revision,
+  }) async {
     try {
-      return await _getValidatedCachedFile(fileName);
+      return await _getValidatedCachedFile(fileName, revision: revision);
     } catch (error, stack) {
       logger.logError(error, stack);
       return null;
@@ -52,9 +40,14 @@ abstract class GitImageDownloaderBase {
   Future<File?> downloadAndValidateFile(
     String fileName, {
     required String revision,
+    Future<File?> Function()? readFallbackCache,
   }) async {
     try {
-      return await _downloadAndValidateFile(fileName, revision);
+      return await _downloadAndValidateFile(
+        fileName,
+        revision,
+        readFallbackCache,
+      );
     } catch (error, stack) {
       logger.logError(error, stack);
       return null;
@@ -72,27 +65,28 @@ abstract class GitImageDownloaderBase {
     return results.any((file) => file == null) ? null : results.cast<File>();
   }
 
-  Future<File?> _getValidatedCachedFile(String fileName) async {
-    final location = await _resolveLocalLocation(fileName);
+  Future<File?> _getValidatedCachedFile(
+    String fileName, {
+    String? revision,
+  }) async {
+    final location = await _resolveLocalLocation(fileName, revision: revision);
     if (location == null) {
       return null;
     }
-    return _validatedFile(
-      File(p.join(location.basePath, location.folder, location.name)),
-    );
+    return _validatedFile(location.file);
   }
 
   Future<File?> _downloadAndValidateFile(
     String fileName,
     String revision,
+    Future<File?> Function()? readFallbackCache,
   ) async {
-    final location = await _resolveLocalLocation(fileName);
+    final location = await _resolveLocalLocation(fileName, revision: revision);
     if (location == null) {
       return null;
     }
-    final cached = await _validatedFile(
-      File(p.join(location.basePath, location.folder, location.name)),
-    );
+    final cached =
+        await _validatedFile(location.file) ?? await readFallbackCache?.call();
     if (cached != null) {
       return cached;
     }
@@ -105,18 +99,12 @@ abstract class GitImageDownloaderBase {
     return downloaded == null ? null : _validatedFile(downloaded);
   }
 
-  Future<({String basePath, String folder, String name})?>
-  _resolveLocalLocation(String fileName) async {
-    if (fileName.isEmpty || fileName.contains('\\')) {
-      return null;
-    }
-    final uri = Uri.parse(fileName);
-    final segments = uri.pathSegments;
-    if (!isValidRelativeSegments(uri, segments)) {
-      return null;
-    }
-    final folder = resolveDownloadFolder(segments);
-    if (folder == null) {
+  Future<({String folder, File file})?> _resolveLocalLocation(
+    String fileName, {
+    String? revision,
+  }) async {
+    final path = resolveCachePath(fileName, revision: revision);
+    if (path == null) {
       return null;
     }
     final basePath = await getDownloadPath();
@@ -124,9 +112,8 @@ abstract class GitImageDownloaderBase {
       return null;
     }
     return (
-      basePath: basePath,
-      folder: folder,
-      name: shortenFileName(fileName),
+      folder: path.folder,
+      file: File(p.join(basePath, path.folder, path.name)),
     );
   }
 

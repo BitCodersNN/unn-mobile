@@ -5,6 +5,7 @@ import 'package:unn_mobile/core/misc/json/json_utils.dart';
 import 'package:unn_mobile/core/models/giveaway_promo/announcement_enums.dart';
 import 'package:unn_mobile/core/models/giveaway_promo/announcement_item.dart';
 import 'package:unn_mobile/core/models/giveaway_promo/announcement_keys.dart';
+import 'package:unn_mobile/core/models/giveaway_promo/announcement_target.dart';
 
 export 'package:unn_mobile/core/models/giveaway_promo/announcement_enums.dart';
 export 'package:unn_mobile/core/models/giveaway_promo/announcement_item.dart';
@@ -17,11 +18,13 @@ class AnnouncementCatalog {
   final List<AnnouncementItem> giveaways;
   final List<AnnouncementItem> ads;
   final List<AnnouncementItem> updates;
+  final String? cacheScope;
 
   AnnouncementCatalog({
     Iterable<AnnouncementItem> giveaways = const [],
     Iterable<AnnouncementItem> ads = const [],
     Iterable<AnnouncementItem> updates = const [],
+    this.cacheScope,
   }) : giveaways = List.unmodifiable(giveaways),
        ads = List.unmodifiable(ads),
        updates = List.unmodifiable(updates);
@@ -32,6 +35,7 @@ class AnnouncementCatalog {
             json.containsKey(AnnouncementJsonKeys.ads) ||
             json.containsKey(AnnouncementJsonKeys.updates))) {
       return AnnouncementCatalog(
+        cacheScope: json[AnnouncementJsonKeys.cacheScope] as String?,
         giveaways: _parseItemList(
           json[AnnouncementJsonKeys.giveaways],
           defaultCategory: AnnouncementCategory.giveaway,
@@ -72,12 +76,29 @@ class AnnouncementCatalog {
 
   List<AnnouncementItem> get allItems => [...updates, ...giveaways, ...ads];
 
+  AnnouncementCatalog relevantTo(
+    AnnouncementEnvironment environment,
+    DateTime now, {
+    String? cacheScope,
+  }) {
+    bool applies(AnnouncementItem item) =>
+        item.appliesTo(environment) && !item.period.hasEndedAt(now);
+
+    return AnnouncementCatalog(
+      giveaways: giveaways.where(applies),
+      ads: ads.where(applies),
+      updates: updates.where(applies),
+      cacheScope: cacheScope,
+    );
+  }
+
   Set<String> get imagePaths => {
     for (final item in allItems)
       if (item.enabled) ...item.images,
   };
 
   JsonMap toJson() => {
+    if (cacheScope != null) AnnouncementJsonKeys.cacheScope: cacheScope,
     AnnouncementJsonKeys.giveaways: [
       for (final item in giveaways) item.toJson(),
     ],
