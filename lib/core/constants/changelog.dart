@@ -11,6 +11,7 @@ const List<ChangelogRelease> changelogReleases = [
     version: '0.7.1',
     changes: [
       'Исправлен жест «Назад» при открытых меню и всплывающих окнах, в том числе в «Быстром доступе»',
+      'Исправлен ручной ввод HEX-кода цвета в редакторе своей палитры',
     ],
   ),
   ChangelogRelease(
