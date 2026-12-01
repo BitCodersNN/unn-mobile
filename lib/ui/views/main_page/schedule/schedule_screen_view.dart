@@ -21,6 +21,7 @@ import 'package:unn_mobile/ui/views/main_page/schedule/widgets/schedule_week_swi
 import 'package:unn_mobile/ui/views/main_page/widgets/main_page_app_bar.dart';
 import 'package:unn_mobile/ui/widgets/menu_button.dart';
 import 'package:unn_mobile/ui/widgets/offline_overlay_displayer.dart';
+import 'package:unn_mobile/ui/widgets/route_back_scope.dart';
 import 'package:unn_mobile/ui/widgets/search/search_controller.dart';
 import 'package:unn_mobile/ui/widgets/search/search_field.dart';
 import 'package:unn_mobile/ui/widgets/search/search_overlay.dart';
@@ -35,6 +36,7 @@ class ScheduleScreenView extends StatefulWidget {
 class _ScheduleScreenViewState extends State<ScheduleScreenView> {
   late ScheduleScreenViewModel _viewModel;
   late AppSearchController<ScheduleSearchSuggestionItem> _search;
+  VoidCallback? _unregisterSearchBack;
 
   ScheduleTabViewModel? _suggestionsTab;
 
@@ -56,6 +58,7 @@ class _ScheduleScreenViewState extends State<ScheduleScreenView> {
 
   @override
   void dispose() {
+    _unregisterSearchBack?.call();
     _search
       ..removeListener(_onSearchNotify)
       ..dispose();
@@ -64,6 +67,15 @@ class _ScheduleScreenViewState extends State<ScheduleScreenView> {
 
   void _onSearchNotify() {
     if (mounted) {
+      if (_search.isOpen) {
+        _unregisterSearchBack ??= RootRouteBackScope.registerBranchOverlay(
+          context,
+          _search.close,
+        );
+      } else {
+        _unregisterSearchBack?.call();
+        _unregisterSearchBack = null;
+      }
       setState(() {});
     }
   }
