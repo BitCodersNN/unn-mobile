@@ -11,6 +11,7 @@ import 'package:unn_mobile/core/misc/file_helpers/file_downloader.dart';
 import 'package:unn_mobile/core/misc/file_helpers/file_functions.dart';
 import 'package:unn_mobile/core/misc/file_helpers/image_file_validator.dart';
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
+import 'package:unn_mobile/core/misc/git/git_image_cache_path.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
 
 abstract class GitImageDownloaderBase {
@@ -22,23 +23,7 @@ abstract class GitImageDownloaderBase {
   GitPath get gitPath;
 
   @protected
-  String? resolveDownloadFolder(List<String> segments);
-
-  bool isValidRelativeSegments(Uri uri, List<String> segments) =>
-      !uri.hasAuthority &&
-      !uri.isAbsolute &&
-      !uri.hasAbsolutePath &&
-      !uri.hasQuery &&
-      !uri.hasFragment &&
-      segments.isNotEmpty &&
-      !segments.any(
-        (segment) =>
-            segment.isEmpty ||
-            segment == '.' ||
-            segment == '..' ||
-            segment.contains('/') ||
-            segment.contains('\\'),
-      );
+  GitImageCachePath? resolveCachePath(String fileName);
 
   Future<File?> getValidatedCachedFile(String fileName) async {
     try {
@@ -107,27 +92,15 @@ abstract class GitImageDownloaderBase {
 
   Future<({String basePath, String folder, String name})?>
   _resolveLocalLocation(String fileName) async {
-    if (fileName.isEmpty || fileName.contains('\\')) {
-      return null;
-    }
-    final uri = Uri.parse(fileName);
-    final segments = uri.pathSegments;
-    if (!isValidRelativeSegments(uri, segments)) {
-      return null;
-    }
-    final folder = resolveDownloadFolder(segments);
-    if (folder == null) {
+    final path = resolveCachePath(fileName);
+    if (path == null) {
       return null;
     }
     final basePath = await getDownloadPath();
     if (basePath == null) {
       return null;
     }
-    return (
-      basePath: basePath,
-      folder: folder,
-      name: shortenFileName(fileName),
-    );
+    return (basePath: basePath, folder: path.folder, name: path.name);
   }
 
   Future<File?> _validatedFile(File file) async {
