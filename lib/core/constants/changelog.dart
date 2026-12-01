@@ -9,7 +9,10 @@ import 'package:unn_mobile/core/models/changelog/changelog_release.dart';
 const List<ChangelogRelease> changelogReleases = [
   ChangelogRelease(
     version: '0.7.1',
-    changes: ['Исправлен ручной ввод HEX-кода цвета в редакторе своей палитры'],
+    changes: [
+      'Исправлен жест «Назад» при открытых меню и всплывающих окнах, в том числе в «Быстром доступе»',
+      'Исправлен ручной ввод HEX-кода цвета в редакторе своей палитры',
+    ],
   ),
   ChangelogRelease(
     version: '0.7.0',
