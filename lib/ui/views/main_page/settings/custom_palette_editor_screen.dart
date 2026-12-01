@@ -100,6 +100,7 @@ class CustomPaletteEditorScreen extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: _editorMaxWidth),
               child: LayoutBuilder(
                 builder: (context, constraints) {
+                  final isCompact = constraints.maxHeight < 580;
                   final topControls = _CategorySlotSelector(
                     selectedCategory: model.selectedCategory,
                     selectedSlot: model.selectedSlot,
@@ -127,39 +128,33 @@ class CustomPaletteEditorScreen extends StatelessWidget {
                     onReset: model.resetCurrentSlot,
                   );
 
-                  if (constraints.maxHeight >= 580) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                          child: topControls,
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                            child: preview,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: colorStudio,
-                        ),
-                      ],
-                    );
-                  }
-
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        topControls,
-                        const SizedBox(height: 10),
-                        SizedBox(height: 240, child: preview),
-                        const SizedBox(height: 12),
-                        colorStudio,
-                      ],
+                    child: SizedBox(
+                      height: isCompact ? null : constraints.maxHeight,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          4,
+                          16,
+                          isCompact ? 16 : 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            topControls,
+                            const SizedBox(height: 10),
+                            Expanded(
+                              flex: isCompact ? 0 : 1,
+                              child: SizedBox(
+                                height: isCompact ? 240 : null,
+                                child: preview,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            colorStudio,
+                          ],
+                        ),
+                      ),
                     ),
                   );
                 },

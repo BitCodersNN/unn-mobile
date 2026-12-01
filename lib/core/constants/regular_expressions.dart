@@ -37,7 +37,7 @@ class _RegularExpressionSource {
   static const isoDateOnlyPattern = r'^\d{4}-\d{2}-\d{2}$';
   static const semverPrefixPattern = r'^v?(\d+(?:\.\d+)*)';
   static const hexColor6Pattern = r'^#?([0-9a-fA-F]{6})$';
-  static const allowedHexCharsPattern = r'[#0-9a-fA-F]';
+  static const allowedHexCharsPattern = r'[0-9a-fA-F]';
   static final customPaletteCodePattern =
       '${RegExp.escape(PaletteCodecConstants.prefix)}([A-Za-z0-9_-]+=*)';
   static final paletteUrlPattern =
