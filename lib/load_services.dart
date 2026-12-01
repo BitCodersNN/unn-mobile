@@ -54,6 +54,7 @@ import 'package:unn_mobile/core/providers/interfaces/common/app_theme_provider.d
 import 'package:unn_mobile/core/providers/interfaces/common/message_ignored_keys_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/feed/blog_post_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/feed/last_feed_load_date_time_provider.dart';
+import 'package:unn_mobile/core/providers/interfaces/git/git_resource_cache_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/giveaway_promo/giveaway_promo_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/grade_book/mark_by_subject_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/main_page/menu_order_provider.dart';
@@ -912,31 +913,39 @@ void registerDependencies() {
     cacheKey: GitResourceCacheKeys.birthday,
     toJson: (catalog) => catalog.toJson(),
   );
-  injector.registerSingleton<GitResourceRepository<AnnouncementCatalog>>(() {
-    final environment = get<AnnouncementEnvironmentProvider>();
-    final logger = get<LoggerService>();
-    return GitResourceRepositoryImpl(
-      AnnouncementCatalogCacheProvider(
-        GitResourceCacheProviderImpl(
-          get<StorageService>(),
-          logger,
-          AnnouncementCatalog.fromJson,
-          key: GitResourceCacheKeys.announcements,
-          toJson: (catalog) => catalog.toJson(),
-        ),
-        environment,
-        logger,
+  injector
+    ..registerSingleton<GitResourceCacheProviderImpl<AnnouncementCatalog>>(
+      () => GitResourceCacheProviderImpl(
+        get<StorageService>(),
+        get<LoggerService>(),
+        AnnouncementCatalog.fromJson,
+        key: GitResourceCacheKeys.announcements,
+        toJson: (catalog) => catalog.toJson(),
       ),
-      AnnouncementResourceSource(
+    )
+    ..registerSingleton<GitResourceCacheProvider<AnnouncementCatalog>>(
+      () => AnnouncementCatalogCacheProvider(
+        get<GitResourceCacheProviderImpl<AnnouncementCatalog>>(),
+        get<AnnouncementEnvironmentProvider>(),
+        get<LoggerService>(),
+      ),
+    )
+    ..registerSingleton<GitResourceSource<AnnouncementCatalog>>(
+      () => AnnouncementResourceSource(
         get<GitConfigService>(),
         get<AnnouncementImageDownloaderService>(),
-        environment,
+        get<AnnouncementEnvironmentProvider>(),
       ),
-      get<LastCommitShaService>(),
-      logger,
-      needsRefresh: (catalog) => catalog.cacheScope == null,
+    )
+    ..registerSingleton<GitResourceRepository<AnnouncementCatalog>>(
+      () => GitResourceRepositoryImpl(
+        get<GitResourceCacheProvider<AnnouncementCatalog>>(),
+        get<GitResourceSource<AnnouncementCatalog>>(),
+        get<LastCommitShaService>(),
+        get<LoggerService>(),
+        needsRefresh: (catalog) => catalog.cacheScope == null,
+      ),
     );
-  });
 
   for (final type in BlogPostType.values) {
     injector.registerDependency<BlogPostProvider>(
