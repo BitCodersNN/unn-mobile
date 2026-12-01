@@ -15,8 +15,8 @@ class MessageIgnoredKeysProviderImpl implements MessageIgnoredKeysProvider {
 
   MessageIgnoredKeysProviderImpl(this._storage);
   @override
-  Future<Set<String>> getData() async {
-    if (!await isContained()) {
+  Future<Set<String>> readIgnoredMessageKeys() async {
+    if (!await _hasStoredIgnoredMessageKeys()) {
       return HashSet();
     }
 
@@ -27,18 +27,14 @@ class MessageIgnoredKeysProviderImpl implements MessageIgnoredKeysProvider {
     return HashSet.from(storedData?.split(';') ?? []);
   }
 
-  @override
-  Future<bool> isContained() => _storage.containsKey(
+  Future<bool> _hasStoredIgnoredMessageKeys() => _storage.containsKey(
     key: _MessageIgnoredKeysProviderKeys.ignoredMessagesKey,
   );
 
   @override
-  Future<void> saveData(Set<String> data) => _storage.write(
-    key: _MessageIgnoredKeysProviderKeys.ignoredMessagesKey,
-    value: data.join(';'),
-  );
-
-  @override
-  Future<void> removeData() =>
-      _storage.remove(key: _MessageIgnoredKeysProviderKeys.ignoredMessagesKey);
+  Future<void> saveIgnoredMessageKeys(Set<String> ignoredKeys) =>
+      _storage.write(
+        key: _MessageIgnoredKeysProviderKeys.ignoredMessagesKey,
+        value: ignoredKeys.join(';'),
+      );
 }

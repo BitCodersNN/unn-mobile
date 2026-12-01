@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class _RoutePopBlocker implements PopEntry<Object?> {
+  final VoidCallback? onBlockedPop;
+
+  _RoutePopBlocker({this.onBlockedPop});
+
   @override
   final ValueNotifier<bool> canPopNotifier = ValueNotifier<bool>(false);
 
@@ -11,9 +17,49 @@ class _RoutePopBlocker implements PopEntry<Object?> {
   void onPopInvoked(bool didPop) {}
 
   @override
-  void onPopInvokedWithResult(bool didPop, Object? result) {}
+  void onPopInvokedWithResult(bool didPop, Object? result) {
+    if (!didPop) {
+      onBlockedPop?.call();
+    }
+  }
 
   void dispose() => canPopNotifier.dispose();
+}
+
+VoidCallback registerRouteOverlayBack(
+  BuildContext context,
+  VoidCallback onDismiss,
+) {
+  final route = ModalRoute.of(context);
+  if (route == null) {
+    return () {};
+  }
+  bool isRegistered = true;
+  void dismissIfRegistered() {
+    scheduleMicrotask(() {
+      if (isRegistered) {
+        onDismiss();
+      }
+    });
+  }
+
+  final blocker = _RoutePopBlocker(onBlockedPop: dismissIfRegistered);
+  final history = LocalHistoryEntry(
+    impliesAppBarDismissal: false,
+    onRemove: dismissIfRegistered,
+  );
+  route
+    ..registerPopEntry(blocker)
+    ..addLocalHistoryEntry(history);
+  return () {
+    if (!isRegistered) {
+      return;
+    }
+    isRegistered = false;
+    history.remove();
+    route.unregisterPopEntry(blocker);
+    blocker.dispose();
+  };
 }
 
 Future<T> runWithBlockedRoutePop<T>(

@@ -25,34 +25,35 @@ class AnnouncementCatalogCacheProvider
   );
 
   @override
-  Future<CachedGitResource<AnnouncementCatalog>?> getData() =>
+  Future<CachedGitResource<AnnouncementCatalog>?> readCachedResource() =>
       _queue.run(() async {
-        final saved = await _cache.getData();
+        final saved = await _cache.readCachedResource();
         if (saved == null) {
           return null;
         }
         final filtered = await _filter(saved);
         if (filtered.data.cacheScope != saved.data.cacheScope ||
             filtered.data.allItems.length != saved.data.allItems.length) {
-          await _cache.saveData(filtered);
+          await _cache.saveCachedResource(filtered);
         }
         return filtered;
       });
 
   @override
-  Future<void> saveData(CachedGitResource<AnnouncementCatalog>? data) =>
-      _queue.run(() async {
-        if (data == null) {
-          return;
-        }
-        final filtered = await _filter(data);
-        await _cache.saveData(filtered);
-        try {
-          await _removeUnusedImages(filtered.data.imagePaths);
-        } catch (error, stack) {
-          _logger.logError(error, stack);
-        }
-      });
+  Future<void> saveCachedResource(
+    CachedGitResource<AnnouncementCatalog>? resource,
+  ) => _queue.run(() async {
+    if (resource == null) {
+      return;
+    }
+    final filtered = await _filter(resource);
+    await _cache.saveCachedResource(filtered);
+    try {
+      await _removeUnusedImages(filtered.data.imagePaths);
+    } catch (error, stack) {
+      _logger.logError(error, stack);
+    }
+  });
 
   Future<CachedGitResource<AnnouncementCatalog>> _filter(
     CachedGitResource<AnnouncementCatalog> resource,
@@ -77,10 +78,4 @@ class AnnouncementCatalogCacheProvider
             ?resolveAnnouncementImageCachePath(imagePath),
         ],
       );
-
-  @override
-  Future<bool> isContained() => _cache.isContained();
-
-  @override
-  Future<void> removeData() => _queue.run(_cache.removeData);
 }

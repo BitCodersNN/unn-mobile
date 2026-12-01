@@ -8,10 +8,10 @@ import 'package:unn_mobile/core/models/common/custom_palette_config.dart';
 
 abstract interface class AppThemeProvider {
   /// Возвращает сохранённый режим оформления.
-  Future<ThemeMode> read();
+  Future<ThemeMode> readThemeMode();
 
   /// Сохраняет режим оформления.
-  Future<void> save(ThemeMode mode);
+  Future<void> saveThemeMode(ThemeMode mode);
 
   /// Возвращает сохранённую тёмную палитру.
   Future<AppDarkTheme> readDarkTheme();
