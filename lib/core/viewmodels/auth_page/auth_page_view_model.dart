@@ -50,7 +50,7 @@ class AuthPageViewModel extends BaseViewModel {
     }
 
     if (authResult == AuthRequestResult.success) {
-      await _authDataProvider.saveData(AuthData(user, password));
+      await _authDataProvider.saveCredentials(AuthData(user, password));
     } else {
       authResult != null
           ? _setAuthError(text: authResult.errorMessage)

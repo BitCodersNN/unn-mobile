@@ -201,13 +201,13 @@ class FeedScreenViewModel extends BaseViewModel
   Future<void> _initialize() async => await busyCallAsync(_loadInitialPosts);
 
   Future<void> _loadInitialPosts() async {
-    final lastReadAt = await _lastFeedLoadDateTimeProvider.getData();
+    final lastReadAt = await _lastFeedLoadDateTimeProvider.loadLastReadAt();
     if (disposed) {
       return;
     }
     _lastReadAt = lastReadAt;
     await restoreCacheThenRefresh<List<BlogPost>>(
-      readCache: _blogPostProvider.getData,
+      readCache: _blogPostProvider.readPosts,
       restore: (posts) {
         _totalPosts.clear();
         _addPostsToList(_totalPosts, posts);
@@ -385,7 +385,7 @@ class FeedScreenViewModel extends BaseViewModel
     }
 
     if (readThrough != null) {
-      await _lastFeedLoadDateTimeProvider.saveData(readThrough);
+      await _lastFeedLoadDateTimeProvider.saveLastReadAt(readThrough);
       _lastReadAt = readThrough;
     }
 
@@ -410,8 +410,8 @@ class FeedScreenViewModel extends BaseViewModel
 
     if (!hasSearch && !showOnlyImportant && freshPosts.isNotEmpty) {
       await Future.wait([
-        _blogPostProvider.saveData(freshPosts),
-        _lastFeedLoadDateTimeProvider.saveData(
+        _blogPostProvider.savePosts(freshPosts),
+        _lastFeedLoadDateTimeProvider.saveLastReadAt(
           _laterDate(freshPosts.first.data.datePublish, _lastReadAt),
         ),
       ]);

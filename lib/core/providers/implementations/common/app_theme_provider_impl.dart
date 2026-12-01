@@ -19,7 +19,7 @@ class AppThemeProviderImpl implements AppThemeProvider {
   AppThemeProviderImpl(this._storage);
 
   @override
-  Future<ThemeMode> read() =>
+  Future<ThemeMode> readThemeMode() =>
       _readEnum(AppSettingsKeys.themeMode, ThemeMode.values, ThemeMode.system);
 
   @override
@@ -46,7 +46,7 @@ class AppThemeProviderImpl implements AppThemeProvider {
   }
 
   @override
-  Future<void> save(ThemeMode mode) =>
+  Future<void> saveThemeMode(ThemeMode mode) =>
       _saveValue(AppSettingsKeys.themeMode, mode.name);
 
   @override

@@ -8,6 +8,14 @@ import 'package:unn_mobile/core/models/changelog/changelog_release.dart';
 
 const List<ChangelogRelease> changelogReleases = [
   ChangelogRelease(
+    version: '0.7.1',
+    changes: [
+      'Исправлен жест «Назад» при открытых меню и всплывающих окнах, в том числе в «Быстром доступе»',
+      'Исправлен ручной ввод HEX-кода цвета в редакторе своей палитры',
+      'Исправлено ложное сообщение «Нет соединения» при поиске в расписании',
+    ],
+  ),
+  ChangelogRelease(
     version: '0.7.0',
     changes: [
       'Обновлённая навигация в приложении: убрано боковое меню, добавлена возможность кастомизации порядка разделов',

@@ -16,7 +16,7 @@ class ScheduleActivitySettingsProviderImpl
   ScheduleActivitySettingsProviderImpl(this._storage);
 
   @override
-  Future<ScheduleActivitySettings> getData() async {
+  Future<ScheduleActivitySettings> readActivitySettings() async {
     final value = await _storage.read(key: _key);
     if (value == null) {
       return const ScheduleActivitySettings();
@@ -33,12 +33,6 @@ class ScheduleActivitySettingsProviderImpl
   }
 
   @override
-  Future<void> saveData(ScheduleActivitySettings settings) =>
+  Future<void> saveActivitySettings(ScheduleActivitySettings settings) =>
       _storage.write(key: _key, value: jsonEncode(settings.toJson()));
-
-  @override
-  Future<bool> isContained() => _storage.containsKey(key: _key);
-
-  @override
-  Future<void> removeData() => _storage.remove(key: _key);
 }
