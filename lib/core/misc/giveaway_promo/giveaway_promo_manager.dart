@@ -75,9 +75,7 @@ class GiveawayPromoManager {
     final now = _now();
     final candidates = <ResolvedAnnouncement>[];
     for (final item in cached.data.allItems) {
-      if (!item.enabled ||
-          !item.period.isActiveAt(now) ||
-          !item.target.matches(env)) {
+      if (!item.appliesTo(env) || !item.period.isActiveAt(now)) {
         continue;
       }
       final state = states[item.id] ?? const AnnouncementUserState();
@@ -100,8 +98,16 @@ class GiveawayPromoManager {
   }
 
   Future<void> markShown(String id) async {
+    final shownAt = _now().toLocal();
     try {
-      await _recordShown(id);
+      await _provider.updateState(
+        id,
+        (current) => current.copyWith(
+          showCount: current.showCount + 1,
+          lastShownAt: shownAt,
+        ),
+        rememberAsLastPicked: true,
+      );
     } catch (error, stack) {
       _logger.logError(error, stack);
     }
@@ -109,7 +115,10 @@ class GiveawayPromoManager {
 
   Future<void> markActionClicked(String id) async {
     try {
-      await _recordActionClicked(id);
+      await _provider.updateState(
+        id,
+        (current) => current.copyWith(actionClicked: true),
+      );
     } catch (error, stack) {
       _logger.logError(error, stack);
     }
@@ -117,7 +126,10 @@ class GiveawayPromoManager {
 
   Future<void> markDismissed(String id) async {
     try {
-      await _recordDismissed(id);
+      await _provider.updateState(
+        id,
+        (current) => current.copyWith(dismissed: true),
+      );
     } catch (error, stack) {
       _logger.logError(error, stack);
     }
@@ -160,28 +172,6 @@ class GiveawayPromoManager {
       for (final path in imagePaths) downloader.getCachedFile(path),
     ]);
     return files.any((file) => file == null) ? null : files.cast<File>();
-  }
-
-  Future<void> _recordShown(String id) async {
-    final current = await _provider.getState(id);
-    await _provider.saveState(
-      id,
-      current.copyWith(
-        showCount: current.showCount + 1,
-        lastShownAt: _now().toLocal(),
-      ),
-    );
-    await _provider.saveLastPickedId(id);
-  }
-
-  Future<void> _recordActionClicked(String id) async {
-    final current = await _provider.getState(id);
-    await _provider.saveState(id, current.copyWith(actionClicked: true));
-  }
-
-  Future<void> _recordDismissed(String id) async {
-    final current = await _provider.getState(id);
-    await _provider.saveState(id, current.copyWith(dismissed: true));
   }
 
   Future<CachedGitResource<AnnouncementCatalog>?> _readCachedCatalog() async {
