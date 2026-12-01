@@ -8,7 +8,6 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import java.util.Calendar
 import ru.bitcodersnn.unnstudenthub.R
 import ru.bitcodersnn.unnstudenthub.schedule.ScheduleAppearance
 import ru.bitcodersnn.unnstudenthub.schedule.ScheduleLesson
@@ -26,6 +25,7 @@ class ScheduleWidgetRenderer(
     private val appearance = ScheduleAppearance(context)
     private val lightColors = settings.resolvePalette(appearance, systemDark = false)
     private val darkColors = settings.resolvePalette(appearance, systemDark = true)
+    private val widgetDay = data?.widgetDay(at = now)
 
     fun render(height: Float): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.schedule_widget)
@@ -37,32 +37,30 @@ class ScheduleWidgetRenderer(
         styleText(views, R.id.schedule_widget_empty, 14f, SchedulePalette::secondary)
         styleText(views, R.id.schedule_widget_footer, 11f, SchedulePalette::accent)
 
-        val day = ScheduleTime.dayStart(now)
-        val tomorrow = (day.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
-        val covered = data != null && data.validFrom <= day.timeInMillis && data.validUntil >= tomorrow
-        val today = data?.lessons?.filter { it.start >= day.timeInMillis && it.start < tomorrow }.orEmpty()
-        val remaining = today.filter { it.end > now }
-        val date = ScheduleTime.format(now, "EEE, d MMM")
+        val lessons = widgetDay?.lessons.orEmpty()
+        val date = if (widgetDay?.isTomorrow == true) {
+            context.getString(R.string.schedule_widget_tomorrow_date, ScheduleTime.format(widgetDay.date, "d MMM"))
+        } else {
+            ScheduleTime.format(now, "EEE, d MMM")
+        }
         views.setTextViewText(R.id.schedule_widget_date,
             listOf(date, data?.ownerLabel.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
         val message = when {
             data == null -> R.string.schedule_widget_sign_in
-            !covered -> R.string.schedule_widget_outdated
-            today.isEmpty() -> R.string.schedule_widget_empty
+            widgetDay == null -> R.string.schedule_widget_outdated
+            !widgetDay.hadLessonsToday -> R.string.schedule_widget_empty
             else -> R.string.schedule_widget_finished
         }
-        val showLessons = covered && remaining.isNotEmpty()
+        val showLessons = lessons.isNotEmpty()
         views.setViewVisibility(R.id.schedule_widget_lessons, if (showLessons) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.schedule_widget_empty, if (showLessons) View.GONE else View.VISIBLE)
         views.setTextViewText(R.id.schedule_widget_empty, context.getString(message))
         views.removeAllViews(R.id.schedule_widget_lessons)
         val capacity = lessonCapacity(height)
-        if (showLessons) {
-            remaining.take(capacity).forEach { lesson ->
-                views.addView(R.id.schedule_widget_lessons, lessonView(lesson))
-            }
+        lessons.take(capacity).forEach { lesson ->
+            views.addView(R.id.schedule_widget_lessons, lessonView(lesson))
         }
-        val more = if (showLessons) (remaining.size - capacity).coerceAtLeast(0) else 0
+        val more = (lessons.size - capacity).coerceAtLeast(0)
         views.setTextViewText(R.id.schedule_widget_footer, if (more > 0)
             context.getString(R.string.schedule_widget_more, more) else context.getString(R.string.schedule_widget_open))
         views.setOnClickPendingIntent(R.id.schedule_widget_root, ScheduleNavigation.pendingIntent(context))

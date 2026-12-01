@@ -11,7 +11,7 @@ struct ScheduleLockScreenWidget: Widget {
             ScheduleLockScreenView(entry: entry)
         }
         .configurationDisplayName("Ближайшее занятие")
-        .description("Текущая или ближайшая пара на сегодня: время, предмет и аудитория.")
+        .description("Текущая или ближайшая пара на сегодня или завтра.")
         .supportedFamilies([.accessoryRectangular])
         .contentMarginsDisabled()
     }
@@ -23,21 +23,25 @@ struct ScheduleLockScreenView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.widgetRenderingMode) private var renderingMode
 
-    private var accent: Color {
+    private func accent(for lesson: ScheduleLesson?) -> Color {
         guard renderingMode == .fullColor else { return .secondary }
         let palette = entry.appearance.palette(systemDark: colorScheme == .dark)
-        let lesson = entry.currentOrNextLesson
         return SchedulePalette.color(palette.lessonAccent(typeKey: lesson?.typeKey, fallback: lesson?.accentColor))
     }
 
     var body: some View {
+        let day = entry.widgetDay
+        let lesson = day?.lessons.first { $0.isInProgress(at: entry.date) } ?? day?.lessons.first
         HStack(spacing: 6) {
             Capsule()
-                .fill(accent)
+                .fill(accent(for: lesson))
                 .frame(width: 3)
             VStack(alignment: .leading, spacing: 0) {
-                if let lesson = entry.currentOrNextLesson {
-                    Text("\(ScheduleTime.format(lesson.startDate, pattern: "HH:mm")) — \(ScheduleTime.format(lesson.endDate, pattern: "HH:mm"))")
+                if let lesson {
+                    let start = ScheduleTime.format(lesson.startDate, pattern: "HH:mm")
+                    let end = ScheduleTime.format(lesson.endDate, pattern: "HH:mm")
+                    let time = "\(start) — \(end)"
+                    Text(day?.isTomorrow == true ? "Завтра · \(time)" : time)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
@@ -53,7 +57,7 @@ struct ScheduleLockScreenView: View {
                     Text("Расписание")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.secondary)
-                    Text(entry.emptyMessage)
+                    Text(entry.emptyMessage(for: day))
                         .font(.system(size: 13))
                         .lineLimit(2)
                         .foregroundStyle(.primary)

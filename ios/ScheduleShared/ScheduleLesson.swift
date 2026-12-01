@@ -16,4 +16,8 @@ struct ScheduleLesson: Decodable, Identifiable {
     var id: String { "\(start)|\(end)|\(title)|\(location)" }
     var startDate: Date { Date(timeIntervalSince1970: start / 1000) }
     var endDate: Date { Date(timeIntervalSince1970: end / 1000) }
+
+    func isInProgress(at date: Date) -> Bool {
+        startDate <= date && date < endDate
+    }
 }
