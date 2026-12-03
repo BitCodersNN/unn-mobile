@@ -62,12 +62,10 @@ class ReactionRatingListServiceImpl implements ReactionRatingListService {
     }
 
     try {
-      final rawItems = data[_JsonKeys.items];
-      final items = switch (rawItems) {
-        final JsonMap map => map.values,
-        final List<Object?> list => list,
-        _ => throw const FormatException(_ErrorMessages.invalidItems),
-      };
+      final items = extractJsonIterable(
+        data[_JsonKeys.items],
+        errorMessage: _ErrorMessages.invalidItems,
+      );
       final users = parseJsonIterable<UserShortInfo>(
         items,
         UserShortInfo.fromBitrixJson,

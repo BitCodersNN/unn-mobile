@@ -6,6 +6,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/models/profile/user_short_info.dart';
+import 'package:unn_mobile/core/viewmodels/main_page/feed/paginated_user_list_view_model.dart';
+import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/functions/feed_navigation.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_metric_button.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_user_list_tile.dart';
@@ -210,4 +212,81 @@ class _FeedPaginatedUserListState extends State<FeedPaginatedUserList> {
       },
     );
   }
+}
+
+class PaginatedUserListSheet extends StatefulWidget {
+  final PaginatedUserListViewModel<UserShortInfo> Function() createModel;
+  final String title;
+  final IconData icon;
+  final String emptyTitle;
+  final String emptyCaption;
+  final String errorTitle;
+  final String? Function(UserShortInfo user)? subtitleOf;
+  final Widget? Function(UserShortInfo user)? trailingOf;
+
+  const PaginatedUserListSheet({
+    required this.createModel,
+    required this.title,
+    required this.icon,
+    required this.emptyTitle,
+    required this.emptyCaption,
+    required this.errorTitle,
+    this.subtitleOf,
+    this.trailingOf,
+    super.key,
+  });
+
+  @override
+  State<PaginatedUserListSheet> createState() => _PaginatedUserListSheetState();
+}
+
+class _PaginatedUserListSheetState extends State<PaginatedUserListSheet> {
+  late final PaginatedUserListViewModel<UserShortInfo> _model;
+
+  @override
+  void initState() {
+    super.initState();
+    _model = widget.createModel();
+    unawaited(_model.loadNextPage());
+  }
+
+  @override
+  void dispose() {
+    _model.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      BaseView<PaginatedUserListViewModel<UserShortInfo>>(
+        model: _model,
+        builder: (context, model, _) {
+          final users = model.items;
+          return FeedUserListModalSheet(
+            title: widget.title,
+            metricIcon: widget.icon,
+            metricCount: model.totalCount,
+            child: FeedPaginatedUserList(
+              itemCount: users.length,
+              itemBuilder: (_, index) {
+                final user = users[index];
+                return FeedUserListItem(
+                  key: ObjectKey(user),
+                  user: user,
+                  subtitle: widget.subtitleOf?.call(user),
+                  trailing: widget.trailingOf?.call(user),
+                );
+              },
+              isLoading: model.isBusy,
+              hasMore: model.hasMore,
+              hasError: model.hasError,
+              onLoadMore: model.loadNextPage,
+              emptyIcon: widget.icon,
+              emptyTitle: widget.emptyTitle,
+              emptyCaption: widget.emptyCaption,
+              errorTitle: widget.errorTitle,
+            ),
+          );
+        },
+      );
 }
