@@ -4,6 +4,17 @@
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
 
+/// Извлекает итерируемую коллекцию элементов из JSON-ответа Bitrix,
+/// который может приходить как в виде [List], так и в виде [JsonMap].
+Iterable<dynamic> extractJsonIterable(
+  Object? rawCollection, {
+  String errorMessage = 'Invalid JSON collection',
+}) => switch (rawCollection) {
+  final JsonMap map => map.values,
+  final List<Object?> list => list,
+  _ => throw FormatException(errorMessage),
+};
+
 /// Преобразует итерируемую коллекцию JSON-объектов в список объектов типа [T].
 ///
 /// [jsonItems] - коллекция динамических JSON-объектов для парсинга.
