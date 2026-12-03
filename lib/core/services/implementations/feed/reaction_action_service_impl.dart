@@ -13,6 +13,7 @@ import 'package:unn_mobile/core/misc/json/json_utils.dart';
 import 'package:unn_mobile/core/misc/response_status_validator.dart';
 import 'package:unn_mobile/core/misc/user/current_user_sync_storage.dart';
 import 'package:unn_mobile/core/models/feed/rating_list.dart';
+import 'package:unn_mobile/core/models/feed/vote_key_signed.dart';
 import 'package:unn_mobile/core/models/profile/user_short_info.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
 import 'package:unn_mobile/core/services/interfaces/feed/reaction_action_service.dart';
@@ -53,10 +54,15 @@ class ReactionActionServiceImpl implements ReactionActionService {
     String voteKeySigned,
     String action,
   ) async {
+    final parsedKey = VoteKeySigned.tryParse(voteKeySigned);
+    if (parsedKey == null) {
+      return null;
+    }
+
     final Map<String, dynamic> body = {
-      RatingListStrings.voteTypeId: voteKeySigned.split('-')[0],
-      RatingListStrings.voteKeySigned: voteKeySigned,
-      RatingListStrings.voteEntityId: voteKeySigned.split('-')[1].split('.')[0],
+      RatingListStrings.voteTypeId: parsedKey.typeId,
+      RatingListStrings.voteKeySigned: parsedKey.raw,
+      RatingListStrings.voteEntityId: parsedKey.entityId,
       RatingListStrings.ratingVoteAction: action,
       RatingListStrings.voteReaction: reactionType.name,
     };

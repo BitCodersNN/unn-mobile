@@ -120,6 +120,13 @@ class RatingList {
     }
   }
 
+  static List<ReactionType> sortedActiveReactions(
+    Map<ReactionType, int> counts,
+  ) => [
+    for (final type in ReactionType.values)
+      if ((counts[type] ?? 0) > 0) type,
+  ]..sort((a, b) => (counts[b] ?? 0).compareTo(counts[a] ?? 0));
+
   int getTotalNumberOfReactions() =>
       _reactionCounts.values.fold(0, (sum, count) => sum + count);
 
