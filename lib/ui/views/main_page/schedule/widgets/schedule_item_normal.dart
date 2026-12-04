@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/models/schedule/subject.dart';
+import 'package:unn_mobile/shared/ui/lessons/lesson_detail.dart';
 import 'package:unn_mobile/ui/unn_mobile_colors.dart';
 import 'package:unn_mobile/ui/views/main_page/schedule/widgets/schedule_lesson_progress.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -122,24 +123,22 @@ class _ScheduleItemNormalState extends State<ScheduleItemNormal> {
                         : TextOverflow.ellipsis,
                     softWrap: true,
                   ),
-                  _textWithIcon(
-                    context,
-                    Icons.location_on,
-                    '${widget.subject.address.auditorium}/${widget.subject.address.building}',
+                  LessonDetail(
+                    icon: Icons.location_on,
+                    text:
+                        '${widget.subject.address.auditorium}/${widget.subject.address.building}',
                     expanded: expanded,
                   ),
                   if (expanded)
-                    _textWithIcon(
-                      context,
-                      Icons.person,
-                      widget.subject.lecturer,
+                    LessonDetail(
+                      icon: Icons.person,
+                      text: widget.subject.lecturer,
                       expanded: expanded,
                     ),
                   if (expanded)
-                    _textWithIcon(
-                      context,
-                      Icons.school,
-                      'Поток: ${widget.subject.groups.join('|')}',
+                    LessonDetail(
+                      icon: Icons.school,
+                      text: 'Поток: ${widget.subject.groups.join('|')}',
                       expanded: expanded,
                     ),
                   Text(
@@ -192,38 +191,4 @@ class _ScheduleItemNormalState extends State<ScheduleItemNormal> {
       color: theme.extension<UnnMobileColors>()!.ligtherTextColor,
     ),
   );
-
-  Widget _textWithIcon(
-    BuildContext context,
-    IconData icon,
-    String text, {
-    required bool expanded,
-  }) {
-    final theme = Theme.of(context);
-    final extraColors = theme.extension<UnnMobileColors>()!;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2.0, right: 4.0),
-          child: Icon(
-            icon,
-            color: extraColors.ligtherTextColor,
-            applyTextScaling: true,
-            size: 16,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.labelLarge!.copyWith(
-              color: extraColors.ligtherTextColor,
-            ),
-            overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-            softWrap: expanded,
-          ),
-        ),
-      ],
-    );
-  }
 }

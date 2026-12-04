@@ -12,6 +12,7 @@ import 'package:unn_mobile/core/models/schedule/schedule_search_suggestion_item.
 import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_tab_view_model.dart';
+import 'package:unn_mobile/shared/ui/navigation/period_navigation.dart';
 import 'package:unn_mobile/ui/builders/online_status_builder.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/schedule/export_schedule_flow.dart';
@@ -163,29 +164,17 @@ class _ScheduleScreenViewState extends State<ScheduleScreenView> {
                                       ),
                                 )
                               else ...[
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      onPressed: model.previousWeek,
-                                      icon: const Icon(Icons.arrow_left),
-                                      iconSize: 32.0,
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        '${week.start.format(DatePattern.dMMM)} - ${week.end.format(DatePattern.dMMM)}',
-                                        textAlign: TextAlign.center,
-                                        style: theme.textTheme.titleLarge,
-                                        textScaler: MediaQuery.of(context)
-                                            .textScaler
-                                            .clamp(maxScaleFactor: 1.3),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      onPressed: model.nextWeek,
-                                      icon: const Icon(Icons.arrow_right),
-                                      iconSize: 32.0,
-                                    ),
-                                  ],
+                                PeriodNavigation(
+                                  onPrevious: model.previousWeek,
+                                  onNext: model.nextWeek,
+                                  child: Text(
+                                    '${week.start.format(DatePattern.dMMM)} - ${week.end.format(DatePattern.dMMM)}',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.titleLarge,
+                                    textScaler: MediaQuery.of(context)
+                                        .textScaler
+                                        .clamp(maxScaleFactor: 1.3),
+                                  ),
                                 ),
                                 Text.rich(
                                   TextSpan(
