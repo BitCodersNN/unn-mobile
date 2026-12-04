@@ -29,8 +29,6 @@ class ProfileViewModel extends BaseViewModel {
 
   UserData? _loadedData;
 
-  String? _description;
-
   bool isMe = false;
 
   ProfileViewModel(
@@ -58,16 +56,17 @@ class ProfileViewModel extends BaseViewModel {
   StudentData? get studentData =>
       _loadedData is StudentData ? _loadedData! as StudentData : null;
 
-  String get description => _description ?? '';
+  String get description => studentData?.baseEduInfo.eduGroup ?? '';
 
-  String get profileSubtitle => switch (_loadedData) {
-    final StudentData student => [
-      'Студент',
-      if (student.baseEduInfo.eduGroup.isNotEmpty) student.baseEduInfo.eduGroup,
-    ].join(' · '),
-    EmployeeData() => 'Сотрудник',
-    _ => '',
-  };
+  String get profileSubtitle {
+    if (studentData != null) {
+      return ['Студент', if (description.isNotEmpty) description].join(' · ');
+    }
+    if (employeeData != null) {
+      return 'Сотрудник';
+    }
+    return '';
+  }
 
   String get fullname =>
       _loadedData?.fullname.toString() ?? //
@@ -114,11 +113,6 @@ class ProfileViewModel extends BaseViewModel {
               : _getProfile(userId!, loadFromPost))
           .then((data) {
             _loadedData = data;
-            _description = switch (data.runtimeType) {
-              const (StudentData) =>
-                (data! as StudentData).baseEduInfo.eduGroup,
-              _ => '',
-            };
           })
           .catchError((error, stack) {
             _loggerService.logError(error, stack);

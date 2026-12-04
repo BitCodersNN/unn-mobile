@@ -30,24 +30,16 @@ class GeneralInfoCard extends StatelessWidget {
           value: data.login!,
           icon: Icons.alternate_email,
         ),
-      if (isMe) ...[
-        if (data.sex.isNotEmpty)
-          ProfileInfoTile(
-            label: 'Пол',
-            value: _displaySex(data.sex),
-            icon: Icons.person_outline,
-          ),
-      ],
+      if (isMe && data.sex.isNotEmpty)
+        ProfileInfoTile(
+          label: 'Пол',
+          value: data.userSex.displayName ?? data.sex,
+          icon: Icons.person_outline,
+        ),
     ];
     if (tiles.isEmpty) {
       return const SizedBox.shrink();
     }
     return ProfileCard(title: 'Личная информация', tiles: tiles);
   }
-
-  String _displaySex(String sex) => switch (sex) {
-    'M' => 'Мужской',
-    'F' => 'Женский',
-    _ => sex,
-  };
 }

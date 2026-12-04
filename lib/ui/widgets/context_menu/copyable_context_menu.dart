@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:unn_mobile/ui/widgets/context_menu/clipboard_helper.dart';
 import 'package:unn_mobile/ui/widgets/context_menu/context_menu_action.dart';
 import 'package:unn_mobile/ui/widgets/context_menu/context_menu_region.dart';
 
@@ -20,14 +22,6 @@ class CopyableContextMenu extends StatelessWidget {
     super.key,
   });
 
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: value));
-    if (context.mounted) {
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(const SnackBar(content: Text('Скопировано')));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (value.trim().isEmpty) {
@@ -40,7 +34,7 @@ class CopyableContextMenu extends StatelessWidget {
         ContextMenuAction.text(
           label: 'Скопировать',
           leadingIcon: const Icon(Icons.copy_outlined, size: 18),
-          onTap: () => _copy(context),
+          onTap: () => unawaited(copyTextWithFeedback(context, value)),
         ),
       ],
       header: Padding(

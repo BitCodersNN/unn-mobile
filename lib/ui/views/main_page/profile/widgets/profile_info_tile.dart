@@ -9,6 +9,7 @@ class ProfileInfoTile extends StatelessWidget {
   final String label;
   final String value;
   final IconData? icon;
+  final Widget? leading;
   final VoidCallback? onTap;
   final bool enableCopyMenu;
   final List<ContextMenuAction> menuActions;
@@ -17,6 +18,7 @@ class ProfileInfoTile extends StatelessWidget {
     required this.label,
     required this.value,
     this.icon,
+    this.leading,
     this.onTap,
     this.enableCopyMenu = true,
     this.menuActions = const [],
@@ -27,15 +29,10 @@ class ProfileInfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final tile = InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Container(
+    final leadingWidget =
+        leading ??
+        (icon != null
+            ? Container(
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
@@ -43,7 +40,17 @@ class ProfileInfoTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, size: 21, color: colors.primary),
-              ),
+              )
+            : null);
+    final tile = InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (leadingWidget != null) ...[
+              leadingWidget,
               const SizedBox(width: 12),
             ],
             Expanded(

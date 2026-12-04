@@ -18,6 +18,7 @@ class UserProfileCard extends StatelessWidget {
   final String? status;
   final bool isLoading;
   final bool enablePhotoViewer;
+  final bool enableCopyMenu;
   final Widget? action;
   final UserProfileCardLayout layout;
 
@@ -29,6 +30,7 @@ class UserProfileCard extends StatelessWidget {
     this.status,
     this.isLoading = false,
     this.enablePhotoViewer = true,
+    this.enableCopyMenu = true,
     this.action,
     this.layout = UserProfileCardLayout.compact,
     super.key,
@@ -74,6 +76,7 @@ class UserProfileCard extends StatelessWidget {
                 status: status,
                 isLoading: isLoading,
                 centered: centered,
+                enableCopyMenu: enableCopyMenu,
               );
               return useColumn
                   ? Column(
@@ -175,6 +178,7 @@ class _ProfileIdentity extends StatelessWidget {
   final String? status;
   final bool isLoading;
   final bool centered;
+  final bool enableCopyMenu;
 
   const _ProfileIdentity({
     required this.name,
@@ -182,6 +186,7 @@ class _ProfileIdentity extends StatelessWidget {
     required this.status,
     required this.isLoading,
     required this.centered,
+    required this.enableCopyMenu,
   });
 
   @override
@@ -209,53 +214,75 @@ class _ProfileIdentity extends StatelessWidget {
             ),
           )
         else
-          CopyableContextMenu(
+          _IdentityText(
             label: 'ФИО',
             value: name,
-            child: Text(
-              name,
-              textAlign: centered ? TextAlign.center : TextAlign.start,
-              style:
-                  (centered
-                          ? theme.textTheme.headlineSmall
-                          : theme.textTheme.titleLarge)
-                      ?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.onSurface,
-                      ),
-            ),
+            centered: centered,
+            enableCopyMenu: enableCopyMenu,
+            style:
+                (centered
+                        ? theme.textTheme.headlineSmall
+                        : theme.textTheme.titleLarge)
+                    ?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: colors.onSurface,
+                    ),
           ),
         if (subtitle.isNotEmpty) ...[
           const SizedBox(height: 6),
-          CopyableContextMenu(
+          _IdentityText(
             label: 'Информация о пользователе',
             value: subtitle,
-            child: Text(
-              subtitle,
-              textAlign: centered ? TextAlign.center : TextAlign.start,
-              style: centered
-                  ? theme.textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    )
-                  : theme.textTheme.bodyMedium?.copyWith(color: colors.primary),
-            ),
+            centered: centered,
+            enableCopyMenu: enableCopyMenu,
+            style: centered
+                ? theme.textTheme.bodyLarge?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  )
+                : theme.textTheme.bodyMedium?.copyWith(color: colors.primary),
           ),
         ],
         if (status?.isNotEmpty ?? false) ...[
           const SizedBox(height: 6),
-          CopyableContextMenu(
+          _IdentityText(
             label: 'Последняя активность',
             value: status!,
-            child: Text(
-              status!,
-              textAlign: centered ? TextAlign.center : TextAlign.start,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+            centered: centered,
+            enableCopyMenu: enableCopyMenu,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
             ),
           ),
         ],
       ],
     );
+  }
+}
+
+class _IdentityText extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool centered;
+  final bool enableCopyMenu;
+  final TextStyle? style;
+
+  const _IdentityText({
+    required this.label,
+    required this.value,
+    required this.centered,
+    required this.enableCopyMenu,
+    required this.style,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      value,
+      textAlign: centered ? TextAlign.center : TextAlign.start,
+      style: style,
+    );
+    return enableCopyMenu
+        ? CopyableContextMenu(label: label, value: value, child: text)
+        : text;
   }
 }

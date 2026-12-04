@@ -2,9 +2,10 @@
 // Copyright 2025 BitCodersNN
 
 import 'package:flutter/material.dart';
+import 'package:unn_mobile/core/misc/date_time_utilities/profile_activity_formatter.dart';
+import 'package:unn_mobile/core/models/profile/user_sex.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/common/profile_view_model.dart';
 import 'package:unn_mobile/ui/views/main_page/chat/chat_navigation.dart';
-import 'package:unn_mobile/ui/views/main_page/profile/profile_activity_formatter.dart';
 import 'package:unn_mobile/ui/widgets/user_profile_card.dart';
 
 class ProfilePageHeader extends StatelessWidget {
@@ -23,7 +24,10 @@ class ProfilePageHeader extends StatelessWidget {
       isLoading: model.isLoading && model.userData == null,
       status: activity == null
           ? null
-          : formatProfileActivity(activity, sex: model.userData?.sex),
+          : formatProfileActivity(
+              activity,
+              sex: model.userData?.userSex ?? UserSex.unknown,
+            ),
       action: model.canWriteMessage
           ? FilledButton.tonalIcon(
               style: FilledButton.styleFrom(

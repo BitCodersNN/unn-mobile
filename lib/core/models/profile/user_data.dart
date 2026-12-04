@@ -2,6 +2,7 @@
 // Copyright 2025 BitCodersNN
 
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
+import 'package:unn_mobile/core/models/profile/user_sex.dart';
 import 'package:unn_mobile/core/models/profile/user_short_info.dart';
 
 class _UserDataJsonKeys {
@@ -40,6 +41,8 @@ class UserData extends UserShortInfo {
   final String? web;
   final DateTime? birthdate;
   final DateTime? lastActivityAt;
+
+  UserSex get userSex => UserSex.fromCode(sex);
 
   UserData({
     required super.bitrixId,
@@ -121,7 +124,9 @@ class UserData extends UserShortInfo {
       _UserDataJsonKeys.notes: notes,
       _UserDataJsonKeys.web: web,
       _UserDataJsonKeys.birthdate: birthdate?.toIso8601String(),
-      _UserDataJsonKeys.lastActivityDate: lastActivityAt?.toIso8601String(),
+      _UserDataJsonKeys.lastActivityDate: lastActivityAt
+          ?.toUtc()
+          .toIso8601String(),
     },
   };
 }

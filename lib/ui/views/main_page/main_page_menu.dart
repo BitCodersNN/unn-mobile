@@ -163,6 +163,7 @@ class MainPageMenu extends StatelessWidget {
       avatarUrl: model.avatarUrl,
       isLoading: model.isLoading && model.userData == null,
       enablePhotoViewer: false,
+      enableCopyMenu: false,
       layout: UserProfileCardLayout.centered,
     ),
   );
