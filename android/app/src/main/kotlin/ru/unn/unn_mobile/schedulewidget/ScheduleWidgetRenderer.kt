@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 BitCodersNN
+
+package ru.bitcodersnn.unnstudenthub.schedulewidget
+
+import android.content.Context
+import android.os.Build
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import ru.bitcodersnn.unnstudenthub.R
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleAppearance
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleLesson
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleNavigation
+import ru.bitcodersnn.unnstudenthub.schedule.SchedulePalette
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleSnapshot
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleTime
+
+class ScheduleWidgetRenderer(
+    private val context: Context,
+    private val data: ScheduleSnapshot?,
+    private val now: Long,
+    private val settings: ScheduleWidgetSettings,
+) {
+    private val appearance = ScheduleAppearance(context)
+    private val lightColors = settings.resolvePalette(appearance, systemDark = false)
+    private val darkColors = settings.resolvePalette(appearance, systemDark = true)
+    private val widgetDay = data?.widgetDay(at = now)
+
+    fun render(height: Float): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.schedule_widget)
+        applyColor(views, R.id.schedule_widget_background, "setColorFilter", SchedulePalette::background)
+        views.setInt(R.id.schedule_widget_background, "setImageAlpha", settings.backgroundAlpha)
+        applyColor(views, R.id.schedule_widget_settings, "setColorFilter", SchedulePalette::secondary)
+        styleText(views, R.id.schedule_widget_title, 16f, SchedulePalette::text)
+        styleText(views, R.id.schedule_widget_date, 12f, SchedulePalette::secondary)
+        styleText(views, R.id.schedule_widget_empty, 14f, SchedulePalette::secondary)
+        styleText(views, R.id.schedule_widget_footer, 11f, SchedulePalette::accent)
+
+        val lessons = widgetDay?.lessons.orEmpty()
+        val date = if (widgetDay?.isTomorrow == true) {
+            context.getString(R.string.schedule_widget_tomorrow_date, ScheduleTime.format(widgetDay.date, "d MMM"))
+        } else {
+            ScheduleTime.format(now, "EEE, d MMM")
+        }
+        views.setTextViewText(R.id.schedule_widget_date,
+            listOf(date, data?.ownerLabel.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
+        val message = when {
+            data == null -> R.string.schedule_widget_sign_in
+            widgetDay == null -> R.string.schedule_widget_outdated
+            !widgetDay.hadLessonsToday -> R.string.schedule_widget_empty
+            else -> R.string.schedule_widget_finished
+        }
+        val showLessons = lessons.isNotEmpty()
+        views.setViewVisibility(R.id.schedule_widget_lessons, if (showLessons) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.schedule_widget_empty, if (showLessons) View.GONE else View.VISIBLE)
+        views.setTextViewText(R.id.schedule_widget_empty, context.getString(message))
+        views.removeAllViews(R.id.schedule_widget_lessons)
+        val capacity = lessonCapacity(height)
+        lessons.take(capacity).forEach { lesson ->
+            views.addView(R.id.schedule_widget_lessons, lessonView(lesson))
+        }
+        val more = (lessons.size - capacity).coerceAtLeast(0)
+        views.setTextViewText(R.id.schedule_widget_footer, if (more > 0)
+            context.getString(R.string.schedule_widget_more, more) else context.getString(R.string.schedule_widget_open))
+        views.setOnClickPendingIntent(R.id.schedule_widget_root, ScheduleNavigation.pendingIntent(context))
+        return views
+    }
+
+    private fun lessonCapacity(height: Float): Int {
+        val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f) * settings.textSize.scale
+        val extraLines = (if (settings.showLocation) 1 else 0) + (if (settings.showLecturer) 1 else 0)
+        val rowHeight = (68f + 17f * extraLines) * fontScale
+        val headerHeight = 40f + 80f * fontScale
+        val available = ((height - headerHeight) / rowHeight).toInt().coerceIn(1, 6)
+        return if (settings.maxLessons == 0) available else minOf(available, settings.maxLessons)
+    }
+
+    private fun lessonView(lesson: ScheduleLesson): RemoteViews {
+        val row = RemoteViews(context.packageName, R.layout.schedule_widget_lesson)
+        val accent: (SchedulePalette) -> Int = { it.lessonAccent(lesson) }
+        applyColor(row, R.id.schedule_widget_lesson_accent, "setColorFilter", accent)
+        val current = lesson.start <= now && now < lesson.end
+        row.setViewVisibility(R.id.schedule_widget_lesson_background, if (current) View.VISIBLE else View.GONE)
+        applyColor(row, R.id.schedule_widget_lesson_background, "setColorFilter", accent)
+        row.setInt(R.id.schedule_widget_lesson_background, "setImageAlpha", 20)
+        row.setTextViewText(R.id.schedule_widget_lesson_title, lesson.title)
+        row.setTextViewText(R.id.schedule_widget_lesson_detail,
+            if (current) context.getString(R.string.schedule_widget_now) else lesson.type)
+        row.setTextViewText(R.id.schedule_widget_lesson_location, lesson.location)
+        row.setViewVisibility(R.id.schedule_widget_lesson_location,
+            if (settings.showLocation && lesson.location.isNotBlank()) View.VISIBLE else View.GONE)
+        row.setTextViewText(R.id.schedule_widget_lesson_lecturer, lesson.lecturer)
+        row.setViewVisibility(R.id.schedule_widget_lesson_lecturer,
+            if (settings.showLecturer && lesson.lecturer.isNotBlank()) View.VISIBLE else View.GONE)
+        row.setTextViewText(R.id.schedule_widget_lesson_start, ScheduleTime.format(lesson.start, "HH:mm"))
+        row.setTextViewText(R.id.schedule_widget_lesson_end, ScheduleTime.format(lesson.end, "HH:mm"))
+        styleText(row, R.id.schedule_widget_lesson_title, 13f, SchedulePalette::text)
+        styleText(row, R.id.schedule_widget_lesson_detail, 11f, SchedulePalette::secondary)
+        styleText(row, R.id.schedule_widget_lesson_location, 11f, SchedulePalette::secondary)
+        styleText(row, R.id.schedule_widget_lesson_lecturer, 11f, SchedulePalette::secondary)
+        styleText(row, R.id.schedule_widget_lesson_start, 13f, SchedulePalette::text)
+        styleText(row, R.id.schedule_widget_lesson_end, 11f, SchedulePalette::secondary)
+        return row
+    }
+
+    private fun styleText(views: RemoteViews, id: Int, size: Float, color: (SchedulePalette) -> Int) {
+        views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, size * settings.textSize.scale)
+        applyColor(views, id, "setTextColor", color)
+    }
+
+    private fun applyColor(views: RemoteViews, id: Int, method: String, color: (SchedulePalette) -> Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setColorInt(id, method, color(lightColors), color(darkColors))
+        } else {
+            views.setInt(id, method, color(if (appearance.systemDark) darkColors else lightColors))
+        }
+    }
+}

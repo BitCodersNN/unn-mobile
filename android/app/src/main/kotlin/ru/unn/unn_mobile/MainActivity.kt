@@ -1,16 +1,20 @@
 package ru.bitcodersnn.unnstudenthub
 
+import ru.bitcodersnn.unnstudenthub.scheduleactivity.ScheduleActivityBridge
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterShellArgs
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import ru.bitcodersnn.unnstudenthub.palette.PaletteLinkBridge
 import ru.bitcodersnn.unnstudenthub.schedulewidget.ScheduleWidgetBridge
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -20,10 +24,6 @@ const val FILE_PICKER_REQUEST = 1
 
 const val UPLOAD_FILE_PICKER_REQUEST = 2
 
-const val FILE_CHANNEL = "ru.bitcodersnn.unnstudenthub/files"
-
-const val FILE_PICKER_EVENTS = "ru.bitcodersnn.unnstudenthub/file_events"
-
 const val ARGUMENT_ERROR = "ARGUMENT_ERROR"
 
 const val EXECUTION_ERROR = "EXECUTION_ERROR"
@@ -32,7 +32,9 @@ data class OpenResult(val type: Int, val message: String)
 
 
 class MainActivity : FlutterActivity() {
+    private var scheduleActivityBridge: ScheduleActivityBridge? = null
     private var scheduleWidgetBridge: ScheduleWidgetBridge? = null
+    private var paletteLinkBridge: PaletteLinkBridge? = null
     class Container<T>(
         obj: T?,
     ) {
@@ -52,16 +54,26 @@ class MainActivity : FlutterActivity() {
         var pickedUploadUris: Container<List<Uri>>? = null
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        if (savedInstanceState != null) {
+            intent.removeExtra(FlutterShellArgs.ARG_KEY_START_PAUSED)
+            PaletteLinkBridge.markConsumed(intent)
+        }
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        scheduleActivityBridge = ScheduleActivityBridge(this, flutterEngine)
         scheduleWidgetBridge = ScheduleWidgetBridge(this, flutterEngine, intent)
+        paletteLinkBridge = PaletteLinkBridge(flutterEngine, intent)
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            FILE_PICKER_EVENTS,
+            BridgeChannels.FILE_PICKER_EVENTS,
         ).setStreamHandler(FilePickerHandler)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            FILE_CHANNEL,
+            BridgeChannels.FILE_CHANNEL,
         ).setMethodCallHandler methodCallback@{ call, result ->
             when (call.method) {
                 "pickDirectory" -> {
@@ -123,10 +135,26 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        scheduleActivityBridge?.onRequestPermissionsResult(requestCode, grantResults)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         scheduleWidgetBridge?.onNewIntent(intent)
+        paletteLinkBridge?.onNewIntent(intent)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        paletteLinkBridge?.dispose()
+        paletteLinkBridge = null
+        scheduleWidgetBridge?.dispose()
+        scheduleWidgetBridge = null
+        scheduleActivityBridge?.dispose()
+        scheduleActivityBridge = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private fun openGalleryFilePicker() {
