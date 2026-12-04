@@ -4,12 +4,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/user/user_functions.dart';
-import 'package:unn_mobile/core/models/profile/employee/preview_employee.dart';
-import 'package:unn_mobile/core/models/profile/profile_preview.dart';
-import 'package:unn_mobile/core/models/profile/student/preview_student.dart';
+import 'package:unn_mobile/features/people/domain/person_preview.dart';
+import 'package:unn_mobile/features/people/presentation/person_preview_formatter.dart';
 
 class PersonSearchTile extends StatelessWidget {
-  final ProfilePreview person;
+  final PersonPreview person;
   final VoidCallback onTap;
 
   const PersonSearchTile({
@@ -18,36 +17,13 @@ class PersonSearchTile extends StatelessWidget {
     super.key,
   });
 
-  String _description() => switch (person) {
-    final PreviewStudent student => [
-      student.baseEduInfo.eduGroup,
-      student.baseEduInfo.faculty,
-    ].where((value) => value.trim().isNotEmpty).join(' · '),
-    final PreviewEmployee employee =>
-      employee.profiles
-          .map(
-            (profile) => [
-              profile.jobTitle,
-              ...profile.departments.map(
-                (department) => department.shortTitle.isNotEmpty
-                    ? department.shortTitle
-                    : department.title,
-              ),
-            ].where((value) => value.trim().isNotEmpty).join(' · '),
-          )
-          .where((value) => value.isNotEmpty)
-          .toSet()
-          .join('\n'),
-    _ => '',
-  };
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final fullname = person.fullname?.trim();
     final name = fullname == null || fullname.isEmpty ? 'Без имени' : fullname;
-    final description = _description();
+    final description = formatPersonDescription(person);
     final initials = Text(
       generateInitials(name.split(' ')),
       style: theme.textTheme.titleSmall?.copyWith(

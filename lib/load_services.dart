@@ -204,10 +204,12 @@ import 'package:unn_mobile/core/viewmodels/main_page/chat/chat_screen_view_model
 import 'package:unn_mobile/core/viewmodels/main_page/donations/donations_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/grades/grades_screen_view_model.dart';
-import 'package:unn_mobile/core/viewmodels/main_page/people/people_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/settings/settings_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/source/source_page_view_model.dart';
+import 'package:unn_mobile/features/people/data/people_search_repository_impl.dart';
+import 'package:unn_mobile/features/people/domain/people_search_repository.dart';
+import 'package:unn_mobile/features/people/presentation/people_screen_view_model.dart';
 import 'package:unn_mobile/ui/unn_mobile_colors.dart';
 
 void registerDependencies() {
@@ -463,6 +465,13 @@ void registerDependencies() {
         get<LoggerService>(),
         get<ProfileSearchService>(),
         get<ProfileService>(),
+      ),
+    )
+    ..registerSingleton<PeopleSearchRepository>(
+      () => PeopleSearchRepositoryImpl(
+        get<ProfileSearchService>(),
+        get<OnlineRequestService>(),
+        get<LoggerService>(),
       ),
     )
     // =========================================================================
@@ -837,11 +846,7 @@ void registerDependencies() {
       ),
     )
     ..registerDependency(
-      () => PeopleScreenViewModel(
-        get<ProfileSearchService>(),
-        get<LoggerService>(),
-        get<OnlineRequestService>(),
-      ),
+      () => PeopleScreenViewModel(get<PeopleSearchRepository>()),
     )
     ..registerDependency(
       () => SettingsScreenViewModel(

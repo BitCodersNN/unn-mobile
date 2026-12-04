@@ -3,18 +3,15 @@
 
 import 'dart:async';
 
-import 'package:unn_mobile/core/misc/objects_with_pagination.dart';
-import 'package:unn_mobile/core/models/profile/profile_preview.dart';
-import 'package:unn_mobile/core/models/profile/profile_search_mode.dart';
-import 'package:unn_mobile/core/models/profile/search_filter.dart';
-import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
-import 'package:unn_mobile/core/services/interfaces/common/online_request_service.dart';
-import 'package:unn_mobile/core/services/interfaces/profile/profile_search_service.dart';
 import 'package:unn_mobile/core/viewmodels/base_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/main_page_route_view_model.dart';
+import 'package:unn_mobile/features/people/domain/people_search_repository.dart';
+import 'package:unn_mobile/features/people/domain/people_search_result.dart';
+import 'package:unn_mobile/features/people/domain/person_preview.dart';
+import 'package:unn_mobile/features/people/domain/person_search_mode.dart';
 
 class PeopleSearchPage {
-  List<ProfilePreview> _people = const [];
+  List<PersonPreview> _people = const [];
   int _offset = 0;
   int? _total;
   bool _loaded = false;
@@ -24,7 +21,7 @@ class PeopleSearchPage {
   bool _hasMoreError = false;
   bool _hasMore = false;
 
-  List<ProfilePreview> get people => _people;
+  List<PersonPreview> get people => _people;
   int? get total => _total;
   bool get hasLoaded => _loaded;
   bool get isSearching => _searching;
@@ -39,26 +36,20 @@ class PeopleScreenViewModel extends BaseViewModel
   static const int _pageSize = 20;
   static const Duration _searchDelay = Duration(milliseconds: 350);
 
-  final ProfileSearchService _searchService;
-  final LoggerService _logger;
-  final OnlineRequestService _onlineRequestService;
-  final Map<ProfileSearchMode, PeopleSearchPage> _pages = {
-    for (final mode in ProfileSearchMode.values) mode: PeopleSearchPage(),
+  final PeopleSearchRepository _repository;
+  final Map<PersonSearchMode, PeopleSearchPage> _pages = {
+    for (final mode in PersonSearchMode.values) mode: PeopleSearchPage(),
   };
   Timer? _debounce;
-  ProfileSearchMode? _debouncedMode;
+  PersonSearchMode? _debouncedMode;
   String _query = '';
-  ProfileSearchMode _mode = ProfileSearchMode.students;
+  PersonSearchMode _mode = PersonSearchMode.students;
 
-  PeopleScreenViewModel(
-    this._searchService,
-    this._logger,
-    this._onlineRequestService,
-  );
+  PeopleScreenViewModel(this._repository);
 
   String get query => _query;
-  ProfileSearchMode get mode => _mode;
-  PeopleSearchPage pageFor(ProfileSearchMode mode) => _pages[mode]!;
+  PersonSearchMode get mode => _mode;
+  PeopleSearchPage pageFor(PersonSearchMode mode) => _pages[mode]!;
 
   void updateQuery(String value) {
     final query = value.trim();
@@ -67,13 +58,13 @@ class PeopleScreenViewModel extends BaseViewModel
     }
     _cancelDebounce();
     _query = query;
-    for (final mode in ProfileSearchMode.values) {
+    for (final mode in PersonSearchMode.values) {
       _pages[mode] = PeopleSearchPage();
     }
     _startSearch(_mode, delayed: true);
   }
 
-  void selectMode(ProfileSearchMode mode) {
+  void selectMode(PersonSearchMode mode) {
     if (mode == _mode) {
       return;
     }
@@ -87,7 +78,7 @@ class PeopleScreenViewModel extends BaseViewModel
     }
   }
 
-  void submit({ProfileSearchMode? mode}) {
+  void submit({PersonSearchMode? mode}) {
     final selectedMode = mode ?? _mode;
     if (pageFor(selectedMode).isSearching && _debouncedMode != selectedMode) {
       return;
@@ -108,7 +99,7 @@ class PeopleScreenViewModel extends BaseViewModel
     _debouncedMode = null;
   }
 
-  void _startSearch(ProfileSearchMode mode, {bool delayed = false}) {
+  void _startSearch(PersonSearchMode mode, {bool delayed = false}) {
     final page = PeopleSearchPage().._searching = _query.isNotEmpty;
     _pages[mode] = page;
     notifyListeners();
@@ -128,29 +119,27 @@ class PeopleScreenViewModel extends BaseViewModel
     }
   }
 
-  bool _isCurrent(ProfileSearchMode mode, PeopleSearchPage page) =>
+  bool _isCurrent(PersonSearchMode mode, PeopleSearchPage page) =>
       !disposed && identical(_pages[mode], page);
 
   Future<void> _loadFirst(
-    ProfileSearchMode mode,
+    PersonSearchMode mode,
     PeopleSearchPage page,
     String query,
-  ) async {
-    final result = await _request(mode, query, 0);
-    if (!_isCurrent(mode, page)) {
-      return;
-    }
-    page
-      .._searching = false
-      .._loaded = true
-      .._hasError = result == null;
-    if (result != null) {
-      _appendPage(page, result);
-    }
-    notifyListeners();
-  }
+  ) => _fetchPage(
+    mode: mode,
+    page: page,
+    query: query,
+    offset: 0,
+    onCompleted: ({required hasError}) {
+      page
+        .._searching = false
+        .._loaded = true
+        .._hasError = hasError;
+    },
+  );
 
-  Future<void> loadMore({ProfileSearchMode? mode}) async {
+  Future<void> loadMore({PersonSearchMode? mode}) async {
     final selectedMode = mode ?? _mode;
     final page = pageFor(selectedMode);
     if (!page.hasMore || page.isSearching || page.isLoadingMore || disposed) {
@@ -160,23 +149,43 @@ class PeopleScreenViewModel extends BaseViewModel
       .._loadingMore = true
       .._hasMoreError = false;
     notifyListeners();
-    final result = await _request(selectedMode, _query, page._offset);
-    if (!_isCurrent(selectedMode, page)) {
+    await _fetchPage(
+      mode: selectedMode,
+      page: page,
+      query: _query,
+      offset: page._offset,
+      onCompleted: ({required hasError}) {
+        page
+          .._loadingMore = false
+          .._hasMoreError = hasError;
+      },
+    );
+  }
+
+  Future<void> _fetchPage({
+    required PersonSearchMode mode,
+    required PeopleSearchPage page,
+    required String query,
+    required int offset,
+    required void Function({required bool hasError}) onCompleted,
+  }) async {
+    final result = await _repository.search(
+      mode: mode,
+      query: query,
+      offset: offset,
+      count: _pageSize,
+    );
+    if (!_isCurrent(mode, page)) {
       return;
     }
-    page
-      .._loadingMore = false
-      .._hasMoreError = result == null;
+    onCompleted(hasError: result == null);
     if (result != null) {
       _appendPage(page, result);
     }
     notifyListeners();
   }
 
-  void _appendPage(
-    PeopleSearchPage page,
-    ResultWithTotal<ProfilePreview> result,
-  ) {
+  void _appendPage(PeopleSearchPage page, PeopleSearchResult result) {
     final known = page.people.map((person) => person.userId).toSet();
     page._people = List.unmodifiable([
       ...page.people,
@@ -187,36 +196,6 @@ class PeopleScreenViewModel extends BaseViewModel
       .._total = result.total
       .._hasMore = result.items.isNotEmpty && page._offset < result.total;
   }
-
-  Future<ResultWithTotal<ProfilePreview>?> _request(
-    ProfileSearchMode mode,
-    String query,
-    int offset,
-  ) => _onlineRequestService.executeAuthorized(() async {
-    try {
-      return await _fetch(mode, query, offset);
-    } catch (error, stack) {
-      _logger.logError(error, stack);
-      return null;
-    }
-  });
-
-  Future<ResultWithTotal<ProfilePreview>?> _fetch(
-    ProfileSearchMode mode,
-    String query,
-    int offset,
-  ) => switch (mode) {
-    ProfileSearchMode.students => _searchService.getStudents(
-      SearchFilter(globalFilter: query),
-      ordinalNumberFirst: offset,
-      count: _pageSize,
-    ),
-    ProfileSearchMode.employees => _searchService.getEmployees(
-      EmployeeSearchFilter(globalFilter: query),
-      ordinalNumberFirst: offset,
-      count: _pageSize,
-    ),
-  };
 
   @override
   void dispose() {
