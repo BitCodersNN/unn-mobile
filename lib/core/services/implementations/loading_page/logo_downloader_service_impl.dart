@@ -3,85 +3,34 @@
 
 import 'dart:io';
 
-import 'package:unn_mobile/core/api_helpers/api_helper.dart';
-import 'package:unn_mobile/core/constants/api/path.dart';
-import 'package:unn_mobile/core/misc/file_helpers/file_downloader.dart';
-import 'package:unn_mobile/core/misc/file_helpers/file_functions.dart';
-import 'package:unn_mobile/core/misc/file_helpers/image_file_validator.dart';
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
-import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
+import 'package:unn_mobile/core/misc/git/git_image_cache_path.dart';
+import 'package:unn_mobile/core/misc/loading_page/loading_page_logo_cache.dart';
+import 'package:unn_mobile/core/services/implementations/git/git_image_downloader_base.dart';
 import 'package:unn_mobile/core/services/interfaces/loading_page/logo_downloader_service.dart';
 
-class LogoDownloaderServiceImpl implements LogoDownloaderService {
-  final LoggerService _logger;
-  final ApiHelper _apiHelper;
-
-  LogoDownloaderServiceImpl(this._logger, this._apiHelper);
+class LogoDownloaderServiceImpl extends GitImageDownloaderBase
+    implements LogoDownloaderService {
+  LogoDownloaderServiceImpl(super.logger, super.apiHelper);
 
   @override
-  Future<File?> downloadFile(
-    String fileName, {
-    required String revision,
-  }) async {
-    try {
-      return await _downloadFile(fileName, revision);
-    } catch (error, stack) {
-      _logger.logError(error, stack);
-      return null;
-    }
-  }
+  GitPath get gitPath => GitPath.loadingScreen;
 
-  Future<File?> _downloadFile(String fileName, String revision) async {
-    final path = await getDownloadPath();
-    if (path == null) {
-      return null;
-    }
-    final name = shortenFileName(fileName);
-    final cached = await _validatedFile(File('$path/logos/$name'));
-    if (cached != null) {
-      return cached;
-    }
-    final downloaded = await FileDownloader(
-      _logger,
-      _apiHelper,
-      downloadFolderName: 'logos',
-      basePath:
-          '${ApiPath.gitRepository}/${GitPath.loadingScreen.pathAt(revision)}',
-    ).downloadFile(fileName, force: true);
-    return downloaded == null ? null : _validatedFile(downloaded);
-  }
+  @override
+  GitImageCachePath? resolveCachePath(String fileName, {String? revision}) =>
+      resolveLoadingPageLogoCachePath(fileName, revision: revision);
 
-  Future<File?> _validatedFile(File file) async {
-    if (!await file.exists()) {
-      return null;
-    }
-    try {
-      await validateImageFile(file);
-    } catch (error, stack) {
-      _logger.logError(error, stack);
-      await _removeInvalidFile(file);
-      return null;
-    }
-    return file;
-  }
-
-  Future<void> _removeInvalidFile(File file) async {
-    try {
-      await file.delete();
-    } catch (error, stack) {
-      _logger.logError(error, stack);
-    }
-  }
+  @override
+  Future<File?> downloadFile(String fileName, {required String revision}) =>
+      downloadAndValidateFile(
+        fileName,
+        revision: revision,
+        readFallbackCache: () => getValidatedCachedFile(fileName),
+      );
 
   @override
   Future<List<File>?> downloadFiles({
     required List<String> fileNames,
     required String revision,
-  }) async {
-    final results = await Future.wait([
-      for (final fileName in fileNames)
-        downloadFile(fileName, revision: revision),
-    ]);
-    return results.any((file) => file == null) ? null : results.cast<File>();
-  }
+  }) => downloadAllFiles(fileNames: fileNames, revision: revision);
 }

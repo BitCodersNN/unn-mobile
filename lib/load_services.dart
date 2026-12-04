@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2025 BitCodersNN
+// Copyright 2026 BitCodersNN
 
 import 'package:flutter/foundation.dart';
 import 'package:injector/injector.dart';
@@ -23,32 +23,46 @@ import 'package:unn_mobile/core/misc/app_open_tracker.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/misc/birthday/birthday_greeting_manager.dart';
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
+import 'package:unn_mobile/core/misc/giveaway_promo/announcement_environment_provider.dart';
+import 'package:unn_mobile/core/misc/giveaway_promo/giveaway_promo_manager.dart';
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
+import 'package:unn_mobile/core/misc/loading_page/loading_page_logo_cache.dart';
+import 'package:unn_mobile/core/misc/schedule_activity/schedule_activity_platform.dart';
 import 'package:unn_mobile/core/misc/user/current_user_sync_storage.dart';
 import 'package:unn_mobile/core/models/about/authors_catalog.dart';
 import 'package:unn_mobile/core/models/birthday/birthday_greeting_catalog.dart';
 import 'package:unn_mobile/core/models/common/online_status_data.dart';
 import 'package:unn_mobile/core/models/feed/blog_post_type.dart';
+import 'package:unn_mobile/core/models/git/cached_git_resource.dart';
+import 'package:unn_mobile/core/models/giveaway_promo/announcement_catalog.dart';
 import 'package:unn_mobile/core/models/loading_page/loading_page_catalog.dart';
 import 'package:unn_mobile/core/providers/implementations/authorisation/authorisation_data_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/birthday/birthday_greeting_provider_impl.dart';
+import 'package:unn_mobile/core/providers/implementations/common/app_theme_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/common/message_ignored_keys_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/feed/blog_post_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/feed/last_feed_load_date_time_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/git/git_resource_cache_provider_impl.dart';
+import 'package:unn_mobile/core/providers/implementations/giveaway_promo/announcement_catalog_cache_provider.dart';
+import 'package:unn_mobile/core/providers/implementations/giveaway_promo/giveaway_promo_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/grade_book/mark_by_subject_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/main_page/menu_order_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/profile/user_data_provider_impl.dart';
 import 'package:unn_mobile/core/providers/implementations/schedule/offline_schedule_provider_impl.dart';
+import 'package:unn_mobile/core/providers/implementations/schedule_activity/schedule_activity_settings_provider_impl.dart';
 import 'package:unn_mobile/core/providers/interfaces/authorisation/auth_data_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/birthday/birthday_greeting_provider.dart';
+import 'package:unn_mobile/core/providers/interfaces/common/app_theme_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/common/message_ignored_keys_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/feed/blog_post_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/feed/last_feed_load_date_time_provider.dart';
+import 'package:unn_mobile/core/providers/interfaces/git/git_resource_cache_provider.dart';
+import 'package:unn_mobile/core/providers/interfaces/giveaway_promo/giveaway_promo_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/grade_book/mark_by_subject_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/main_page/menu_order_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/profile/user_data_provider.dart';
 import 'package:unn_mobile/core/providers/interfaces/schedule/offline_schedule_provider.dart';
+import 'package:unn_mobile/core/providers/interfaces/schedule_activity/schedule_activity_settings_provider.dart';
 import 'package:unn_mobile/core/repositories/implementations/git/git_resource_repository_impl.dart';
 import 'package:unn_mobile/core/repositories/interfaces/git/git_resource_repository.dart';
 import 'package:unn_mobile/core/services/implementations/authentication/source_auth_service_impl.dart';
@@ -58,11 +72,14 @@ import 'package:unn_mobile/core/services/implementations/authentication/unn_auth
 import 'package:unn_mobile/core/services/implementations/certificate/certificate_downloader_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/certificate/certificate_path_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/certificate/certificate_service_impl.dart';
+import 'package:unn_mobile/core/services/implementations/common/app_theme_controller_impl.dart';
 import 'package:unn_mobile/core/services/implementations/common/console_logger_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/common/file_data_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/common/firebase_logger_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/common/last_commit_sha_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/common/message_ignore_service_impl.dart';
+import 'package:unn_mobile/core/services/implementations/common/online_request_service_impl.dart';
+import 'package:unn_mobile/core/services/implementations/common/palette_link_platform_impl.dart';
 import 'package:unn_mobile/core/services/implementations/common/search_id_on_portal_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/common/storage_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/dialog/dialog_search_service_impl.dart';
@@ -85,6 +102,7 @@ import 'package:unn_mobile/core/services/implementations/feed/blog_post_receiver
 import 'package:unn_mobile/core/services/implementations/feed/blog_post_receivers/blog_post_pagination_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/feed/blog_post_receivers/refresh_blog_post_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/feed/blog_post_search_service_impl.dart';
+import 'package:unn_mobile/core/services/implementations/feed/blog_post_viewers_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/feed/featured_blog_post_action/important_blog_post_acknowledgement_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/feed/featured_blog_post_action/important_blog_post_users_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/feed/featured_blog_post_action/pinning_blog_post_service_impl.dart';
@@ -93,6 +111,8 @@ import 'package:unn_mobile/core/services/implementations/feed/reaction_action_se
 import 'package:unn_mobile/core/services/implementations/feed/reaction_rating_list_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/git/git_config_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/git/git_json_resource_source.dart';
+import 'package:unn_mobile/core/services/implementations/giveaway_promo/announcement_image_downloader_service_impl.dart';
+import 'package:unn_mobile/core/services/implementations/giveaway_promo/announcement_resource_source.dart';
 import 'package:unn_mobile/core/services/implementations/grade_book/curriculum_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/grade_book/grade_book_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/loading_page/loading_page_resource_source.dart';
@@ -102,6 +122,7 @@ import 'package:unn_mobile/core/services/implementations/profile/profile_of_curr
 import 'package:unn_mobile/core/services/implementations/profile/profile_search_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/profile/profile_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/schedule/export_schedule_service_impl.dart';
+import 'package:unn_mobile/core/services/implementations/schedule/offline_schedule_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/schedule/schedule_search_history_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/schedule/schedule_service_impl.dart';
 import 'package:unn_mobile/core/services/implementations/schedule_widget/schedule_widget_platform_impl.dart';
@@ -113,10 +134,13 @@ import 'package:unn_mobile/core/services/interfaces/authorisation/unn_authorisat
 import 'package:unn_mobile/core/services/interfaces/certificate/certificate_downloader_service.dart';
 import 'package:unn_mobile/core/services/interfaces/certificate/certificate_path_service.dart';
 import 'package:unn_mobile/core/services/interfaces/certificate/certificates_service.dart';
+import 'package:unn_mobile/core/services/interfaces/common/app_theme_controller.dart';
 import 'package:unn_mobile/core/services/interfaces/common/file_data_service.dart';
 import 'package:unn_mobile/core/services/interfaces/common/last_commit_sha_service.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
 import 'package:unn_mobile/core/services/interfaces/common/message_ignore_service.dart';
+import 'package:unn_mobile/core/services/interfaces/common/online_request_service.dart';
+import 'package:unn_mobile/core/services/interfaces/common/palette_link_platform.dart';
 import 'package:unn_mobile/core/services/interfaces/common/search_id_on_portal_service.dart';
 import 'package:unn_mobile/core/services/interfaces/common/storage_service.dart';
 import 'package:unn_mobile/core/services/interfaces/dialog/dialog_search_service.dart';
@@ -139,6 +163,7 @@ import 'package:unn_mobile/core/services/interfaces/feed/blog_post_receivers/blo
 import 'package:unn_mobile/core/services/interfaces/feed/blog_post_receivers/blog_post_pagination_service.dart';
 import 'package:unn_mobile/core/services/interfaces/feed/blog_post_receivers/refresh_blog_post_service.dart';
 import 'package:unn_mobile/core/services/interfaces/feed/blog_post_search_service.dart';
+import 'package:unn_mobile/core/services/interfaces/feed/blog_post_viewers_service.dart';
 import 'package:unn_mobile/core/services/interfaces/feed/featured_blog_post_action/important_blog_post_acknowledgement_service.dart';
 import 'package:unn_mobile/core/services/interfaces/feed/featured_blog_post_action/important_blog_post_users_service.dart';
 import 'package:unn_mobile/core/services/interfaces/feed/featured_blog_post_action/pinning_blog_post_service.dart';
@@ -147,6 +172,7 @@ import 'package:unn_mobile/core/services/interfaces/feed/reaction_action_service
 import 'package:unn_mobile/core/services/interfaces/feed/reaction_rating_list_service.dart';
 import 'package:unn_mobile/core/services/interfaces/git/git_config_service.dart';
 import 'package:unn_mobile/core/services/interfaces/git/git_resource_source.dart';
+import 'package:unn_mobile/core/services/interfaces/giveaway_promo/announcement_image_downloader_service.dart';
 import 'package:unn_mobile/core/services/interfaces/grade_book/curriculum_service.dart';
 import 'package:unn_mobile/core/services/interfaces/grade_book/grade_book_service.dart';
 import 'package:unn_mobile/core/services/interfaces/loading_page/logo_downloader_service.dart';
@@ -155,6 +181,7 @@ import 'package:unn_mobile/core/services/interfaces/profile/profile_of_current_u
 import 'package:unn_mobile/core/services/interfaces/profile/profile_search_service.dart';
 import 'package:unn_mobile/core/services/interfaces/profile/profile_service.dart';
 import 'package:unn_mobile/core/services/interfaces/schedule/export_schedule_service.dart';
+import 'package:unn_mobile/core/services/interfaces/schedule/offline_schedule_service.dart';
 import 'package:unn_mobile/core/services/interfaces/schedule/schedule_search_history_service.dart';
 import 'package:unn_mobile/core/services/interfaces/schedule/schedule_service.dart';
 import 'package:unn_mobile/core/services/interfaces/schedule_widget/schedule_widget_platform.dart';
@@ -174,11 +201,13 @@ import 'package:unn_mobile/core/viewmodels/main_page/certificates_online/certifi
 import 'package:unn_mobile/core/viewmodels/main_page/certificates_online/certificates_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/chat/chat_inside_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/chat/chat_screen_view_model.dart';
+import 'package:unn_mobile/core/viewmodels/main_page/donations/donations_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/grades/grades_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/settings/settings_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/source/source_page_view_model.dart';
+import 'package:unn_mobile/ui/unn_mobile_colors.dart';
 
 void registerDependencies() {
   final injector = Injector.appInstance;
@@ -211,6 +240,8 @@ void registerDependencies() {
     required String cacheKey,
     required JsonMap Function(T data) toJson,
     GitResourceSource<T>? source,
+    bool Function(T)? needsRefresh,
+    Future<void> Function(CachedGitResource<T>)? onCacheUpdated,
   }) {
     injector.registerSingleton<GitResourceRepository<T>>(
       () => GitResourceRepositoryImpl(
@@ -229,6 +260,8 @@ void registerDependencies() {
             ),
         get<LastCommitShaService>(),
         get<LoggerService>(),
+        needsRefresh: needsRefresh,
+        onCacheUpdated: onCacheUpdated,
       ),
     );
   }
@@ -248,6 +281,15 @@ void registerDependencies() {
     )
     ..registerSingleton<OnlineStatusData>(OnlineStatusData.new)
     ..registerSingleton<StorageService>(StorageServiceImpl.new)
+    ..registerSingleton<AppThemeProvider>(
+      () => AppThemeProviderImpl(get<StorageService>()),
+    )
+    ..registerSingleton<AppThemeController>(
+      () => AppThemeControllerImpl(get<AppThemeProvider>()),
+    )
+    ..registerSingleton<PaletteLinkPlatform>(
+      () => PaletteLinkPlatformImpl(get<LoggerService>()),
+    )
     ..registerSingleton<AppOpenTracker>(
       () => AppOpenTracker(get<StorageService>()),
     )
@@ -259,6 +301,22 @@ void registerDependencies() {
         get<BirthdayGreetingMetaProvider>(),
         get<LoggerService>(),
         get<GitResourceRepository<BirthdayGreetingCatalog>>(),
+      ),
+    )
+    ..registerSingleton<GiveawayPromoProvider>(
+      () => GiveawayPromoProviderImpl(get<StorageService>()),
+    )
+    ..registerSingleton<AnnouncementEnvironmentProvider>(
+      () => AnnouncementEnvironmentProvider(get<CurrentUserSyncStorage>()),
+    )
+    ..registerSingleton<GiveawayPromoManager>(
+      () => GiveawayPromoManager(
+        get<GiveawayPromoProvider>(),
+        get<LoggerService>(),
+        get<GitResourceRepository<AnnouncementCatalog>>(),
+        get<AnnouncementImageDownloaderService>(),
+        get<CurrentUserSyncStorage>(),
+        environmentProvider: get<AnnouncementEnvironmentProvider>(),
       ),
     )
     // =========================================================================
@@ -311,6 +369,14 @@ void registerDependencies() {
         get<LoggerService>(),
       ),
     )
+    ..registerSingleton<OnlineRequestService>(
+      () => OnlineRequestServiceImpl(
+        get<UnnAuthService>(),
+        get<AuthRefreshService>(),
+        get<OnlineStatusData>(),
+        get<LoggerService>(),
+      ),
+    )
     ..registerSingleton<StreamAuthService>(
       () => StreamAuthServiceImpl(
         get<LoggerService>(),
@@ -334,6 +400,12 @@ void registerDependencies() {
     )
     ..registerSingleton<LogoDownloaderService>(
       () => LogoDownloaderServiceImpl(
+        get<LoggerService>(),
+        get<GitHubRawApiHelper>(),
+      ),
+    )
+    ..registerSingleton<AnnouncementImageDownloaderService>(
+      () => AnnouncementImageDownloaderServiceImpl(
         get<LoggerService>(),
         get<GitHubRawApiHelper>(),
       ),
@@ -406,10 +478,28 @@ void registerDependencies() {
       () => ExportScheduleServiceImpl(getApiHelper(HostType.unnPortal)),
     )
     ..registerSingleton<OfflineScheduleProvider>(
-      () => OfflineScheduleProviderImpl(get<StorageService>()),
+      () => OfflineScheduleProviderImpl(
+        get<StorageService>(),
+        get<LoggerService>(),
+        get<ScheduleWidgetPlatform>(),
+      ),
+    )
+    ..registerSingleton<OfflineScheduleService>(
+      () => OfflineScheduleServiceImpl(get<OfflineScheduleProvider>()),
+    )
+    ..registerSingleton<ScheduleActivitySettingsProvider>(
+      () => ScheduleActivitySettingsProviderImpl(get<StorageService>()),
+    )
+    ..registerSingleton<ScheduleActivityPlatform>(
+      () => ScheduleActivityPlatform(get<LoggerService>()),
     )
     ..registerSingleton<ScheduleWidgetPlatform>(
-      () => ScheduleWidgetPlatformImpl(get<LoggerService>()),
+      () => ScheduleWidgetPlatformImpl(
+        get<LoggerService>(),
+        accentColor: (subject) => UnnMobileColors
+            .defaultScheduleSubjectTypeColors[subject.subjectTypeEnum]!
+            .toARGB32(),
+      ),
     )
     ..registerSingleton<ScheduleWidgetService>(
       () => ScheduleWidgetServiceImpl(
@@ -417,8 +507,9 @@ void registerDependencies() {
         get<AuthDataProvider>(),
         get<ScheduleService>(),
         get<SearchIdOnPortalService>(),
-        get<OfflineScheduleProvider>(),
+        get<OfflineScheduleService>(),
         get<ScheduleWidgetPlatform>(),
+        get<OnlineRequestService>(),
         get<LoggerService>(),
       ),
     )
@@ -473,6 +564,12 @@ void registerDependencies() {
     )
     ..registerDependency<ImportantBlogPostAcknowledgementService>(
       () => ImportantBlogPostAcknowledgementServiceImpl(
+        get<LoggerService>(),
+        getApiHelper(HostType.unnPortal),
+      ),
+    )
+    ..registerDependency<BlogPostViewersService>(
+      () => BlogPostViewersServiceImpl(
         get<LoggerService>(),
         getApiHelper(HostType.unnPortal),
       ),
@@ -698,8 +795,8 @@ void registerDependencies() {
         get<GitResourceRepository<LoadingPageCatalog>>(),
         get<LogoDownloaderService>(),
         get<CurrentUserSyncStorage>(),
-        get<StreamAuthService>(),
         get<GitResourceRepository<BirthdayGreetingCatalog>>(),
+        get<AppThemeController>(),
       ),
     )
     ..registerDependency(
@@ -726,6 +823,7 @@ void registerDependencies() {
         get<RefreshBlogPostService>(),
         get<BlogPostPaginationService>(),
         get<BlogPostSearchService>(),
+        get<OnlineRequestService>(),
       ),
     )
     ..registerDependency(
@@ -734,15 +832,22 @@ void registerDependencies() {
         get<MarkBySubjectProvider>(),
         get<CurriculumService>(),
         get<CurrentUserSyncStorage>(),
+        get<OnlineRequestService>(),
       ),
     )
     ..registerDependency(
       () => SettingsScreenViewModel(
+        get<AppThemeController>(),
         get<StorageService>(),
         get<UnnAuthService>(),
         get<SourceAuthService>(),
         get<ScheduleWidgetService>(),
+        get<ScheduleActivityPlatform>(),
+        get<LoggerService>(),
       ),
+    )
+    ..registerDependency<DonationsViewModel>(
+      () => DonationsViewModel(get<AppThemeController>()),
     )
     ..registerDependency(
       () => ScheduleScreenViewModel(
@@ -751,7 +856,8 @@ void registerDependencies() {
         get<ScheduleService>(),
         get<ScheduleSearchHistoryService>(),
         get<ExportScheduleService>(),
-        get<OfflineScheduleProvider>(),
+        get<OfflineScheduleService>(),
+        get<OnlineRequestService>(),
       ),
     )
     ..registerDependency(
@@ -770,6 +876,7 @@ void registerDependencies() {
         get<DialogService>(),
         get<CurrentUserSyncStorage>(),
         get<DialogSearchService>(),
+        get<OnlineRequestService>(),
       ),
     )
     ..registerDependency(
@@ -777,6 +884,7 @@ void registerDependencies() {
         get<MainPageRoutesViewModelsFactory>(),
         get<MessageServiceAggregator>(),
         get<CurrentUserSyncStorage>(),
+        get<OnlineRequestService>(),
       ),
     )
     ..registerDependency(
@@ -791,6 +899,8 @@ void registerDependencies() {
     LoadingPageCatalog.fromJson,
     cacheKey: GitResourceCacheKeys.loadingPages,
     toJson: (catalog) => catalog.toJson(),
+    needsRefresh: (catalog) => !catalog.isCurrentFormat,
+    onCacheUpdated: pruneLoadingPageLogoCache,
     source: LoadingPageResourceSource(
       get<GitConfigService>(),
       get<LogoDownloaderService>(),
@@ -808,6 +918,39 @@ void registerDependencies() {
     cacheKey: GitResourceCacheKeys.birthday,
     toJson: (catalog) => catalog.toJson(),
   );
+  injector
+    ..registerSingleton<GitResourceCacheProviderImpl<AnnouncementCatalog>>(
+      () => GitResourceCacheProviderImpl(
+        get<StorageService>(),
+        get<LoggerService>(),
+        AnnouncementCatalog.fromJson,
+        key: GitResourceCacheKeys.announcements,
+        toJson: (catalog) => catalog.toJson(),
+      ),
+    )
+    ..registerSingleton<GitResourceCacheProvider<AnnouncementCatalog>>(
+      () => AnnouncementCatalogCacheProvider(
+        get<GitResourceCacheProviderImpl<AnnouncementCatalog>>(),
+        get<AnnouncementEnvironmentProvider>(),
+        get<LoggerService>(),
+      ),
+    )
+    ..registerSingleton<GitResourceSource<AnnouncementCatalog>>(
+      () => AnnouncementResourceSource(
+        get<GitConfigService>(),
+        get<AnnouncementImageDownloaderService>(),
+        get<AnnouncementEnvironmentProvider>(),
+      ),
+    )
+    ..registerSingleton<GitResourceRepository<AnnouncementCatalog>>(
+      () => GitResourceRepositoryImpl(
+        get<GitResourceCacheProvider<AnnouncementCatalog>>(),
+        get<GitResourceSource<AnnouncementCatalog>>(),
+        get<LastCommitShaService>(),
+        get<LoggerService>(),
+        needsRefresh: (catalog) => catalog.cacheScope == null,
+      ),
+    );
 
   for (final type in BlogPostType.values) {
     injector.registerDependency<BlogPostProvider>(

@@ -8,11 +8,16 @@ import android.content.Intent
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import ru.bitcodersnn.unnstudenthub.BridgeChannels
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleAppearance
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleNavigation
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleSnapshotProvider
+import ru.bitcodersnn.unnstudenthub.scheduleactivity.ScheduleLiveUpdate
 
-class ScheduleWidgetBridge(private val context: Context, engine: FlutterEngine, initialIntent: Intent?) {
-    private val channel = MethodChannel(engine.dartExecutor.binaryMessenger,
-        "ru.bitcodersnn.unnstudenthub/schedule_widget")
-    private var pendingLaunch: Boolean = initialIntent?.getBooleanExtra(ScheduleWidgetProvider.OPEN_SCHEDULE, false) == true
+class ScheduleWidgetBridge(context: Context, engine: FlutterEngine, initialIntent: Intent?) {
+    private val context = context.applicationContext
+    private val channel = MethodChannel(engine.dartExecutor.binaryMessenger, BridgeChannels.SCHEDULE_WIDGET)
+    private var pendingLaunch: Boolean = ScheduleNavigation.isScheduleIntent(initialIntent)
 
     init {
         channel.setMethodCallHandler { call, result ->
@@ -25,19 +30,24 @@ class ScheduleWidgetBridge(private val context: Context, engine: FlutterEngine, 
     }
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
-        val preferences = context.getSharedPreferences(ScheduleWidgetData.PREFERENCES, Context.MODE_PRIVATE)
+        val provider = ScheduleSnapshotProvider(context)
         when (call.method) {
-            "read" -> result.success(preferences.getString(ScheduleWidgetData.DATA_KEY, null))
-            "write" -> {
+            "readCache" -> result.success(provider.readJson())
+            "writeCache", "writeCacheOrder" -> {
                 val value = requireNotNull(call.arguments as? String)
-                ScheduleWidgetData.decode(value)
-                preferences.edit().putString(ScheduleWidgetData.DATA_KEY, value).apply()
-                ScheduleWidgetProvider.updateAll(context)
+                provider.writeJson(value)
+                if (call.method == "writeCache") {
+                    ScheduleWidgetProvider.updateAll(context)
+                    ScheduleLiveUpdate.update(context)
+                }
                 result.success(null)
             }
-            "clear" -> {
-                preferences.edit().remove(ScheduleWidgetData.DATA_KEY).apply()
-                ScheduleWidgetProvider.updateAll(context)
+            "writeAppearance" -> {
+                val value = requireNotNull(call.arguments as? String)
+                if (ScheduleAppearance(context).save(value)) {
+                    ScheduleWidgetProvider.updateAll(context)
+                    ScheduleLiveUpdate.update(context)
+                }
                 result.success(null)
             }
             "consumeLaunch" -> {
@@ -50,11 +60,15 @@ class ScheduleWidgetBridge(private val context: Context, engine: FlutterEngine, 
     }
 
     fun onNewIntent(intent: Intent) {
-        if (!intent.getBooleanExtra(ScheduleWidgetProvider.OPEN_SCHEDULE, false)) return
+        if (!ScheduleNavigation.isScheduleIntent(intent)) return
         channel.invokeMethod("openSchedule", null, object : MethodChannel.Result {
             override fun success(result: Any?) { pendingLaunch = false }
             override fun error(code: String, message: String?, details: Any?) { pendingLaunch = true }
             override fun notImplemented() { pendingLaunch = true }
         })
+    }
+
+    fun dispose() {
+        channel.setMethodCallHandler(null)
     }
 }

@@ -30,7 +30,7 @@ class GitResourceCacheProviderImpl<T> implements GitResourceCacheProvider<T> {
   }) : _toJson = ((data) => toJson(data as T));
 
   @override
-  Future<CachedGitResource<T>?> getData() async {
+  Future<CachedGitResource<T>?> readCachedResource() async {
     try {
       return await _read();
     } catch (error, stack) {
@@ -55,22 +55,16 @@ class GitResourceCacheProviderImpl<T> implements GitResourceCacheProvider<T> {
   }
 
   @override
-  Future<void> saveData(CachedGitResource<T>? data) async {
-    if (data == null) {
+  Future<void> saveCachedResource(CachedGitResource<T>? resource) async {
+    if (resource == null) {
       return;
     }
     await _storage.write(
       key: key,
       value: jsonEncode({
-        _GitResourceCacheKeys.data: _toJson(data.data),
-        _GitResourceCacheKeys.sha: data.sha,
+        _GitResourceCacheKeys.data: _toJson(resource.data),
+        _GitResourceCacheKeys.sha: resource.sha,
       }),
     );
   }
-
-  @override
-  Future<bool> isContained() => _storage.containsKey(key: key);
-
-  @override
-  Future<void> removeData() => _storage.remove(key: key);
 }

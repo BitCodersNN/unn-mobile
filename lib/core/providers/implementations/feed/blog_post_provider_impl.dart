@@ -23,8 +23,8 @@ class BlogPostProviderImpl implements BlogPostProvider {
   ) : _key = '${blogPostType.stringValue.toSnakeCase()}_blog_posts';
 
   @override
-  Future<List<BlogPost>?> getData() async {
-    if (!(await isContained())) {
+  Future<List<BlogPost>?> readPosts() async {
+    if (!(await _hasStoredPosts())) {
       return null;
     }
 
@@ -41,21 +41,17 @@ class BlogPostProviderImpl implements BlogPostProvider {
     );
   }
 
-  @override
-  Future<bool> isContained() => _storage.containsKey(key: _key);
+  Future<bool> _hasStoredPosts() => _storage.containsKey(key: _key);
 
   @override
-  Future<void> saveData(List<BlogPost>? data) async {
-    if (data == null || data.isEmpty) {
+  Future<void> savePosts(List<BlogPost>? posts) async {
+    if (posts == null || posts.isEmpty) {
       return _storage.write(key: _key, value: '');
     }
 
-    final jsonList = [for (final blogPost in data) blogPost.toJson()];
+    final jsonList = [for (final blogPost in posts) blogPost.toJson()];
     final jsonString = jsonEncode(jsonList);
 
     await _storage.write(key: _key, value: jsonString);
   }
-
-  @override
-  Future<void> removeData() => _storage.remove(key: _key);
 }

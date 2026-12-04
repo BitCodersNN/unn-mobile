@@ -142,7 +142,7 @@ class UnnAuthServiceImpl extends ChangeNotifier implements UnnAuthService {
     AuthRequestResult authResult,
   ) async {
     if (authResult == AuthRequestResult.noInternet) {
-      _isAuthorised = await _authDataProvider.isContained();
+      _isAuthorised = await _authDataProvider.hasCredentials();
     }
     return authResult;
   }

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/constants/date_pattern.dart';
 import 'package:unn_mobile/core/constants/regular_expressions.dart';
 import 'package:unn_mobile/core/misc/date_time_utilities/date_time_extensions.dart';
-import 'package:unn_mobile/core/misc/date_time_utilities/date_time_parser.dart';
+import 'package:unn_mobile/core/misc/date_time_utilities/schedule_time.dart';
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
 import 'package:unn_mobile/core/models/schedule/address.dart';
 import 'package:unn_mobile/core/models/schedule/subject_type.dart';
@@ -21,6 +21,18 @@ class _SubjectJsonKeys {
   static const String beginLesson = 'beginLesson';
   static const String endLesson = 'endLesson';
   static const String date = 'date';
+}
+
+class _SubjectCacheJsonKeys {
+  static const String name = 'name';
+  static const String type = 'type';
+  static const String auditorium = 'auditorium';
+  static const String building = 'building';
+  static const String groups = 'groups';
+  static const String lecturer = 'lecturer';
+  static const String syncId = 'syncId';
+  static const String start = 'start';
+  static const String end = 'end';
 }
 
 class _SubjectRaspJsonKeys {
@@ -126,7 +138,7 @@ class Subject {
       lecturer: getStringFromJson(jsonMap, _SubjectRaspJsonKeys.lector),
       syncId: getStringFromJson(jsonMap, _SubjectRaspJsonKeys.id),
       dateTimeRange: DateTimeRange(
-        start: DateTimeParser.parse(
+        start: ScheduleTime.parse(
           getStringFromJson(jsonMap, _SubjectRaspJsonKeys.fullStartTime),
           DatePattern.ddmmyyyyhhmmss,
         ),
@@ -138,6 +150,42 @@ class Subject {
       ),
     );
   }
+
+  factory Subject.fromCacheJson(JsonMap json) => Subject(
+    name: json[_SubjectCacheJsonKeys.name]! as String,
+    subjectType: json[_SubjectCacheJsonKeys.type]! as String,
+    address: Address(
+      auditorium: json[_SubjectCacheJsonKeys.auditorium]! as String,
+      building: json[_SubjectCacheJsonKeys.building]! as String,
+    ),
+    groups: List<String>.from(json[_SubjectCacheJsonKeys.groups]! as List),
+    lecturer: json[_SubjectCacheJsonKeys.lecturer]! as String,
+    syncId: json[_SubjectCacheJsonKeys.syncId]! as String,
+    dateTimeRange: DateTimeRange(
+      start: ScheduleTime.inZone(
+        DateTime.fromMillisecondsSinceEpoch(
+          json[_SubjectCacheJsonKeys.start]! as int,
+        ),
+      ),
+      end: ScheduleTime.inZone(
+        DateTime.fromMillisecondsSinceEpoch(
+          json[_SubjectCacheJsonKeys.end]! as int,
+        ),
+      ),
+    ),
+  );
+
+  JsonMap toCacheJson() => {
+    _SubjectCacheJsonKeys.name: name,
+    _SubjectCacheJsonKeys.type: subjectType,
+    _SubjectCacheJsonKeys.auditorium: address.auditorium,
+    _SubjectCacheJsonKeys.building: address.building,
+    _SubjectCacheJsonKeys.groups: groups,
+    _SubjectCacheJsonKeys.lecturer: lecturer,
+    _SubjectCacheJsonKeys.syncId: syncId,
+    _SubjectCacheJsonKeys.start: dateTimeRange.start.millisecondsSinceEpoch,
+    _SubjectCacheJsonKeys.end: dateTimeRange.end.millisecondsSinceEpoch,
+  };
 
   JsonMap toJson() => {
     _SubjectJsonKeys.date: dateTimeRange.start.format(DatePattern.yyyymmddDash),
@@ -156,5 +204,5 @@ class Subject {
     String date,
     String time, {
     pattern = DatePattern.ymmddhm,
-  }) => DateTimeParser.parse('$date $time', pattern);
+  }) => ScheduleTime.parse('$date $time', pattern);
 }
