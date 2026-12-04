@@ -13,20 +13,20 @@ class MessageIgnoreServiceImpl implements MessageIgnoreService {
   @override
   Future<void> addIgnoreMessageKey(String key) async {
     final sanitizedKey = _sanitizeKey(key);
-    final keys = await _messageIgnoredKeysProvider.getData();
+    final keys = await _messageIgnoredKeysProvider.readIgnoredMessageKeys();
 
     if (keys.contains(sanitizedKey)) {
       return;
     }
 
     keys.add(sanitizedKey);
-    unawaited(_messageIgnoredKeysProvider.saveData(keys));
+    unawaited(_messageIgnoredKeysProvider.saveIgnoredMessageKeys(keys));
   }
 
   @override
   Future<bool> isMessageIgnored(String key) async {
     final sanitizedKey = _sanitizeKey(key);
-    final keys = await _messageIgnoredKeysProvider.getData();
+    final keys = await _messageIgnoredKeysProvider.readIgnoredMessageKeys();
 
     return keys.contains(sanitizedKey);
   }

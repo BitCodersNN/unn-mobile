@@ -16,11 +16,11 @@ class LastFeedLoadDateTimeProviderImpl implements LastFeedLoadDateTimeProvider {
   LastFeedLoadDateTimeProviderImpl(this._storage);
 
   @override
-  DateTime? get lastFeedLoadDateTime => _storedTime;
+  DateTime? get cachedLastReadAt => _storedTime;
 
   @override
-  Future<DateTime?> getData() async {
-    if (!(await isContained())) {
+  Future<DateTime?> loadLastReadAt() async {
+    if (!(await _hasStoredReadDate())) {
       return null;
     }
 
@@ -32,21 +32,15 @@ class LastFeedLoadDateTimeProviderImpl implements LastFeedLoadDateTimeProvider {
     );
   }
 
-  @override
-  Future<bool> isContained() => _storage.containsKey(
+  Future<bool> _hasStoredReadDate() => _storage.containsKey(
     key: _LastFeedLoadDateTimeProviderKeys.feedTimeStorageKey,
   );
 
   @override
-  Future<void> saveData(DateTime? data) async {
+  Future<void> saveLastReadAt(DateTime? lastReadAt) async {
     await _storage.write(
       key: _LastFeedLoadDateTimeProviderKeys.feedTimeStorageKey,
-      value: data?.toIso8601String() ?? '_',
+      value: lastReadAt?.toIso8601String() ?? '_',
     );
   }
-
-  @override
-  Future<void> removeData() => _storage.remove(
-    key: _LastFeedLoadDateTimeProviderKeys.feedTimeStorageKey,
-  );
 }

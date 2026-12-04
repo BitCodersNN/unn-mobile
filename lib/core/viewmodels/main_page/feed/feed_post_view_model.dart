@@ -86,6 +86,8 @@ class FeedPostViewModel extends BaseViewModel {
 
   int get commentsCount => blogData?.numberOfComments ?? 0;
 
+  int? get viewsCount => blogData?.numberOfViews;
+
   int get filesCount => blogData?.fileIds?.length ?? 0;
 
   bool get isNewPost =>
@@ -104,7 +106,7 @@ class FeedPostViewModel extends BaseViewModel {
       _feedScreenViewModel?.isPostPinUpdating(blogData?.id) ?? false;
 
   DateTime? get lastUpdated => _feedScreenViewModel == null
-      ? _feedUpdateTimeProvider.lastFeedLoadDateTime
+      ? _feedUpdateTimeProvider.cachedLastReadAt
       : _feedScreenViewModel!.lastReadAt;
 
   String get postText => _unescaper.convert(blogData?.detailText.trim() ?? '');

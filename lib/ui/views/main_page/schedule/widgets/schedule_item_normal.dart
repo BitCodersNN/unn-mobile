@@ -2,11 +2,12 @@
 // Copyright 2025 BitCodersNN
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/models/schedule/subject.dart';
 import 'package:unn_mobile/ui/unn_mobile_colors.dart';
-import 'package:unn_mobile/ui/widgets/lessons/lesson_card.dart';
+import 'package:unn_mobile/ui/views/main_page/schedule/widgets/schedule_lesson_progress.dart';
 import 'package:unn_mobile/ui/widgets/lessons/lesson_detail.dart';
-import 'package:unn_mobile/ui/widgets/lessons/lesson_time_range.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ScheduleItemNormal extends StatefulWidget {
@@ -42,35 +43,63 @@ class _ScheduleItemNormalState extends State<ScheduleItemNormal> {
           });
         }
       },
-      child: AnimatedCrossFade(
-        duration: const Duration(milliseconds: 360),
-        reverseDuration: const Duration(milliseconds: 360),
-        sizeCurve: Curves.easeInOutCubic,
-        firstCurve: Curves.easeInOut,
-        secondCurve: Curves.easeInOut,
-        alignment: Alignment.topCenter,
-        crossFadeState: _expanded
-            ? CrossFadeState.showSecond
-            : CrossFadeState.showFirst,
-        firstChild: _buildCard(context, expanded: false),
-        secondChild: _buildCard(context, expanded: true),
+      child: Container(
+        decoration: BoxDecoration(
+          color: widget.even
+              ? Theme.of(context).alternatingSurfaceColor
+              : Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.horizontal(
+            right: Radius.circular(12),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ValueListenableBuilder(
+          valueListenable: AppSettings.scheduleActivity,
+          builder: (context, settings, _) => ScheduleLessonProgress(
+            notice: settings.notice,
+            range: widget.subject.dateTimeRange,
+            color: Theme.of(context)
+                .getColorOfSubjectType(widget.subject.subjectTypeEnum),
+            endTime: _endTime(Theme.of(context)),
+            builder: ({required hasTimeBadge}) => AnimatedCrossFade(
+              duration: const Duration(milliseconds: 360),
+              reverseDuration: const Duration(milliseconds: 360),
+              sizeCurve: Curves.easeInOutCubic,
+              firstCurve: Curves.easeInOut,
+              secondCurve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              crossFadeState: _expanded
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              firstChild: _buildCard(
+                context,
+                expanded: false,
+                hasTimeBadge: hasTimeBadge,
+              ),
+              secondChild: _buildCard(
+                context,
+                expanded: true,
+                hasTimeBadge: hasTimeBadge,
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );
 
-  Widget _buildCard(BuildContext context, {required bool expanded}) {
+  Widget _buildCard(
+    BuildContext context, {
+    required bool expanded,
+    required bool hasTimeBadge,
+  }) {
     final theme = Theme.of(context);
+    final DateFormat timeFormatter = DateFormat('HH:mm');
     final subjectType = widget.subject.subjectTypeEnum;
     final typeColor = theme.getColorOfSubjectType(subjectType);
     const verticalPadding = 4.0;
     const horizontalPadding = 8.0;
-
-    return LessonCard(
-      backgroundColor: theme.getScheduleSurfaceColor(
-        widget.subject.dateTimeRange,
-        isEven: widget.even,
-      ),
-      accentColor: typeColor,
+    return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -129,10 +158,37 @@ class _ScheduleItemNormalState extends State<ScheduleItemNormal> {
               vertical: verticalPadding,
               horizontal: horizontalPadding,
             ),
-            child: LessonTimeRange(range: widget.subject.dateTimeRange),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  timeFormatter.format(widget.subject.dateTimeRange.start),
+                  style: theme.textTheme.titleMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  child: hasTimeBadge
+                      ? const SizedBox.shrink()
+                      : _endTime(theme),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+
+  Widget _endTime(ThemeData theme) => Text(
+    DateFormat('HH:mm').format(widget.subject.dateTimeRange.end),
+    style: theme.textTheme.titleMedium!.copyWith(
+      fontWeight: FontWeight.bold,
+      color: theme.extension<UnnMobileColors>()!.ligtherTextColor,
+    ),
+  );
 }

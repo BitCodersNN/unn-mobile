@@ -56,10 +56,9 @@ class SourceWebinarView extends StatelessWidget {
     final hasStream = stream != null && stream.isNotEmpty;
     final hasRecord = record != null && record.isNotEmpty;
     return LessonCard(
-      backgroundColor: theme.getScheduleSurfaceColor(
-        model.dateTimeRange,
-        isEven: even,
-      ),
+      backgroundColor: even
+          ? theme.alternatingSurfaceColor
+          : theme.colorScheme.surface,
       accentColor: theme.getColorOfSubjectType(SubjectType.lab),
       child: Column(
         mainAxisSize: MainAxisSize.min,

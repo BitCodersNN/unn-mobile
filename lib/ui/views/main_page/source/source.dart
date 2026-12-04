@@ -12,6 +12,7 @@ import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/source/source_course_view.dart';
 import 'package:unn_mobile/ui/views/main_page/source/source_semester_selector.dart';
 import 'package:unn_mobile/ui/views/main_page/source/source_webinar_view.dart';
+import 'package:unn_mobile/ui/views/main_page/widgets/main_page_app_bar.dart';
 import 'package:unn_mobile/ui/widgets/empty_state_widget.dart';
 import 'package:unn_mobile/ui/widgets/offline_overlay_displayer.dart';
 import 'package:unn_mobile/ui/widgets/section_header.dart';
@@ -36,11 +37,7 @@ class SourcePageView extends StatelessWidget {
               builder: (context) {
                 final tabs = DefaultTabController.of(context);
                 return Scaffold(
-                  appBar: AppBar(
-                    title: const Text('Материалы'),
-                    centerTitle: false,
-                    forceMaterialTransparency: true,
-                  ),
+                  appBar: buildMainPageAppBar(context, title: 'Материалы'),
                   body: SafeArea(
                     top: false,
                     child: Center(
