@@ -12,6 +12,8 @@ import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_screen_view_model
 import 'package:unn_mobile/core/viewmodels/main_page/main_page_route_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/source/source_page_view_model.dart';
+import 'package:unn_mobile/features/people/presentation/people_screen.dart';
+import 'package:unn_mobile/features/people/presentation/people_screen_view_model.dart';
 import 'package:unn_mobile/ui/views/main_page/about/about.dart';
 import 'package:unn_mobile/ui/views/main_page/certificates_online/certificates_online.dart';
 import 'package:unn_mobile/ui/views/main_page/chat/chat.dart';
@@ -137,6 +139,28 @@ final List<MainPageRouteData> mainPageRoutes = [
     MainPagePaths.myProfile,
     userTypes: [],
     builder: (_, _) => const ProfilePage(isMe: true),
+  ),
+  MainPageRouteData(
+    Icons.person_search,
+    Icons.person_search_outlined,
+    'Поиск людей',
+    MainPagePaths.people,
+    userTypes: [],
+    onlineOnly: true,
+    builder: (_, _) => const PeopleScreen(),
+    onReselect: _refresh<PeopleScreenViewModel>,
+    subroutes: [
+      MainPageRouteData(
+        Icons.person,
+        Icons.person_outline,
+        'Профиль',
+        'profile/:userId',
+        userTypes: [],
+        builder: (_, state) => ProfilePage(
+          userId: int.tryParse(state.pathParameters['userId'] ?? ''),
+        ),
+      ),
+    ],
   ),
   MainPageRouteData(
     Icons.book,
