@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/models/schedule/subject.dart';
+import 'package:unn_mobile/shared/ui/lessons/lesson_detail.dart';
 import 'package:unn_mobile/ui/unn_mobile_colors.dart';
 import 'package:unn_mobile/ui/views/main_page/schedule/widgets/schedule_lesson_progress.dart';
-import 'package:unn_mobile/ui/widgets/lessons/lesson_detail.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ScheduleItemNormal extends StatefulWidget {

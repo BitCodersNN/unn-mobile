@@ -12,6 +12,7 @@ import 'package:unn_mobile/core/models/schedule/schedule_search_suggestion_item.
 import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_tab_view_model.dart';
+import 'package:unn_mobile/shared/ui/navigation/period_navigation.dart';
 import 'package:unn_mobile/ui/builders/online_status_builder.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/schedule/export_schedule_flow.dart';
@@ -21,7 +22,6 @@ import 'package:unn_mobile/ui/views/main_page/schedule/widgets/schedule_week_swi
 import 'package:unn_mobile/ui/views/main_page/widgets/main_page_app_bar.dart';
 import 'package:unn_mobile/ui/widgets/menu_button.dart';
 import 'package:unn_mobile/ui/widgets/offline_overlay_displayer.dart';
-import 'package:unn_mobile/ui/widgets/period_navigation.dart';
 import 'package:unn_mobile/ui/widgets/route_back_scope.dart';
 import 'package:unn_mobile/ui/widgets/search/search_controller.dart';
 import 'package:unn_mobile/ui/widgets/search/search_field.dart';

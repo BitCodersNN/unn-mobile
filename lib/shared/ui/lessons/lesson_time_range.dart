@@ -7,9 +7,10 @@ import 'package:unn_mobile/core/misc/date_time_utilities/date_time_extensions.da
 import 'package:unn_mobile/ui/unn_mobile_colors.dart';
 
 class LessonTimeRange extends StatelessWidget {
-  final DateTimeRange range;
+  final DateTime start;
+  final DateTime end;
 
-  const LessonTimeRange({required this.range, super.key});
+  const LessonTimeRange({required this.start, required this.end, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +22,9 @@ class LessonTimeRange extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(range.start.format(DatePattern.hhmm), style: style),
+        Text(start.format(DatePattern.hhmm), style: style),
         Text(
-          range.end.format(DatePattern.hhmm),
+          end.format(DatePattern.hhmm),
           style: style?.copyWith(
             color:
                 theme.unnMobileColors?.ligtherTextColor ??

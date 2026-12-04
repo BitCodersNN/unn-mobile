@@ -1,23 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2025 BitCodersNN
+// Copyright 2026 BitCodersNN
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:unn_mobile/core/viewmodels/main_page/source/source_course_view_model.dart';
-import 'package:unn_mobile/ui/views/main_page/source/source_item_view.dart';
+import 'package:unn_mobile/features/materials/domain/study_course.dart';
+import 'package:unn_mobile/features/materials/domain/study_material.dart';
+import 'package:unn_mobile/features/materials/presentation/widgets/material_item_tile.dart';
 import 'package:unn_mobile/ui/widgets/count_badge.dart';
 import 'package:unn_mobile/ui/widgets/expandable_card.dart';
 
-class SourceCourseView extends StatelessWidget {
-  final SourceCourseViewModel model;
+class CourseCard extends StatelessWidget {
+  final StudyCourse course;
   final bool even;
+  final bool Function(StudyFile file) isDownloading;
+  final Future<void> Function(StudyFile file) onDownloadFile;
 
-  const SourceCourseView({required this.model, this.even = false, super.key});
+  const CourseCard({
+    required this.course,
+    required this.isDownloading,
+    required this.onDownloadFile,
+    this.even = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ExpandableCard(
-      key: PageStorageKey(model.discipline),
+      key: PageStorageKey(course.discipline),
       title: Row(
         children: [
           Container(
@@ -33,7 +44,7 @@ class SourceCourseView extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              model.discipline,
+              course.discipline,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -41,8 +52,8 @@ class SourceCourseView extends StatelessWidget {
           ),
         ],
       ),
-      trailing: CountBadge(count: model.items.length),
-      child: model.items.isEmpty
+      trailing: CountBadge(count: course.materials.length),
+      child: course.materials.isEmpty
           ? Text(
               'Материалы пока не добавлены',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -54,7 +65,15 @@ class SourceCourseView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 16,
               children: [
-                for (final item in model.items) SourceItemView(model: item),
+                for (final material in course.materials)
+                  MaterialItemTile(
+                    material: material,
+                    isDownloading:
+                        material is StudyFile && isDownloading(material),
+                    onDownload: material is StudyFile
+                        ? () => unawaited(onDownloadFile(material))
+                        : null,
+                  ),
               ],
             ),
     );

@@ -3,16 +3,25 @@
 
 import 'package:adaptive_dialog/adaptive_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:unn_mobile/core/viewmodels/main_page/source/source_page_view_model.dart';
-import 'package:unn_mobile/ui/widgets/period_navigation.dart';
+import 'package:unn_mobile/features/materials/domain/semester.dart';
+import 'package:unn_mobile/features/materials/presentation/materials_formatter.dart';
+import 'package:unn_mobile/shared/ui/navigation/period_navigation.dart';
 
-class SourceSemesterSelector extends StatelessWidget {
-  final SourcePageViewModel model;
+class SemesterSelector extends StatelessWidget {
+  final List<Semester> semesters;
+  final Semester? currentSemester;
+  final int? currentSemesterIndex;
+  final bool isBusy;
   final bool enabled;
+  final ValueChanged<int> onSemesterSelected;
 
-  const SourceSemesterSelector({
-    required this.model,
+  const SemesterSelector({
+    required this.semesters,
+    required this.currentSemester,
+    required this.currentSemesterIndex,
+    required this.isBusy,
     required this.enabled,
+    required this.onSemesterSelected,
     super.key,
   });
 
@@ -21,38 +30,38 @@ class SourceSemesterSelector extends StatelessWidget {
       context: context,
       title: 'Выберите семестр',
       actions: [
-        for (final (index, semester) in model.semesters.indexed)
+        for (final (index, semester) in semesters.indexed)
           AlertDialogAction(
             key: index,
-            label: semester.toString(),
-            isDefaultAction: index == model.currentSemesterIndex,
+            label: semester.fullLabel,
+            isDefaultAction: index == currentSemesterIndex,
           ),
       ],
       cancelLabel: 'Отмена',
       shrinkWrap: true,
-      initialSelectedActionKey: model.currentSemesterIndex,
+      initialSelectedActionKey: currentSemesterIndex,
     );
     if (selected != null && context.mounted) {
-      await model.setSemester(selected);
+      onSemesterSelected(selected);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final semester = model.currentSemester;
-    final index = model.currentSemesterIndex;
-    final canChange = enabled && !model.isBusy && model.semesters.isNotEmpty;
+    final semester = currentSemester;
+    final index = currentSemesterIndex;
+    final canChange = enabled && !isBusy && semesters.isNotEmpty;
     return PeriodNavigation(
       onPrevious: canChange && index != null && index > 0
-          ? () => model.setSemester(index - 1)
+          ? () => onSemesterSelected(index - 1)
           : null,
-      onNext: canChange && index != null && index < model.semesters.length - 1
-          ? () => model.setSemester(index + 1)
+      onNext: canChange && index != null && index < semesters.length - 1
+          ? () => onSemesterSelected(index + 1)
           : null,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
-        child: model.isBusy && semester == null
+        child: isBusy && semester == null
             ? const Center(
                 child: SizedBox.square(
                   dimension: 20,
@@ -67,12 +76,12 @@ class SourceSemesterSelector extends StatelessWidget {
                     Text(
                       semester == null
                           ? 'Выбрать семестр'
-                          : '${semester.semester} семестр',
+                          : semester.semesterTitle,
                       style: theme.textTheme.titleMedium,
                     ),
                     if (semester != null)
                       Text(
-                        '${semester.academicYear} учебный год',
+                        semester.academicYearLabel,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

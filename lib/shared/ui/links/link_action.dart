@@ -9,11 +9,13 @@ class LinkAction extends StatelessWidget {
   final String url;
   final String label;
   final Widget child;
+  final VoidCallback? onOpen;
 
   const LinkAction({
     required this.url,
     required this.label,
     required this.child,
+    this.onOpen,
     super.key,
   });
 
@@ -24,7 +26,7 @@ class LinkAction extends StatelessWidget {
     child: LinkContextMenu(
       url: url,
       label: label,
-      onOpen: () => htmlWidgetOnTapUrl(url),
+      onOpen: onOpen ?? () => htmlWidgetOnTapUrl(url),
       child: child,
     ),
   );

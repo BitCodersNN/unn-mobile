@@ -8,8 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/feed/attached_file_view_model.dart';
+import 'package:unn_mobile/shared/ui/attachments/attachment_tile.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
-import 'package:unn_mobile/ui/widgets/files/file_attachment_tile.dart';
 import 'package:unn_mobile/ui/widgets/image_viewer_screen.dart';
 
 class AttachedFiles extends StatelessWidget {
@@ -72,7 +72,7 @@ class _AttachedFileState extends State<AttachedFile> {
               ),
             ]);
           },
-          child: FileAttachmentTile(
+          child: AttachmentTile(
             name: model.fileName,
             extension: model.fileExtension,
             sizeText: model.fileSizeText,

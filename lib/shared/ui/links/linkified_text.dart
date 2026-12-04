@@ -6,13 +6,19 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:unn_mobile/core/constants/regular_expressions.dart';
-import 'package:unn_mobile/ui/widgets/link_action.dart';
+import 'package:unn_mobile/shared/ui/links/link_action.dart';
 
 class LinkifiedText extends StatelessWidget {
   final String text;
   final TextStyle? style;
+  final void Function(String url)? onOpenUrl;
 
-  const LinkifiedText({required this.text, this.style, super.key});
+  const LinkifiedText({
+    required this.text,
+    this.style,
+    this.onOpenUrl,
+    super.key,
+  });
 
   String _html() {
     const escape = HtmlEscape();
@@ -46,6 +52,7 @@ class LinkifiedText extends StatelessWidget {
           decoration: TextDecoration.underline,
           decorationColor: Theme.of(context).colorScheme.primary,
         );
+    final openUrl = onOpenUrl;
     return SelectionArea(
       child: HtmlWidget(
         _html(),
@@ -59,6 +66,7 @@ class LinkifiedText extends StatelessWidget {
             child: LinkAction(
               url: url,
               label: element.text,
+              onOpen: openUrl == null ? null : () => openUrl(url),
               child: Text(element.text, style: linkStyle),
             ),
           );
