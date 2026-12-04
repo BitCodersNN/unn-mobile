@@ -840,6 +840,7 @@ void registerDependencies() {
       () => PeopleScreenViewModel(
         get<ProfileSearchService>(),
         get<LoggerService>(),
+        get<OnlineRequestService>(),
       ),
     )
     ..registerDependency(

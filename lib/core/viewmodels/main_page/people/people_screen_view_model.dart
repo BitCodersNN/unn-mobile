@@ -8,6 +8,7 @@ import 'package:unn_mobile/core/models/profile/profile_preview.dart';
 import 'package:unn_mobile/core/models/profile/profile_search_mode.dart';
 import 'package:unn_mobile/core/models/profile/search_filter.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
+import 'package:unn_mobile/core/services/interfaces/common/online_request_service.dart';
 import 'package:unn_mobile/core/services/interfaces/profile/profile_search_service.dart';
 import 'package:unn_mobile/core/viewmodels/base_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/main_page_route_view_model.dart';
@@ -40,6 +41,7 @@ class PeopleScreenViewModel extends BaseViewModel
 
   final ProfileSearchService _searchService;
   final LoggerService _logger;
+  final OnlineRequestService _onlineRequestService;
   final Map<ProfileSearchMode, PeopleSearchPage> _pages = {
     for (final mode in ProfileSearchMode.values) mode: PeopleSearchPage(),
   };
@@ -48,7 +50,11 @@ class PeopleScreenViewModel extends BaseViewModel
   String _query = '';
   ProfileSearchMode _mode = ProfileSearchMode.students;
 
-  PeopleScreenViewModel(this._searchService, this._logger);
+  PeopleScreenViewModel(
+    this._searchService,
+    this._logger,
+    this._onlineRequestService,
+  );
 
   String get query => _query;
   ProfileSearchMode get mode => _mode;
@@ -186,14 +192,14 @@ class PeopleScreenViewModel extends BaseViewModel
     ProfileSearchMode mode,
     String query,
     int offset,
-  ) async {
+  ) => _onlineRequestService.executeAuthorized(() async {
     try {
       return await _fetch(mode, query, offset);
     } catch (error, stack) {
       _logger.logError(error, stack);
       return null;
     }
-  }
+  });
 
   Future<ResultWithTotal<ProfilePreview>?> _fetch(
     ProfileSearchMode mode,

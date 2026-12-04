@@ -14,6 +14,7 @@ import 'package:unn_mobile/core/viewmodels/main_page/people/people_screen_view_m
 import 'package:unn_mobile/ui/router.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/people/widgets/person_search_tile.dart';
+import 'package:unn_mobile/ui/views/main_page/widgets/main_page_app_bar.dart';
 import 'package:unn_mobile/ui/widgets/empty_state_widget.dart';
 import 'package:unn_mobile/ui/widgets/mode_tab_bar.dart';
 import 'package:unn_mobile/ui/widgets/offline_overlay_displayer.dart';
@@ -106,11 +107,10 @@ class _PeopleScreenState extends State<PeopleScreen>
         final colors = Theme.of(context).colorScheme;
         return Scaffold(
           backgroundColor: colors.surfaceContainerLow,
-          appBar: AppBar(
-            title: const Text('Поиск людей'),
-            centerTitle: false,
+          appBar: buildMainPageAppBar(
+            context,
+            title: 'Поиск людей',
             backgroundColor: colors.surfaceContainerLow,
-            scrolledUnderElevation: 0,
           ),
           body: SafeArea(
             top: false,
