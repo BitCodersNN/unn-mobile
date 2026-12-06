@@ -99,6 +99,8 @@ class FeedPostViewModel extends BaseViewModel {
 
   int get announcementReadCount => _announcementReadCount ?? 0;
 
+  bool get canViewAnnouncementReaders => isAnnouncement && blogData != null;
+
   bool get isPinned =>
       _feedScreenViewModel?.isPostPinned(blogData?.id) ?? false;
 
@@ -166,6 +168,9 @@ class FeedPostViewModel extends BaseViewModel {
       return;
     }
     if (await _postAcknowledgementService.read(blogData!.id)) {
+      if (_isAnnouncementRead != true) {
+        _announcementReadCount = (_announcementReadCount ?? 0) + 1;
+      }
       _isAnnouncementRead = true;
       notifyListeners();
     }
