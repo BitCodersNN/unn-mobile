@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2025 BitCodersNN
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/models/feed/rating_list.dart';
@@ -14,6 +16,7 @@ import 'package:unn_mobile/ui/views/main_page/feed/widgets/attached_file.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_action_style.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_author_header.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_item_context_menu.dart';
+import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_reactions_sheet.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/packed_post_images.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/reaction_bubble.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/text_html_widget.dart';
@@ -35,6 +38,9 @@ class FeedCommentView extends StatelessWidget {
         actionsBuilder: (context) => createCommentActions(
           context: context,
           model: model,
+          onViewReactions: () => unawaited(
+            showFeedReactionsForViewModel(context, model.reactionViewModel),
+          ),
           includeReactions: false,
         ),
         child: Shimmer(

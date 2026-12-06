@@ -42,6 +42,15 @@ abstract class ReactionViewModelBase extends BaseViewModel {
 
   int get reactionCount => ratingList?.getTotalNumberOfReactions() ?? 0;
 
+  bool get canViewReactions => false;
+
+  Map<ReactionType, int> get reactionCounts =>
+      Map.unmodifiable(ratingList?.reactionCounts ?? const {});
+
+  List<ReactionType> get activeReactions => ratingList == null
+      ? const []
+      : RatingList.sortedActiveReactions(ratingList!.reactionCounts);
+
   Iterable<ReactionType> get reactionList =>
       ratingList?.ratingList.entries
           .where((entry) => entry.value.isNotEmpty)
