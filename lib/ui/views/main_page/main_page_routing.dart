@@ -11,7 +11,8 @@ import 'package:unn_mobile/core/viewmodels/main_page/chat/chat_screen_view_model
 import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/main_page_route_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
-import 'package:unn_mobile/core/viewmodels/main_page/source/source_page_view_model.dart';
+import 'package:unn_mobile/features/materials/presentation/materials_screen.dart';
+import 'package:unn_mobile/features/materials/presentation/materials_view_model.dart';
 import 'package:unn_mobile/ui/views/main_page/about/about.dart';
 import 'package:unn_mobile/ui/views/main_page/certificates_online/certificates_online.dart';
 import 'package:unn_mobile/ui/views/main_page/chat/chat.dart';
@@ -26,7 +27,6 @@ import 'package:unn_mobile/ui/views/main_page/main_page_route_data.dart';
 import 'package:unn_mobile/ui/views/main_page/profile/profile_page.dart';
 import 'package:unn_mobile/ui/views/main_page/schedule/schedule_screen_view.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/settings.dart';
-import 'package:unn_mobile/ui/views/main_page/source/source.dart';
 
 final MainPageRouteData postCommentsRoute = MainPageRouteData(
   Icons.comment,
@@ -117,8 +117,8 @@ final List<MainPageRouteData> mainPageRoutes = [
     Icons.menu_book_outlined,
     'Материалы',
     MainPagePaths.source,
-    builder: (_, _) => const SourcePageView(),
-    onReselect: _refresh<SourcePageViewModel>,
+    builder: (_, _) => const MaterialsScreen(),
+    onReselect: _refresh<MaterialsViewModel>,
     isDisabled: false,
     userTypes: [],
   ),

@@ -206,7 +206,9 @@ import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_screen_view_model
 import 'package:unn_mobile/core/viewmodels/main_page/grades/grades_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/settings/settings_screen_view_model.dart';
-import 'package:unn_mobile/core/viewmodels/main_page/source/source_page_view_model.dart';
+import 'package:unn_mobile/features/materials/data/materials_repository_impl.dart';
+import 'package:unn_mobile/features/materials/domain/materials_repository.dart';
+import 'package:unn_mobile/features/materials/presentation/materials_view_model.dart';
 import 'package:unn_mobile/ui/unn_mobile_colors.dart';
 
 void registerDependencies() {
@@ -661,6 +663,18 @@ void registerDependencies() {
         getApiHelper(HostType.unnSource),
       ),
     )
+    ..registerSingleton<MaterialsRepository>(
+      () => MaterialsRepositoryImpl(
+        get<DistanceCourseSemesterService>(),
+        get<DistanceCourseService>(),
+        get<WebinarService>(),
+        get<DistanceLearningDownloaderService>(),
+        get<SessionCheckerService>(),
+        get<SourceAuthService>(),
+        get<AuthDataProvider>(),
+        get<LoggerService>(),
+      ),
+    )
     // =========================================================================
     // 10. СООБЩЕНИЯ И ДИАЛОГИ
     // =========================================================================
@@ -860,17 +874,7 @@ void registerDependencies() {
         get<OnlineRequestService>(),
       ),
     )
-    ..registerDependency(
-      () => SourcePageViewModel(
-        get<DistanceCourseSemesterService>(),
-        get<DistanceCourseService>(),
-        get<AuthDataProvider>(),
-        get<SourceAuthService>(),
-        get<DistanceLearningDownloaderService>(),
-        get<WebinarService>(),
-        get<SessionCheckerService>(),
-      ),
-    )
+    ..registerDependency(() => MaterialsViewModel(get<MaterialsRepository>()))
     ..registerDependency(
       () => ChatScreenViewModel(
         get<DialogService>(),
