@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:unn_mobile/ui/widgets/context_menu/clipboard_helper.dart';
 import 'package:unn_mobile/ui/widgets/context_menu/context_menu_action.dart';
 
 List<ContextMenuAction> createLinkActions({
@@ -17,13 +19,9 @@ List<ContextMenuAction> createLinkActions({
   ),
   ContextMenuAction.text(
     label: 'Скопировать ссылку',
-    onTap: () {
-      Clipboard.setData(ClipboardData(text: url));
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Ссылка скопирована')));
-      }
-    },
+    onTap: () => unawaited(
+      copyTextWithFeedback(context, url, message: 'Ссылка скопирована'),
+    ),
     leadingIcon: const Icon(Icons.link, size: 18),
   ),
 ];
