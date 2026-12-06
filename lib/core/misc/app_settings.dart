@@ -17,9 +17,9 @@ class AppSettings {
   static Future<void> updateScheduleActivity(
     ScheduleActivitySettings settings,
   ) async {
-    await Injector.appInstance.get<ScheduleActivitySettingsProvider>().saveData(
-      settings,
-    );
+    await Injector.appInstance
+        .get<ScheduleActivitySettingsProvider>()
+        .saveActivitySettings(settings);
     scheduleActivity.value = settings;
     optionsSaved.broadcast();
   }
@@ -52,7 +52,7 @@ class AppSettings {
   static Future<void> load() async {
     scheduleActivity.value = await Injector.appInstance
         .get<ScheduleActivitySettingsProvider>()
-        .getData();
+        .readActivitySettings();
     vibrationEnabled = await _readValue(
       AppSettingsKeys.vibrationEnabled,
       defaultValue: true,

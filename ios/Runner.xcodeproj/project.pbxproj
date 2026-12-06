@@ -37,6 +37,7 @@
 		A623C270002F4CB7B0000002 /* ScheduleWidgetSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000001 /* ScheduleWidgetSettings.swift */; };
 		A623C270002F4CB7B0000004 /* ScheduleWidgetConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000003 /* ScheduleWidgetConfiguration.swift */; };
 		A623C270002F4CB7B0000006 /* ScheduleWidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000005 /* ScheduleWidgetTimeline.swift */; };
+		A623C270002F4CB7B0000008 /* ScheduleWidgetDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000007 /* ScheduleWidgetDay.swift */; };
 		B723C270002F4CB7C0000003 /* ScheduleConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000001 /* ScheduleConstants.swift */; };
 		B723C270002F4CB7C0000004 /* ScheduleConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000001 /* ScheduleConstants.swift */; };
 		B723C270002F4CB7C0000005 /* ScheduleTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000002 /* ScheduleTime.swift */; };
@@ -138,6 +139,7 @@
 		A623C270002F4CB7B0000001 /* ScheduleWidgetSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetSettings.swift; sourceTree = "<group>"; };
 		A623C270002F4CB7B0000003 /* ScheduleWidgetConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetConfiguration.swift; sourceTree = "<group>"; };
 		A623C270002F4CB7B0000005 /* ScheduleWidgetTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetTimeline.swift; sourceTree = "<group>"; };
+		A623C270002F4CB7B0000007 /* ScheduleWidgetDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetDay.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000001 /* ScheduleConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleConstants.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000002 /* ScheduleTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleTime.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000003 /* ScheduleNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleNavigation.swift; sourceTree = "<group>"; };
@@ -303,6 +305,7 @@
 				C823C270002F4CB7B0000001 /* ScheduleLockScreenWidget.swift */,
 				D10000000000000000000003 /* ScheduleLiveActivity.swift */,
 				A623C270002F4CB7B0000005 /* ScheduleWidgetTimeline.swift */,
+				A623C270002F4CB7B0000007 /* ScheduleWidgetDay.swift */,
 				A623C270002F4CB7B0000003 /* ScheduleWidgetConfiguration.swift */,
 				A623C270002F4CB7B0000001 /* ScheduleWidgetSettings.swift */,
 				E72D2425580297B898FDCBC2 /* Info.plist */,
@@ -603,6 +606,7 @@
 				D20000000000000000000004 /* ScheduleLiveActivity.swift in Sources */,
 				D20000000000000000000005 /* SchedulePalette.swift in Sources */,
 				A623C270002F4CB7B0000006 /* ScheduleWidgetTimeline.swift in Sources */,
+				A623C270002F4CB7B0000008 /* ScheduleWidgetDay.swift in Sources */,
 				A623C270002F4CB7B0000004 /* ScheduleWidgetConfiguration.swift in Sources */,
 				A623C270002F4CB7B0000002 /* ScheduleWidgetSettings.swift in Sources */,
 			);

@@ -42,13 +42,13 @@ class AnnouncementPeriod {
     if (startAt != null && now.isBefore(startAt!)) {
       return false;
     }
-    if (endAt != null) {
-      final effectiveEnd = isEndDateOnly ? endAt!.toLocal().endOfDay : endAt!;
-      if (now.isAfter(effectiveEnd)) {
-        return false;
-      }
-    }
-    return true;
+    return !hasEndedAt(now);
+  }
+
+  bool hasEndedAt(DateTime now) {
+    final end = endAt;
+    return end != null &&
+        now.isAfter(isEndDateOnly ? end.toLocal().endOfDay : end);
   }
 
   JsonMap toJson() => {

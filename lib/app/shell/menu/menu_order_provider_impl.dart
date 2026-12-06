@@ -14,7 +14,7 @@ class MenuOrderProviderImpl implements MenuOrderProvider {
   MenuOrderProviderImpl(this._storage);
 
   @override
-  Future<List<String>> getData() async {
+  Future<List<String>> readMenuOrder() async {
     final value = await _storage.read(key: AppSettingsKeys.moreMenuPaths);
     if (value == null) {
       return const [];
@@ -31,20 +31,12 @@ class MenuOrderProviderImpl implements MenuOrderProvider {
   }
 
   @override
-  Future<void> saveData(List<String> data) {
-    final value = jsonEncode(data);
+  Future<void> saveMenuOrder(List<String> paths) {
+    final value = jsonEncode(paths);
     final save = _pendingSave.then(
       (_) => _storage.write(key: AppSettingsKeys.moreMenuPaths, value: value),
     );
     _pendingSave = save.onError((error, stack) {});
     return save;
   }
-
-  @override
-  Future<bool> isContained() =>
-      _storage.containsKey(key: AppSettingsKeys.moreMenuPaths);
-
-  @override
-  Future<void> removeData() =>
-      _storage.remove(key: AppSettingsKeys.moreMenuPaths);
 }

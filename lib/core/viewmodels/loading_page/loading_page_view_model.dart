@@ -56,7 +56,9 @@ class LoadingPageViewModel extends BaseViewModel {
   Future<LoadingRouteTarget> decideRoute({
     required Future<void> loadingPageReady,
   }) async {
-    final ready = _waitForLoadingPage(loadingPageReady);
+    final ready = _waitForLoadingPage(loadingPageReady).then((_) {
+      unawaited(_refreshLoadingPages());
+    });
     final target = await _init();
     await ready;
     return target;
@@ -74,8 +76,8 @@ class LoadingPageViewModel extends BaseViewModel {
     final palette = brightness == Brightness.dark
         ? _themeController.darkTheme.name
         : _themeController.lightTheme.name;
-    final cached = await _loadingPages.get();
-    final resource = cached?.data.isCurrentFormat == false
+    final cached = await _loadingPages.getCached();
+    final resource = cached == null || !cached.data.isCurrentFormat
         ? await _refreshLoadingPages() ?? cached
         : cached;
     final page = resource?.data.pageForDate(
@@ -97,8 +99,6 @@ class LoadingPageViewModel extends BaseViewModel {
     AuthRequestResult? authRequestResult;
 
     unawaited(_birthdayCatalog.refresh());
-
-    unawaited(_refreshLoadingPages());
 
     try {
       authRequestResult = await _initializingApplicationService.refreshLogin();

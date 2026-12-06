@@ -6,6 +6,7 @@ abstract final class AnnouncementJsonKeys {
   static const ads = 'ads';
   static const updates = 'updates';
   static const items = 'items';
+  static const cacheScope = 'cache_scope';
 
   static const id = 'id';
   static const category = 'category';

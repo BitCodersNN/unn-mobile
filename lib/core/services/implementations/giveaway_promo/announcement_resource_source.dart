@@ -2,6 +2,7 @@
 // Copyright 2026 BitCodersNN
 
 import 'package:unn_mobile/core/misc/git/git_folder.dart';
+import 'package:unn_mobile/core/misc/giveaway_promo/announcement_environment_provider.dart';
 import 'package:unn_mobile/core/models/giveaway_promo/announcement_catalog.dart';
 import 'package:unn_mobile/core/services/interfaces/git/git_config_service.dart';
 import 'package:unn_mobile/core/services/interfaces/git/git_resource_source.dart';
@@ -11,8 +12,13 @@ class AnnouncementResourceSource
     implements GitResourceSource<AnnouncementCatalog> {
   final GitConfigService _configService;
   final AnnouncementImageDownloaderService _imageDownloader;
+  final AnnouncementEnvironmentProvider _environmentProvider;
 
-  AnnouncementResourceSource(this._configService, this._imageDownloader);
+  AnnouncementResourceSource(
+    this._configService,
+    this._imageDownloader,
+    this._environmentProvider,
+  );
 
   @override
   GitPath get path => GitPath.announcements;
@@ -36,11 +42,17 @@ class AnnouncementResourceSource
     if (results.every((result) => result == null)) {
       return null;
     }
-    final catalog = AnnouncementCatalog.fromCategoryFiles(
-      giveawaysJson: results[0],
-      adsJson: results[1],
-      updatesJson: results[2],
-    );
+    final environment = await _environmentProvider.load();
+    final catalog =
+        AnnouncementCatalog.fromCategoryFiles(
+          giveawaysJson: results[0],
+          adsJson: results[1],
+          updatesJson: results[2],
+        ).relevantTo(
+          environment,
+          DateTime.now(),
+          cacheScope: environment.cacheScope,
+        );
     if (catalog.imagePaths.isNotEmpty) {
       await _prepareImages(catalog, revision);
     }

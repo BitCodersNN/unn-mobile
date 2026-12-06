@@ -26,7 +26,7 @@ class NavigationPreferences {
   ValueListenable<List<String>> get moreMenuPaths => _moreMenuPaths;
 
   Future<void> load() async {
-    _moreMenuPaths.value = await _menuOrder.getData();
+    _moreMenuPaths.value = await _menuOrder.readMenuOrder();
     final saved = await _storage.read(key: AppSettingsKeys.tabBarPaths);
     _tabPaths.value = _decodeTabPaths(saved);
   }
@@ -59,7 +59,7 @@ class NavigationPreferences {
   Future<void> saveMoreMenuPaths(List<String> paths) {
     final snapshot = List<String>.unmodifiable(paths);
     _moreMenuPaths.value = snapshot;
-    return _menuOrder.saveData(snapshot);
+    return _menuOrder.saveMenuOrder(snapshot);
   }
 
   void dispose() {
