@@ -137,7 +137,11 @@ class UserShortInfo
       UserShortInfo._fromJsonWithKeys(json, const DefaultUserInfoKeys());
 
   factory UserShortInfo.fromBitrixJson(JsonMap json) =>
-      UserShortInfo._fromJsonWithKeys(json, const _BitrixUserInfoKeys());
+      UserShortInfo._fromJsonWithKeys(
+        json,
+        const _BitrixUserInfoKeys(),
+        photoBaseUrl: '${ProtocolType.https.name}://${Host.unn}',
+      );
 
   factory UserShortInfo.fromJsonImportantBlogPost(JsonMap json) =>
       UserShortInfo._fromJsonWithKeys(

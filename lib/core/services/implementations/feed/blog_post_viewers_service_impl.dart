@@ -78,11 +78,10 @@ class BlogPostViewersServiceImpl implements BlogPostViewersService {
       return null;
     }
     final data = json[_JsonKeys.data]! as JsonMap;
-    final items = switch (data[_JsonKeys.items]) {
-      final JsonMap items => items.values,
-      final List<Object?> items => items,
-      _ => throw const FormatException(_ErrorMessages.invalidItems),
-    };
+    final items = extractJsonIterable(
+      data[_JsonKeys.items],
+      errorMessage: _ErrorMessages.invalidItems,
+    );
     return parseJsonIterable<BlogPostViewer>(
       items,
       BlogPostViewer.fromJson,

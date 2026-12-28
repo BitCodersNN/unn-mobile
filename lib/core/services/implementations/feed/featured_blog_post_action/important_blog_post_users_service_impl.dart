@@ -9,6 +9,7 @@ import 'package:unn_mobile/core/misc/dio_interceptor/response_data_type.dart';
 import 'package:unn_mobile/core/misc/dio_options_factory/options_with_timeout_and_expected_type_factory.dart';
 import 'package:unn_mobile/core/misc/json/json_iterable_parser.dart';
 import 'package:unn_mobile/core/misc/json/json_utils.dart';
+import 'package:unn_mobile/core/misc/objects_with_pagination.dart';
 import 'package:unn_mobile/core/misc/response_status_validator.dart';
 import 'package:unn_mobile/core/models/profile/user_short_info.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
@@ -36,6 +37,10 @@ class _JsonKeys {
   static const String items = 'items';
 }
 
+class _ErrorMessages {
+  static const String invalidItems = 'Invalid important post users collection';
+}
+
 class ImportantBlogPostUsersServiceImpl
     implements ImportantBlogPostUsersService {
   final LoggerService _loggerService;
@@ -49,29 +54,52 @@ class ImportantBlogPostUsersServiceImpl
     if (responseData == null) {
       return null;
     }
-    return responseData[_JsonKeys.recordCount];
+    return _parseRecordCount(responseData[_JsonKeys.recordCount]);
   }
 
   @override
   Future<List<UserShortInfo>?> getUsers(
     int postId, [
-    int pageNumber = 0,
+    int pageNumber = 1,
+  ]) async => (await getUsersPage(postId, pageNumber))?.items;
+
+  @override
+  Future<ResultWithTotal<UserShortInfo>?> getUsersPage(
+    int postId, [
+    int pageNumber = 1,
   ]) async {
     final responseData = await _getResponseData(postId, pageNumber);
     if (responseData == null) {
       return null;
     }
 
-    final usersJson = responseData[_JsonKeys.items];
-
-    return parseJsonIterable<UserShortInfo>(
-      (usersJson as JsonMap).values,
-      UserShortInfo.fromJsonImportantBlogPost,
-      _loggerService,
-    );
+    try {
+      final items = extractJsonIterable(
+        responseData[_JsonKeys.items],
+        errorMessage: _ErrorMessages.invalidItems,
+      );
+      final users = parseJsonIterable<UserShortInfo>(
+        items,
+        UserShortInfo.fromJsonImportantBlogPost,
+        _loggerService,
+      );
+      final total =
+          _parseRecordCount(responseData[_JsonKeys.recordCount]) ??
+          users.length;
+      return ResultWithTotal(items: users, total: total);
+    } catch (error, stackTrace) {
+      _loggerService.logError(error, stackTrace);
+      return null;
+    }
   }
 
-  Future<Map?> _getResponseData(int postId, [int pageNumber = 0]) async {
+  int? _parseRecordCount(Object? rawValue) => switch (rawValue) {
+    final int value => value,
+    final String value => int.tryParse(value),
+    _ => null,
+  };
+
+  Future<JsonMap?> _getResponseData(int postId, [int pageNumber = 1]) async {
     Response response;
     try {
       response = await _apiHelper.post(
@@ -88,7 +116,7 @@ class ImportantBlogPostUsersServiceImpl
           _DataKeys.nameTemplate: _DataValue.nameTemplate,
         },
         options: OptionsWithTimeoutAndExpectedTypeFactory.options(
-          10,
+          15,
           ResponseDataType.jsonMap,
         ),
       );
@@ -101,6 +129,6 @@ class ImportantBlogPostUsersServiceImpl
       return null;
     }
 
-    return (response.data as JsonMap)[_JsonKeys.data] as Map?;
+    return (response.data as JsonMap)[_JsonKeys.data] as JsonMap?;
   }
 }

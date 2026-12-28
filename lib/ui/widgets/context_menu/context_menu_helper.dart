@@ -52,7 +52,16 @@ class ContextMenuHelper {
             PopupMenuItem<void>(
               enabled: action.enabled,
               onTap: action.onTap,
-              child: action.child,
+              child: action.trailing == null
+                  ? action.child
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(child: action.child),
+                        const SizedBox(width: 12),
+                        action.trailing!,
+                      ],
+                    ),
             ),
         ],
       );
