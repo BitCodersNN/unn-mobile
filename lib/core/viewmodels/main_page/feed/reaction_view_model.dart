@@ -30,6 +30,14 @@ class ReactionViewModel extends ReactionViewModelBase {
 
   bool get isLoading => _isLoading;
 
+  String? get voteKeySigned => _voteKeySigned;
+
+  @override
+  bool get canViewReactions =>
+      hasReactionTarget &&
+      (_voteKeySigned?.isNotEmpty ?? false) &&
+      reactionCount > 0;
+
   void init({String? voteKeySigned, int? postId, int? authorId}) {
     if (isChangingReaction) {
       return;

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2025 BitCodersNN
 
+import 'dart:async';
+
 import 'package:event/event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -24,6 +26,7 @@ import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_action_style.dar
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_author_header.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_item_context_menu.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_metric_button.dart';
+import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_reactions_sheet.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/packed_post_images.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/text_html_widget.dart';
 import 'package:unn_mobile/ui/views/main_page/main_page_routing.dart';
@@ -97,6 +100,9 @@ class _FeedPostState extends State<FeedPost> {
               model: model,
               onShare: (post) => shareFeedPost(context, post),
               onTogglePin: () => _togglePin(model),
+              onViewReactions: () => unawaited(
+                showFeedReactionsForViewModel(context, model.reactionViewModel),
+              ),
               includeReactions: false,
             ),
             child: Shimmer(

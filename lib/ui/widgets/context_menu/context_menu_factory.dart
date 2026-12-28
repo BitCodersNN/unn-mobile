@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/misc/html_utils/html_to_plain_text.dart';
+import 'package:unn_mobile/core/misc/pluralization.dart';
 import 'package:unn_mobile/core/models/feed/rating_list.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/common/reaction_view_model_base.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_comment_view_model.dart';
@@ -33,8 +34,10 @@ List<ContextMenuAction> createPostActions({
   required FeedPostViewModel model,
   required ValueChanged<FeedPostViewModel> onShare,
   required VoidCallback onTogglePin,
+  VoidCallback? onViewReactions,
   bool includeReactions = true,
 }) => [
+  ?_buildViewReactionsAction(model.reactionViewModel, onViewReactions),
   if (includeReactions && model.reactionViewModel != null)
     _reactionAction(context, model.reactionViewModel!),
   _copyTextAction(htmlToPlainText(model.postText)),
@@ -57,12 +60,31 @@ List<ContextMenuAction> createPostActions({
 List<ContextMenuAction> createCommentActions({
   required BuildContext context,
   required FeedCommentViewModel model,
+  VoidCallback? onViewReactions,
   bool includeReactions = true,
 }) => [
+  ?_buildViewReactionsAction(model.reactionViewModel, onViewReactions),
   if (includeReactions && model.reactionViewModel != null)
     _reactionAction(context, model.reactionViewModel!),
   _copyTextAction(htmlToPlainText(model.message)),
 ];
+
+ContextMenuAction? _buildViewReactionsAction(
+  ReactionViewModelBase? reactions,
+  VoidCallback? onTap,
+) {
+  if (onTap == null || reactions == null || !reactions.canViewReactions) {
+    return null;
+  }
+  return ContextMenuAction.text(
+    label: formatReactionsCount(reactions.reactionCount),
+    onTap: onTap,
+    leadingIcon: const Icon(Icons.favorite_border_rounded, size: 18),
+    trailing: _ReactionsSummaryTrailing(
+      reactions: reactions.activeReactions.take(3).toList(),
+    ),
+  );
+}
 
 ContextMenuAction _copyTextAction(String text) => ContextMenuAction.text(
   label: 'Скопировать текст',
@@ -106,3 +128,59 @@ ContextMenuAction _reactionAction(
     ),
   ),
 );
+
+class _ReactionsSummaryTrailing extends StatelessWidget {
+  static const double _iconSize = 22;
+  static const double _overlapStep = 14;
+
+  final List<ReactionType> reactions;
+
+  const _ReactionsSummaryTrailing({required this.reactions});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final stackWidth = reactions.isEmpty
+        ? 0.0
+        : _iconSize + (reactions.length - 1) * _overlapStep;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (reactions.isNotEmpty) ...[
+          SizedBox(
+            width: stackWidth,
+            height: _iconSize,
+            child: Stack(
+              children: [
+                for (var i = reactions.length - 1; i >= 0; i--)
+                  Positioned(
+                    left: i * _overlapStep,
+                    child: Container(
+                      width: _iconSize,
+                      height: _iconSize,
+                      padding: const EdgeInsets.all(1.5),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerLowest,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colors.surfaceContainerLowest,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Image.asset(reactions[i].assetName),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 4),
+        ],
+        Icon(
+          Icons.chevron_right_rounded,
+          size: 20,
+          color: colors.onSurfaceVariant,
+        ),
+      ],
+    );
+  }
+}

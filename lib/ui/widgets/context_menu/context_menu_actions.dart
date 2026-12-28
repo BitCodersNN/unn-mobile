@@ -36,6 +36,7 @@ class ContextMenuActions extends StatelessWidget {
             ListTile(
               minTileHeight: 52,
               title: actions[i].child,
+              trailing: actions[i].trailing,
               enabled: actions[i].enabled,
               onTap: actions[i].enabled ? () => onSelected(actions[i]) : null,
             ),
