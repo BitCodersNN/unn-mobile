@@ -96,13 +96,20 @@ class SourceAuthServiceImpl extends ChangeNotifier
       return AuthRequestResult.unknown;
     }
 
-    final regExp = RegularExpressions.phpsessidRegExp;
-    final match = regExp.firstMatch(cookies[0]);
-    if (match == null) {
-      return AuthRequestResult.unknown;
+    for (final cookie in cookies.reversed) {
+      final match = RegularExpressions.phpsessidRegExp.firstMatch(cookie);
+      if (match == null) {
+        continue;
+      }
+
+      final sessionId = match[1]?.trim();
+      if (sessionId == null || sessionId.isEmpty) {
+        break;
+      }
+      _sessionId = sessionId;
+      return AuthRequestResult.success;
     }
 
-    _sessionId = match.group(1);
-    return AuthRequestResult.success;
+    return AuthRequestResult.unknown;
   }
 }
