@@ -12,6 +12,7 @@ class TabBarMove {
 }
 
 class TabBarDragController extends ChangeNotifier {
+  final Axis axis;
   final int itemCount;
   final int editableCount;
   int? _source;
@@ -20,8 +21,11 @@ class TabBarDragController extends ChangeNotifier {
   double _offset = 0;
   bool _dragging = false;
 
-  TabBarDragController({required this.itemCount, required this.editableCount})
-    : assert(editableCount > 0 && editableCount <= itemCount);
+  TabBarDragController({
+    required this.itemCount,
+    required this.editableCount,
+    this.axis = Axis.horizontal,
+  }) : assert(editableCount > 0 && editableCount <= itemCount);
 
   int? get heldIndex => _source;
   bool get isDragging => _dragging;
@@ -34,55 +38,56 @@ class TabBarDragController extends ChangeNotifier {
   }
 
   int physicalIndex(int index, TextDirection direction) =>
-      direction == TextDirection.ltr ? index : itemCount - 1 - index;
+      axis == Axis.vertical || direction == TextDirection.ltr
+      ? index
+      : itemCount - 1 - index;
 
-  double draggedLeft(double itemWidth, TextDirection direction) =>
-      physicalIndex(_source!, direction) * itemWidth + _offset;
+  double draggedOffset(double itemExtent, TextDirection direction) =>
+      physicalIndex(_source!, direction) * itemExtent + _offset;
 
-  void begin(int index, double pointerX) {
+  double _position(Offset pointer) =>
+      axis == Axis.vertical ? pointer.dy : pointer.dx;
+
+  void begin(int index, Offset pointer) {
     if (index < 0 || index >= itemCount) {
       throw RangeError.range(index, 0, itemCount - 1, 'index');
     }
     _source = index;
     _target = index;
-    _pointerOrigin = pointerX;
+    _pointerOrigin = _position(pointer);
     _offset = 0;
     _dragging = false;
     notifyListeners();
   }
 
   void update({
-    required double pointerX,
-    required double itemWidth,
+    required Offset pointer,
+    required double itemExtent,
     required TextDirection direction,
     bool Function(int from, int to)? canMove,
   }) {
     final source = _source;
-    if (source == null || source >= editableCount || itemWidth <= 0) {
+    if (source == null || source >= editableCount || itemExtent <= 0) {
       return;
     }
-    final delta = pointerX - _pointerOrigin;
+    final delta = _position(pointer) - _pointerOrigin;
     if (!_dragging && delta.abs() < 8) {
       return;
     }
     final physicalSource = physicalIndex(source, direction);
-    final first = physicalIndex(
-      direction == TextDirection.ltr ? 0 : editableCount - 1,
-      direction,
+    final first = axis == Axis.horizontal && direction == TextDirection.rtl
+        ? itemCount - editableCount
+        : 0;
+    final last = first + editableCount - 1;
+    final center = (physicalSource * itemExtent + itemExtent / 2 + delta).clamp(
+      first * itemExtent + itemExtent / 2,
+      last * itemExtent + itemExtent / 2,
     );
-    final last = physicalIndex(
-      direction == TextDirection.ltr ? editableCount - 1 : 0,
-      direction,
-    );
-    final center = (physicalSource * itemWidth + itemWidth / 2 + delta).clamp(
-      first * itemWidth + itemWidth / 2,
-      last * itemWidth + itemWidth / 2,
-    );
-    final physicalTarget = (center / itemWidth).floor().clamp(first, last);
+    final physicalTarget = (center / itemExtent).floor().clamp(first, last);
     final target = physicalIndex(physicalTarget, direction);
     final accepted =
         target == source || (canMove?.call(source, target) ?? true);
-    final offset = center - physicalSource * itemWidth - itemWidth / 2;
+    final offset = center - physicalSource * itemExtent - itemExtent / 2;
     final nextTarget = accepted ? target : source;
     if (_dragging && _offset == offset && _target == nextTarget) {
       return;

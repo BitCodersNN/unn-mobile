@@ -7,9 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/constants/date_pattern.dart';
 import 'package:unn_mobile/core/misc/date_time_utilities/date_time_parser.dart';
+import 'package:unn_mobile/shared/ui/layout/adaptive_app_bar.dart';
 
 const double _toolbarVerticalPadding = 12;
-const double _titleSpacing = 16;
 const double _defaultHeadlineFontSize = 24;
 const double _defaultHeadlineLineHeight = 1.33;
 const double _defaultDateFontSize = 11;
@@ -78,11 +78,13 @@ class _MainPageAppBarTitle extends StatelessWidget {
   }
 }
 
-AppBar buildMainPageAppBar(
+PreferredSizeWidget buildMainPageAppBar(
   BuildContext context, {
   required String title,
+  bool allowSideActions = true,
   Widget? leading,
-  List<Widget>? actions,
+  List<Widget> actions = const [],
+  BoxConstraints contentConstraints = const BoxConstraints(),
   PreferredSizeWidget? bottom,
   Color? backgroundColor,
 }) {
@@ -103,13 +105,11 @@ AppBar buildMainPageAppBar(
       ? textScaler.scale(dateStyle?.fontSize ?? _defaultDateFontSize) *
             (dateStyle?.height ?? _defaultDateLineHeight)
       : 0.0;
-  return AppBar(
-    centerTitle: false,
+  return AdaptiveAppBar(
+    allowSideActions: allowSideActions,
+    contentConstraints: contentConstraints,
     automaticallyImplyLeading: tab == null,
-    titleSpacing: _titleSpacing,
     backgroundColor: backgroundColor,
-    forceMaterialTransparency: backgroundColor == null,
-    scrolledUnderElevation: 0,
     toolbarHeight: math.max(
       kToolbarHeight,
       _toolbarVerticalPadding + titleHeight + dateHeight,

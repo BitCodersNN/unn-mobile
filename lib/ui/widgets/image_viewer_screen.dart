@@ -4,6 +4,8 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
+import 'package:unn_mobile/shared/ui/layout/primary_pane.dart';
 import 'package:unn_mobile/ui/widgets/image_page_counter.dart';
 
 Future<void> showImageViewer(
@@ -15,14 +17,19 @@ Future<void> showImageViewer(
   if (images.isEmpty) {
     return;
   }
+  final anchor = OverlayAnchor.centerOf(context);
   await Navigator.of(context, rootNavigator: true).push<void>(
     PageRouteBuilder<void>(
       transitionDuration: const Duration(milliseconds: 300),
       reverseTransitionDuration: const Duration(milliseconds: 240),
-      pageBuilder: (_, _, _) => ImageViewerScreen(
-        images: List.unmodifiable(images),
-        initialIndex: initialIndex,
-        onPageChanged: onPageChanged,
+      pageBuilder: (_, _, _) => PrimaryPane(
+        anchorPoint: anchor,
+        backgroundColor: Colors.transparent,
+        child: ImageViewerScreen(
+          images: List.unmodifiable(images),
+          initialIndex: initialIndex,
+          onPageChanged: onPageChanged,
+        ),
       ),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         final curved = animation.drive(

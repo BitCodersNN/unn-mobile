@@ -2,6 +2,7 @@
 // Copyright 2026 BitCodersNN
 
 import 'package:injector/injector.dart';
+import 'package:unn_mobile/app/navigation/main_page_restoration.dart';
 import 'package:unn_mobile/core/aggregators/interfaces/message_service_aggregator.dart';
 import 'package:unn_mobile/core/misc/schedule_activity/schedule_activity_platform.dart';
 import 'package:unn_mobile/core/misc/user/current_user_sync_storage.dart';
@@ -159,6 +160,8 @@ void registerViewModels(Injector injector) {
         get<ExportScheduleService>(),
         get<OfflineScheduleService>(),
         get<OnlineRequestService>(),
+        initialWeekStart: get<MainPageRestoration>().weekStart,
+        onWeekChanged: get<MainPageRestoration>().rememberWeek,
       ),
     )
     ..registerDependency(
@@ -182,7 +185,8 @@ void registerViewModels(Injector injector) {
     )
     ..registerDependency(
       () => ChatInsideViewModel(
-        get<MainPageRoutesViewModelsFactory>(),
+        get<MainPageRoutesViewModelsFactory>()
+            .getOrCreate<ChatScreenViewModel>(),
         get<MessageServiceAggregator>(),
         get<CurrentUserSyncStorage>(),
         get<OnlineRequestService>(),

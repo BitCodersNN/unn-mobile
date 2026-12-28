@@ -7,15 +7,18 @@ import 'package:go_router/go_router.dart';
 import 'package:unn_mobile/core/constants/date_pattern.dart';
 import 'package:unn_mobile/core/misc/date_time_utilities/date_time_extensions.dart';
 import 'package:unn_mobile/core/misc/user/user_functions.dart';
+import 'package:unn_mobile/core/models/dialog/base_dialog_info.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/chat/chat_inside_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/adaptive_app_bar.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/chat/widgets/message_group.dart';
 import 'package:unn_mobile/ui/views/main_page/chat/widgets/send_field.dart';
 
 class ChatInside extends StatefulWidget {
-  const ChatInside({this.chatId, super.key});
+  const ChatInside({this.chatId, this.initialDialog, super.key});
 
   final int? chatId;
+  final BaseDialogInfo? initialDialog;
   @override
   State<ChatInside> createState() => _ChatInsideState();
 }
@@ -24,11 +27,19 @@ class _ChatInsideState extends State<ChatInside> {
   final scrollController = ScrollController();
   final newMessagesKey = GlobalKey();
   bool hasScrolledOnce = false;
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => BaseView<ChatInsideViewModel>(
     builder: (context, model, child) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!hasScrolledOnce &&
+        if (mounted &&
+            !hasScrolledOnce &&
             model.dialog != null &&
             model.unreadMessagesCount > 0 &&
             scrollController.hasClients) {
@@ -42,7 +53,6 @@ class _ChatInsideState extends State<ChatInside> {
             );
             hasScrolledOnce = true;
           }
-          model.notifyListeners();
         }
       });
 
@@ -52,9 +62,8 @@ class _ChatInsideState extends State<ChatInside> {
       return Scaffold(
         bottomNavigationBar: SendField(model: model),
         floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          forceMaterialTransparency: true,
+        appBar: AdaptiveAppBar(
+          leading: BackButton(onPressed: () => GoRouter.of(context).pop()),
           actions: [
             model.isBusy
                 ? const Padding(
@@ -63,27 +72,28 @@ class _ChatInsideState extends State<ChatInside> {
                   )
                 : IconButton(
                     onPressed: () async {
-                      await model.init(widget.chatId);
+                      await model.init(
+                        widget.chatId,
+                        initialDialog: widget.initialDialog,
+                      );
                     },
+                    tooltip: 'Обновить переписку',
                     icon: const Icon(Icons.refresh),
                   ),
           ],
           title: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              IconButton(
-                onPressed: () {
-                  GoRouter.of(context).pop();
-                },
-                icon: const Icon(Icons.arrow_back),
-              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Avatar(avatarUrl: avatarUrl, dialogTitle: dialogTitle),
               ),
               Expanded(
                 child: Text(
-                  model.dialog?.title ?? 'Не удалось получить информацию',
+                  dialogTitle ??
+                      (model.isBusy ? 'Загрузка…' : 'Диалог недоступен'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -97,6 +107,17 @@ class _ChatInsideState extends State<ChatInside> {
                   height: 40,
                   width: 40,
                   child: CircularProgressIndicator(),
+                ),
+              );
+            }
+            if (model.hasError && model.messages.isEmpty) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Не удалось загрузить переписку',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               );
             }
@@ -157,10 +178,10 @@ class _ChatInsideState extends State<ChatInside> {
       );
     },
     onModelReady: (model) {
-      model.init(widget.chatId);
+      model.init(widget.chatId, initialDialog: widget.initialDialog);
     },
     onDispose: (model) {
-      model.refreshLoopStopFlag = true;
+      model.dispose();
     },
   );
 

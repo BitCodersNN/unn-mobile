@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:unn_mobile/app/navigation/app_router.dart';
 import 'package:unn_mobile/app/navigation/route_paths.dart';
+import 'package:unn_mobile/app/shell/main_page_scaffold.dart';
 import 'package:unn_mobile/app/shell/navigation_preferences.dart';
 import 'package:unn_mobile/app/shell/tab_bar/main_page_navigation_bar.dart';
 import 'package:unn_mobile/core/misc/app_open_tracker.dart';
@@ -98,15 +99,15 @@ class MainPageState extends State<MainPage> {
     userStorage: widget.userStorage,
     manager: widget.birthdayGreetingManager,
     onComplete: _showStartupDialogs,
-    child: Scaffold(
-      extendBody: false,
-      body: Builder(builder: (context) => widget.shell),
-      bottomNavigationBar: ValueListenableBuilder<bool>(
+    child: MainPageScaffold(
+      body: widget.shell,
+      navigationBuilder: (axis) => ValueListenableBuilder<bool>(
         valueListenable: widget.onlineStatus,
         builder: (context, isOnline, _) {
           final router = AppRouter.of(context);
           final configuration = router.configuration;
           return MainPageNavigationBar(
+            axis: axis,
             configuration: configuration,
             savePaths: widget.preferences.saveTabPaths,
             onDestinationSelected: (route) {

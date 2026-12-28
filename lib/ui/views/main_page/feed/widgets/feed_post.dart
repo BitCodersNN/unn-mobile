@@ -319,18 +319,20 @@ class _FeedPostState extends State<FeedPost> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              FeedMetricButton(
-                                icon: Icons.visibility_outlined,
-                                count: model.viewsCount,
-                                label: 'Просмотры',
-                                backgroundColor: Colors.transparent,
-                                onTap: model.blogData == null
-                                    ? null
-                                    : () => showBlogPostViewers(
-                                        context,
-                                        postId: model.blogData!.id,
-                                        totalCount: model.viewsCount,
-                                      ),
+                              Builder(
+                                builder: (buttonContext) => FeedMetricButton(
+                                  icon: Icons.visibility_outlined,
+                                  count: model.viewsCount,
+                                  label: 'Просмотры',
+                                  backgroundColor: Colors.transparent,
+                                  onTap: model.blogData == null
+                                      ? null
+                                      : () => showBlogPostViewers(
+                                          buttonContext,
+                                          postId: model.blogData!.id,
+                                          totalCount: model.viewsCount,
+                                        ),
+                                ),
                               ),
                             ],
                           ),

@@ -27,6 +27,7 @@ import 'package:unn_mobile/core/services/interfaces/schedule_widget/schedule_wid
 import 'package:unn_mobile/core/services/interfaces/schedule_widget/schedule_widget_service.dart';
 import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/firebase_options.dart';
+import 'package:unn_mobile/shared/infrastructure/window/ios_window_regions.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,11 +36,6 @@ Future<void> bootstrap() async {
   SecurityContext.defaultContext.setTrustedCertificatesBytes(
     certificate.buffer.asUint8List(),
   );
-
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
 
   try {
     await Firebase.initializeApp(
@@ -51,7 +47,12 @@ Future<void> bootstrap() async {
 
   final injector = Injector.appInstance;
   final get = injector.get;
-  registerDependencies(injector);
+  registerDependencies(
+    injector,
+    restorationBucket: Platform.isAndroid
+        ? await WidgetsBinding.instance.restorationManager.rootBucket
+        : null,
+  );
 
   AppSettings.optionsSaved.subscribe(
     (_) => _updateAnalyticsSettings(get<LoggerService>()),
@@ -86,6 +87,7 @@ Future<void> bootstrap() async {
   }
   runApp(
     UnnMobile(
+      windowRegions: Platform.isIOS ? IosWindowRegions.watch() : null,
       themeController: themeController,
       routesViewModelsFactory: get<MainPageRoutesViewModelsFactory>(),
       currentUserStorage: get<CurrentUserSyncStorage>(),

@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_post_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/adaptive_app_bar.dart';
+import 'package:unn_mobile/shared/ui/layout/content_column.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_comment.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_post.dart';
@@ -74,98 +76,95 @@ class _CommentsPageState extends State<CommentsPage> {
   Widget build(BuildContext context) {
     final post = FeedPostViewModel.cached(widget.postId);
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-        title: const Text('Пост'),
-        scrolledUnderElevation: 0,
+      appBar: const AdaptiveAppBar(
+        contentConstraints: ContentColumn.reading,
+        title: Text('Пост'),
       ),
-      body: BaseView<FeedPostViewModel>(
-        key: ValueKey(widget.postId),
-        builder: (context, model, child) => LayoutBuilder(
-          builder: (context, constraints) => RefreshIndicator.adaptive(
-            onRefresh: () async {
-              triggerHaptic(HapticIntensity.light);
-              await model.refresh(loadComments: true);
-            },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: constraints.maxWidth,
-                  minHeight: constraints.maxHeight,
-                ),
-                child: Column(
-                  children: [
-                    FeedPost(
-                      post: post,
-                      showingComments: true,
-                      isCollapsed: false,
-                    ),
-                    SectionHeader(
-                      key: _commentsKey,
-                      title: model.commentsCount > 0
-                          ? 'Комментарии'
-                          : 'Нет комментариев',
-                      count: model.commentsCount > 0
-                          ? model.commentsCount
-                          : null,
-                    ),
-                    Column(
-                      verticalDirection: AppSettings.reverseComments
-                          ? VerticalDirection.up
-                          : VerticalDirection.down,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        if (model.isBusy)
-                          const Center(
-                            child: SizedBox(
-                              width: 32,
-                              height: 32,
-                              child: CircularProgressIndicator(),
-                            ),
-                          )
-                        else if (model.hasMoreComments)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: 8.0,
-                              left: 16.0,
-                              right: 16.0,
-                            ),
-                            child: TextButton(
-                              onPressed: () async {
-                                triggerHaptic(HapticIntensity.light);
-                                await model.loadMoreComments();
-                              },
-                              child: const Text('Предыдущие комментарии'),
-                            ),
-                          ),
-                        for (final comment in model.comments)
-                          FeedCommentView(viewModel: comment),
-                        if (model.commentsError)
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                              'Не удалось загрузить комментарии',
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        model: post,
-        onModelReady: (model) {
-          unawaited(_loadComments(model));
-        },
+      body: ContentColumn(
+        constraints: ContentColumn.reading,
+        child: _buildPost(post),
       ),
     );
   }
+
+  Widget _buildPost(FeedPostViewModel post) => BaseView<FeedPostViewModel>(
+    key: ValueKey(widget.postId),
+    builder: (context, model, child) => LayoutBuilder(
+      builder: (context, constraints) => RefreshIndicator.adaptive(
+        onRefresh: () async {
+          triggerHaptic(HapticIntensity.light);
+          await model.refresh(loadComments: true);
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: constraints.maxWidth,
+              minHeight: constraints.maxHeight,
+            ),
+            child: Column(
+              children: [
+                FeedPost(post: post, showingComments: true, isCollapsed: false),
+                SectionHeader(
+                  key: _commentsKey,
+                  title: model.commentsCount > 0
+                      ? 'Комментарии'
+                      : 'Нет комментариев',
+                  count: model.commentsCount > 0 ? model.commentsCount : null,
+                ),
+                Column(
+                  verticalDirection: AppSettings.reverseComments
+                      ? VerticalDirection.up
+                      : VerticalDirection.down,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (model.isBusy)
+                      const Center(
+                        child: SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: CircularProgressIndicator(),
+                        ),
+                      )
+                    else if (model.hasMoreComments)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: 8.0,
+                          left: 16.0,
+                          right: 16.0,
+                        ),
+                        child: TextButton(
+                          onPressed: () async {
+                            triggerHaptic(HapticIntensity.light);
+                            await model.loadMoreComments();
+                          },
+                          child: const Text('Предыдущие комментарии'),
+                        ),
+                      ),
+                    for (final comment in model.comments)
+                      FeedCommentView(viewModel: comment),
+                    if (model.commentsError)
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          'Не удалось загрузить комментарии',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+    model: post,
+    onModelReady: (model) {
+      unawaited(_loadComments(model));
+    },
+  );
 }

@@ -64,7 +64,7 @@ class _TabBarReorderPreviewState extends State<TabBarReorderPreview> {
   }
 
   void _begin(int index, Offset pointer) {
-    _drag.begin(index, pointer.dx);
+    _drag.begin(index, pointer);
     widget.onSelected(index);
   }
 
@@ -95,7 +95,7 @@ class _TabBarReorderPreviewState extends State<TabBarReorderPreview> {
                 : const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             left: dragging
-                ? _drag.draggedLeft(itemWidth, direction)
+                ? _drag.draggedOffset(itemWidth, direction)
                 : physicalIndex * itemWidth,
             top: dragging ? -8 : 0,
             width: itemWidth,
@@ -105,8 +105,8 @@ class _TabBarReorderPreviewState extends State<TabBarReorderPreview> {
                   ? (pointer) => _begin(index, pointer)
                   : null,
               onHoldMove: (pointer) => _drag.update(
-                pointerX: pointer.dx,
-                itemWidth: itemWidth,
+                pointer: pointer,
+                itemExtent: itemWidth,
                 direction: direction,
                 canMove: widget.canMove,
               ),

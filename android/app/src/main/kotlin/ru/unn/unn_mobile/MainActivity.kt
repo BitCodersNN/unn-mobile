@@ -15,6 +15,7 @@ import io.flutter.embedding.engine.FlutterShellArgs
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import ru.bitcodersnn.unnstudenthub.palette.PaletteLinkBridge
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleNavigation
 import ru.bitcodersnn.unnstudenthub.schedulewidget.ScheduleWidgetBridge
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -58,6 +59,7 @@ class MainActivity : FlutterActivity() {
         if (savedInstanceState != null) {
             intent.removeExtra(FlutterShellArgs.ARG_KEY_START_PAUSED)
             PaletteLinkBridge.markConsumed(intent)
+            ScheduleNavigation.markConsumed(intent)
         }
         super.onCreate(savedInstanceState)
     }

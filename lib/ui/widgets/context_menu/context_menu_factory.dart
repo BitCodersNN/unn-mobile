@@ -90,7 +90,7 @@ ContextMenuAction _reactionAction(
                   if (model.currentReaction != reaction) {
                     ReactionActions.of(context, model).toggleReaction(reaction);
                   }
-                  Navigator.pop(context);
+                  Navigator.of(context, rootNavigator: true).pop();
                 },
                 child: Padding(
                   padding: const EdgeInsets.all(4),

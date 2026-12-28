@@ -9,6 +9,7 @@ import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/models/feed/feed_filter.dart';
 import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/feed/feed_screen_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/content_column.dart';
 import 'package:unn_mobile/ui/builders/online_status_builder.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_filter_swipe.dart';
@@ -175,11 +176,10 @@ class FeedScreenViewState extends State<FeedScreenView>
           final theme = Theme.of(context);
           final canSelectFilter = _canSelectFilter(model, online);
           return Scaffold(
-            backgroundColor: theme.colorScheme.surfaceContainerLow,
             appBar: buildMainPageAppBar(
               context,
+              contentConstraints: ContentColumn.reading,
               title: 'Лента',
-              backgroundColor: theme.colorScheme.surfaceContainerLow,
               actions: [
                 IconButton(
                   onPressed:
@@ -197,21 +197,19 @@ class FeedScreenViewState extends State<FeedScreenView>
             ),
             body: Column(
               children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: FeedFiltersBar(
-                      selected: _previewFilter ?? model.filter,
-                      unreadCounts: model.unreadCounts,
-                      pinnedPostCount: model.pinnedPostCount,
-                      position: _filterPosition,
-                      onSelected: canSelectFilter
-                          ? (filter) {
-                              _filterPosition.value = null;
-                              unawaited(_selectFilter(filter));
-                            }
-                          : null,
-                    ),
+                ContentColumn(
+                  constraints: ContentColumn.reading,
+                  child: FeedFiltersBar(
+                    selected: _previewFilter ?? model.filter,
+                    unreadCounts: model.unreadCounts,
+                    pinnedPostCount: model.pinnedPostCount,
+                    position: _filterPosition,
+                    onSelected: canSelectFilter
+                        ? (filter) {
+                            _filterPosition.value = null;
+                            unawaited(_selectFilter(filter));
+                          }
+                        : null,
                   ),
                 ),
                 Expanded(
@@ -253,110 +251,107 @@ class FeedScreenViewState extends State<FeedScreenView>
       isChangingFilter: model.isReplacingPosts && _previewFilter != null,
       child: PrimaryScrollController(
         controller: _scrollController,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: NotificationListener<ScrollEndNotification>(
-              onNotification: (notification) {
-                if (online &&
-                    filter == model.filter &&
-                    notification.metrics.axis == Axis.vertical &&
-                    !model.isBusy &&
-                    model.filter != FeedFilter.pinned &&
-                    notification.metrics.extentAfter < 300) {
-                  unawaited(model.loadMorePosts());
+        child: ContentColumn(
+          constraints: ContentColumn.reading,
+          child: NotificationListener<ScrollEndNotification>(
+            onNotification: (notification) {
+              if (online &&
+                  filter == model.filter &&
+                  notification.metrics.axis == Axis.vertical &&
+                  !model.isBusy &&
+                  model.filter != FeedFilter.pinned &&
+                  notification.metrics.extentAfter < 300) {
+                unawaited(model.loadMorePosts());
+              }
+              return false;
+            },
+            child: RefreshIndicator.adaptive(
+              onRefresh: () async {
+                if (model.isBusy || model.loadingMore) {
+                  return;
                 }
-                return false;
+                triggerHaptic(HapticIntensity.light);
+                await model.reload(markLoadedPostsRead: true);
               },
-              child: RefreshIndicator.adaptive(
-                onRefresh: () async {
-                  if (model.isBusy || model.loadingMore) {
-                    return;
-                  }
-                  triggerHaptic(HapticIntensity.light);
-                  await model.reload(markLoadedPostsRead: true);
-                },
-                child: CustomScrollView(
-                  primary: true,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: AnimatedSearchField<String>(
-                        visible: _searchVisible && !_clearingSearch,
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                        controller: _search,
-                        hintText: 'Поиск по ленте',
-                        onSubmitted: _submitSearch,
-                        onClear: _clearSearch,
-                        autofocus: _search.isOpen,
+              child: CustomScrollView(
+                primary: true,
+                physics: const AlwaysScrollableScrollPhysics(),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: AnimatedSearchField<String>(
+                      visible: _searchVisible && !_clearingSearch,
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      controller: _search,
+                      hintText: 'Поиск по ленте',
+                      onSubmitted: _submitSearch,
+                      onClear: _clearSearch,
+                      autofocus: _search.isOpen,
+                    ),
+                  ),
+                  if (model.failedToLoad)
+                    const SliverToBoxAdapter(
+                      child: RefreshErrorNotice(
+                        message: 'Не удалось обновить ленту. Потяните вниз, чтобы повторить.',
                       ),
                     ),
-                    if (model.failedToLoad)
-                      const SliverToBoxAdapter(
-                        child: RefreshErrorNotice(
-                          message: 'Не удалось обновить ленту. Потяните вниз, чтобы повторить.',
-                        ),
-                      ),
-                    if (model.isReplacingPosts || posts.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child:
-                            model.isReplacingPosts ||
-                                model.isBusy ||
-                                (online && model.loadingMore)
-                            ? const Center(
-                                child: CircularProgressIndicator.adaptive(),
-                              )
-                            : EmptyStateWidget(
-                                icon: model.hasSearch
-                                    ? Icons.search_off_rounded
-                                    : Icons.article_outlined,
-                                title: model.hasSearch
-                                    ? 'Ничего не найдено'
-                                    : switch (model.filter) {
-                                        FeedFilter.pinned =>
-                                          'Нет закреплённых постов',
-                                        FeedFilter.important =>
-                                          'Нет важных сообщений',
-                                        FeedFilter.all => 'Пока нет постов',
-                                      },
-                                caption: model.hasSearch
-                                    ? 'Попробуйте другой запрос'
-                                    : !online
-                                    ? 'Подключитесь к сети, чтобы загрузить ленту'
-                                    : 'Потяните вниз, чтобы обновить ленту',
-                              ),
-                      )
-                    else
-                      FeedPostsSliver(
-                        posts: posts,
-                        title: model.hasSearch ? 'Результаты поиска' : null,
-                        groupByReadStatus: model.filter != FeedFilter.pinned,
-                      ),
-                    if (model.loadingMore &&
-                        !model.isBusy &&
-                        !model.isReplacingPosts &&
-                        posts.isNotEmpty &&
-                        online)
-                      const SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: 24,
-                              child: CircularProgressIndicator.adaptive(
-                                strokeWidth: 2,
-                              ),
+                  if (model.isReplacingPosts || posts.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child:
+                          model.isReplacingPosts ||
+                              model.isBusy ||
+                              (online && model.loadingMore)
+                          ? const Center(
+                              child: CircularProgressIndicator.adaptive(),
+                            )
+                          : EmptyStateWidget(
+                              icon: model.hasSearch
+                                  ? Icons.search_off_rounded
+                                  : Icons.article_outlined,
+                              title: model.hasSearch
+                                  ? 'Ничего не найдено'
+                                  : switch (model.filter) {
+                                      FeedFilter.pinned =>
+                                        'Нет закреплённых постов',
+                                      FeedFilter.important =>
+                                        'Нет важных сообщений',
+                                      FeedFilter.all => 'Пока нет постов',
+                                    },
+                              caption: model.hasSearch
+                                  ? 'Попробуйте другой запрос'
+                                  : !online
+                                  ? 'Подключитесь к сети, чтобы загрузить ленту'
+                                  : 'Потяните вниз, чтобы обновить ленту',
+                            ),
+                    )
+                  else
+                    FeedPostsSliver(
+                      posts: posts,
+                      title: model.hasSearch ? 'Результаты поиска' : null,
+                      groupByReadStatus: model.filter != FeedFilter.pinned,
+                    ),
+                  if (model.loadingMore &&
+                      !model.isBusy &&
+                      !model.isReplacingPosts &&
+                      posts.isNotEmpty &&
+                      online)
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 24,
+                            child: CircularProgressIndicator.adaptive(
+                              strokeWidth: 2,
                             ),
                           ),
                         ),
                       ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                  ],
-                ),
+                    ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                ],
               ),
             ),
           ),

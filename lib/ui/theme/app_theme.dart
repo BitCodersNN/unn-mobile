@@ -307,6 +307,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
       ),
       dialogTheme: DialogThemeData(
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 560),
         backgroundColor: colors.surfaceContainerHigh,
         surfaceTintColor: Colors.transparent,
       ),

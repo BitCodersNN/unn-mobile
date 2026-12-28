@@ -10,20 +10,28 @@ class TabBarLabelLayout extends StatelessWidget {
   static const horizontalLabelPadding = 4.0;
 
   final List<String> labels;
+  final Axis axis;
   final double itemHorizontalPadding;
   final Widget child;
 
   const TabBarLabelLayout({
     required this.labels,
     required this.child,
+    this.axis = Axis.horizontal,
     this.itemHorizontalPadding = 0,
     super.key,
   });
 
-  static ({TextStyle style, TextScaler scaler})? maybeOf(BuildContext context) {
+  int get _lines => axis == Axis.vertical ? 2 : 1;
+
+  static ({TextStyle style, TextScaler scaler, int lines})? maybeOf(
+    BuildContext context,
+  ) {
     final theme = context
         .dependOnInheritedWidgetOfExactType<_TabBarLabelTheme>();
-    return theme == null ? null : (style: theme.style, scaler: theme.scaler);
+    return theme == null
+        ? null
+        : (style: theme.style, scaler: theme.scaler, lines: theme.lines);
   }
 
   @override
@@ -34,11 +42,12 @@ class TabBarLabelLayout extends StatelessWidget {
       final style = MediaQuery.boldTextOf(context)
           ? base.copyWith(fontWeight: FontWeight.bold)
           : base;
-      final width = labels.isEmpty
-          ? constraints.maxWidth
-          : constraints.maxWidth / labels.length -
-                2 * (horizontalLabelPadding + itemHorizontalPadding);
+      final columns = axis == Axis.vertical ? 1 : math.max(1, labels.length);
+      final width =
+          constraints.maxWidth / columns -
+          2 * (horizontalLabelPadding + itemHorizontalPadding);
       return _TabBarLabelTheme(
+        lines: _lines,
         style: style.copyWith(
           fontSize: _fitFontSize(context, style, scaler, math.max(0, width)),
         ),
@@ -67,7 +76,7 @@ class TabBarLabelLayout extends StatelessWidget {
           textDirection: Directionality.of(context),
           textScaler: scaler,
           locale: Localizations.maybeLocaleOf(context),
-          maxLines: 1,
+          maxLines: _lines,
         ),
     ];
     bool fits(double size) {
@@ -77,8 +86,9 @@ class TabBarLabelLayout extends StatelessWidget {
             text: labels[index],
             style: style.copyWith(fontSize: size),
           )
-          ..layout();
-        if (painter.width > width || painter.height > labelHeight) {
+          ..layout(maxWidth: width);
+        if (painter.didExceedMaxLines ||
+            painter.height > labelHeight * _lines) {
           return false;
         }
       }
@@ -111,18 +121,26 @@ class TabBarLabelLayout extends StatelessWidget {
 class _TabBarLabelTheme extends InheritedTheme {
   final TextStyle style;
   final TextScaler scaler;
+  final int lines;
 
   const _TabBarLabelTheme({
     required this.style,
     required this.scaler,
+    required this.lines,
     required super.child,
   });
 
   @override
   bool updateShouldNotify(_TabBarLabelTheme oldWidget) =>
-      style != oldWidget.style || scaler != oldWidget.scaler;
+      style != oldWidget.style ||
+      scaler != oldWidget.scaler ||
+      lines != oldWidget.lines;
 
   @override
-  Widget wrap(BuildContext context, Widget child) =>
-      _TabBarLabelTheme(style: style, scaler: scaler, child: child);
+  Widget wrap(BuildContext context, Widget child) => _TabBarLabelTheme(
+    style: style,
+    scaler: scaler,
+    lines: lines,
+    child: child,
+  );
 }

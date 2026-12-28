@@ -26,18 +26,11 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
-		F2F46BB174734AC0E15AEBC9 /* ScheduleWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4637A8A7A0F382B37CC5B2C7 /* ScheduleWidget.swift */; };
-		D20000000000000000000001 /* ScheduleActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000001 /* ScheduleActivityAttributes.swift */; };
-		D20000000000000000000002 /* ScheduleActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000001 /* ScheduleActivityAttributes.swift */; };
-		D20000000000000000000003 /* ScheduleActivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000002 /* ScheduleActivityBridge.swift */; };
-		E20000000000000000000001 /* PaletteLinkBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000001 /* PaletteLinkBridge.swift */; };
-		D20000000000000000000004 /* ScheduleLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000003 /* ScheduleLiveActivity.swift */; };
-		D20000000000000000000005 /* SchedulePalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000004 /* SchedulePalette.swift */; };
-		D20000000000000000000006 /* SchedulePalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000004 /* SchedulePalette.swift */; };
 		A623C270002F4CB7B0000002 /* ScheduleWidgetSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000001 /* ScheduleWidgetSettings.swift */; };
 		A623C270002F4CB7B0000004 /* ScheduleWidgetConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000003 /* ScheduleWidgetConfiguration.swift */; };
 		A623C270002F4CB7B0000006 /* ScheduleWidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000005 /* ScheduleWidgetTimeline.swift */; };
 		A623C270002F4CB7B0000008 /* ScheduleWidgetDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A623C270002F4CB7B0000007 /* ScheduleWidgetDay.swift */; };
+		B124537E2EBA491400D7DB42 /* WindowRegionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B124537F2EBA491400D7DB42 /* WindowRegionsView.swift */; };
 		B723C270002F4CB7C0000003 /* ScheduleConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000001 /* ScheduleConstants.swift */; };
 		B723C270002F4CB7C0000004 /* ScheduleConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000001 /* ScheduleConstants.swift */; };
 		B723C270002F4CB7C0000005 /* ScheduleTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000002 /* ScheduleTime.swift */; };
@@ -51,7 +44,16 @@
 		B723C270002F4CB7C000000E /* ScheduleActivitySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000006 /* ScheduleActivitySettings.swift */; };
 		B723C270002F4CB7C0000010 /* ScheduleActivitySettingsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000007 /* ScheduleActivitySettingsProvider.swift */; };
 		B723C270002F4CB7C0000012 /* ScheduleActivityStateProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B723C270002F4CB7B0000008 /* ScheduleActivityStateProvider.swift */; };
+		BDD4B09E2EBA491400D7DB41 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD4B09F2EBA491400D7DB41 /* SceneDelegate.swift */; };
 		C823C270002F4CB7B0000002 /* ScheduleLockScreenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C823C270002F4CB7B0000001 /* ScheduleLockScreenWidget.swift */; };
+		D20000000000000000000001 /* ScheduleActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000001 /* ScheduleActivityAttributes.swift */; };
+		D20000000000000000000002 /* ScheduleActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000001 /* ScheduleActivityAttributes.swift */; };
+		D20000000000000000000003 /* ScheduleActivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000002 /* ScheduleActivityBridge.swift */; };
+		D20000000000000000000004 /* ScheduleLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000003 /* ScheduleLiveActivity.swift */; };
+		D20000000000000000000005 /* SchedulePalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000004 /* SchedulePalette.swift */; };
+		D20000000000000000000006 /* SchedulePalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000004 /* SchedulePalette.swift */; };
+		E20000000000000000000001 /* PaletteLinkBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000001 /* PaletteLinkBridge.swift */; };
+		F2F46BB174734AC0E15AEBC9 /* ScheduleWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4637A8A7A0F382B37CC5B2C7 /* ScheduleWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -123,23 +125,12 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		97D18268252906290F19661D /* Widget.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Widget.xcconfig; sourceTree = "<group>"; };
 		A00EFB593E02940F7C12FD8C /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
-		AAA291E444BAB7E045645B79 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		BAF356D2C0638BF43E91BCF5 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
-		C9EE2AFE52D2A7966E1428F2 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		CE53B148E09F3E30D3F35B9A /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		D3CD56A551596B2F1C5DAC8D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
-		E07E4DFE1539AE2BD35F49E2 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
-		E72D2425580297B898FDCBC2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		FDF070D8AEB1523A0A2C5A78 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
-		D10000000000000000000001 /* ScheduleActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivityAttributes.swift; sourceTree = "<group>"; };
-		D10000000000000000000002 /* ScheduleActivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivityBridge.swift; sourceTree = "<group>"; };
-		E10000000000000000000001 /* PaletteLinkBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaletteLinkBridge.swift; sourceTree = "<group>"; };
-		D10000000000000000000003 /* ScheduleLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleLiveActivity.swift; sourceTree = "<group>"; };
-		D10000000000000000000004 /* SchedulePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulePalette.swift; sourceTree = "<group>"; };
 		A623C270002F4CB7B0000001 /* ScheduleWidgetSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetSettings.swift; sourceTree = "<group>"; };
 		A623C270002F4CB7B0000003 /* ScheduleWidgetConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetConfiguration.swift; sourceTree = "<group>"; };
 		A623C270002F4CB7B0000005 /* ScheduleWidgetTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetTimeline.swift; sourceTree = "<group>"; };
 		A623C270002F4CB7B0000007 /* ScheduleWidgetDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleWidgetDay.swift; sourceTree = "<group>"; };
+		AAA291E444BAB7E045645B79 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		B124537F2EBA491400D7DB42 /* WindowRegionsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WindowRegionsView.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000001 /* ScheduleConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleConstants.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000002 /* ScheduleTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleTime.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000003 /* ScheduleNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleNavigation.swift; sourceTree = "<group>"; };
@@ -148,7 +139,20 @@
 		B723C270002F4CB7B0000006 /* ScheduleActivitySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivitySettings.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000007 /* ScheduleActivitySettingsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivitySettingsProvider.swift; sourceTree = "<group>"; };
 		B723C270002F4CB7B0000008 /* ScheduleActivityStateProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivityStateProvider.swift; sourceTree = "<group>"; };
+		BAF356D2C0638BF43E91BCF5 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
+		BDD4B09F2EBA491400D7DB41 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		C823C270002F4CB7B0000001 /* ScheduleLockScreenWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleLockScreenWidget.swift; sourceTree = "<group>"; };
+		C9EE2AFE52D2A7966E1428F2 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE53B148E09F3E30D3F35B9A /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D10000000000000000000001 /* ScheduleActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivityAttributes.swift; sourceTree = "<group>"; };
+		D10000000000000000000002 /* ScheduleActivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivityBridge.swift; sourceTree = "<group>"; };
+		D10000000000000000000003 /* ScheduleLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleLiveActivity.swift; sourceTree = "<group>"; };
+		D10000000000000000000004 /* SchedulePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulePalette.swift; sourceTree = "<group>"; };
+		D3CD56A551596B2F1C5DAC8D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
+		E07E4DFE1539AE2BD35F49E2 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		E10000000000000000000001 /* PaletteLinkBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaletteLinkBridge.swift; sourceTree = "<group>"; };
+		E72D2425580297B898FDCBC2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FDF070D8AEB1523A0A2C5A78 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -261,6 +265,8 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
+				BDD4B09F2EBA491400D7DB41 /* SceneDelegate.swift */,
+				B124537F2EBA491400D7DB42 /* WindowRegionsView.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				6AF29A9D0397CA1CD192FB00 /* ScheduleWidgetBridge.swift */,
 				D10000000000000000000002 /* ScheduleActivityBridge.swift */,
@@ -294,7 +300,6 @@
 				D10000000000000000000004 /* SchedulePalette.swift */,
 				D10000000000000000000001 /* ScheduleActivityAttributes.swift */,
 			);
-			name = ScheduleShared;
 			path = ScheduleShared;
 			sourceTree = "<group>";
 		};
@@ -312,7 +317,6 @@
 				5DC52E254EEDBC43C300D8DC /* ScheduleWidget.entitlements */,
 				97D18268252906290F19661D /* Widget.xcconfig */,
 			);
-			name = ScheduleWidget;
 			path = ScheduleWidget;
 			sourceTree = "<group>";
 		};
@@ -426,7 +430,7 @@
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
-				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
+				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -477,9 +481,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -617,6 +625,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				BDD4B09E2EBA491400D7DB41 /* SceneDelegate.swift in Sources */,
+				B124537E2EBA491400D7DB42 /* WindowRegionsView.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				83FE5F3DC772EC4DC9227599 /* ScheduleSnapshot.swift in Sources */,
 				B723C270002F4CB7C0000012 /* ScheduleActivityStateProvider.swift in Sources */,
@@ -744,7 +754,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.unn.unnMobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1021,7 +1031,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.unn.unnMobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1050,7 +1060,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.unn.unnMobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1105,7 +1115,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */ = {
+		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
 		};

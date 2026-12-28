@@ -2,6 +2,7 @@
 // Copyright 2026 BitCodersNN
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/cupertino.dart';
@@ -12,6 +13,7 @@ import 'package:unn_mobile/app/shell/tab_bar/tab_bar_context_menu_session.dart';
 import 'package:unn_mobile/app/shell/tab_bar/tab_bar_drag_feedback.dart';
 import 'package:unn_mobile/app/shell/tab_bar/tab_bar_gesture_detector.dart';
 import 'package:unn_mobile/app/shell/tab_bar/tab_bar_item_content.dart';
+import 'package:unn_mobile/shared/ui/layout/window_layout.dart';
 import 'package:unn_mobile/ui/widgets/route_back_scope.dart';
 
 Future<TabBarContextMenuResult?> showTabBarContextMenu(
@@ -85,6 +87,7 @@ class _TabBarContextMenuState extends State<_TabBarContextMenu>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animation;
   bool _closing = false;
+  MediaQueryData? _initialMedia;
   TabBarContextMenuSession get session => widget.session;
   late final Map<String, MainPageRouteData> _routesByPath;
 
@@ -143,22 +146,58 @@ class _TabBarContextMenuState extends State<_TabBarContextMenu>
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
-    child: BlockSemantics(
-      child: ListenableBuilder(
-        listenable: Listenable.merge([_animation, session]),
-        builder: (context, _) => _buildMenu(context),
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final initial = _initialMedia ??= media;
+    if (initial.size != media.size ||
+        initial.viewPadding != media.viewPadding ||
+        !listEquals(initial.displayFeatures, media.displayFeatures)) {
+      // Координаты перетаскивания относятся к прежнему окну.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_closing) {
+          session.cancel();
+        }
+      });
+      return const SizedBox.shrink();
+    }
+    return MediaQuery.withNoTextScaling(
+      child: BlockSemantics(
+        child: ListenableBuilder(
+          listenable: Listenable.merge([_animation, session]),
+          builder: (context, _) => _buildMenu(context),
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  Rect _menuRect(BuildContext context) {
+    const gap = 16.0;
+    const height = 80.0;
+    final layout = WindowLayout(MediaQuery.of(context));
+    final item = session.itemRect(session.heldPath);
+    final pane = layout.paneFor(item.center);
+    final area = layout.contentBounds(pane, avoidKeyboard: false);
+    final start = session.vertical ? session.barRect.right : area.left;
+    final width = clampDouble(area.right - start - 2 * gap, 0, 280);
+    final left = session.vertical
+        ? start + gap
+        : clampDouble(
+            item.right - width,
+            start + gap,
+            math.max(start + gap, area.right - gap - width),
+          );
+    final bottom = session.vertical ? area.bottom : session.barRect.top;
+    final top = clampDouble(
+      session.vertical ? item.center.dy - height / 2 : bottom - height - gap,
+      area.top,
+      math.max(area.top, bottom - height - gap),
+    );
+    return Rect.fromLTWH(left, top, width, height);
+  }
 
   Widget _buildMenu(BuildContext context) {
     final theme = Theme.of(context);
     final progress = Curves.easeOutCubic.transform(_animation.value);
-    final menuWidth = (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 280.0);
-    final left =
-        (session.leftFor(session.heldPath) + session.itemWidth - menuWidth)
-            .clamp(16.0, MediaQuery.sizeOf(context).width - menuWidth - 16);
     final background = theme.colorScheme.surfaceContainerHigh;
     return Material(
       type: MaterialType.transparency,
@@ -167,10 +206,11 @@ class _TabBarContextMenuState extends State<_TabBarContextMenu>
         child: Stack(
           children: [
             Positioned(
-              left: 0,
+              left: session.vertical ? session.barRect.right : 0,
               right: 0,
               top: 0,
-              height: session.barRect.top,
+              bottom: session.vertical ? 0 : null,
+              height: session.vertical ? null : session.barRect.top,
               child: ClipRect(
                 key: const ValueKey('tab-bar-blurred-content'),
                 child: BackdropFilter(
@@ -190,18 +230,18 @@ class _TabBarContextMenuState extends State<_TabBarContextMenu>
             ),
             Positioned.fromRect(
               rect: session.barRect,
-              child: ColoredBox(color: theme.colorScheme.surface),
+              child: GestureDetector(
+                onTap: () => _dismiss(null),
+                child: ColoredBox(color: theme.colorScheme.surface),
+              ),
             ),
             for (final path in session.paths.where(
               (path) => !session.isDragging || path != session.heldPath,
             ))
               _tab(context, path, progress),
             if (session.isDragging) _tab(context, session.heldPath, progress),
-            Positioned(
-              left: left,
-              top: session.barRect.top - 96,
-              width: menuWidth,
-              height: 80,
+            Positioned.fromRect(
+              rect: _menuRect(context),
               child: IgnorePointer(
                 ignoring: _closing || session.isDragging,
                 child: AnimatedOpacity(
@@ -223,7 +263,7 @@ class _TabBarContextMenuState extends State<_TabBarContextMenu>
                           children: [
                             Expanded(
                               child: Text(
-                                'Настроить нижнее меню',
+                                'Настроить вкладки',
                                 style: TextStyle(
                                   color: theme.colorScheme.onSurface,
                                   fontSize: 17,
@@ -258,14 +298,11 @@ class _TabBarContextMenuState extends State<_TabBarContextMenu>
     final color = selected
         ? theme.colorScheme.primary
         : theme.colorScheme.onSurfaceVariant;
-    return AnimatedPositioned(
+    return AnimatedPositioned.fromRect(
       key: ValueKey('context-tab-$path'),
       duration: dragging ? Duration.zero : const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
-      left: dragging ? session.draggedLeft : session.leftFor(path),
-      top: session.contentRect.top - (dragging ? 8 : 0),
-      width: session.itemWidth,
-      height: session.contentRect.height,
+      rect: session.itemRect(path),
       child: TabBarGestureDetector(
         onTap: () => _dismiss(
           TabBarContextMenuResult(paths: session.paths, destinationPath: path),
@@ -282,6 +319,7 @@ class _TabBarContextMenuState extends State<_TabBarContextMenu>
             child: TabBarItemContent(
               icon: selected ? route.selectedIcon : route.unselectedIcon,
               label: route.pageTitle,
+              highlightIcon: session.vertical && selected,
               color: color,
               labelStyle: CupertinoTheme.of(context).textTheme.tabLabelTextStyle
                   .copyWith(color: color),

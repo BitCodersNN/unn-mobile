@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:unn_mobile/app/navigation/main_page_route_configuration.dart';
 import 'package:unn_mobile/app/navigation/main_page_route_data.dart';
 import 'package:unn_mobile/app/navigation/route_paths.dart';
+import 'package:unn_mobile/app/shell/navigation_placement.dart';
 import 'package:unn_mobile/app/shell/tab_bar/tab_bar_context_menu.dart';
 import 'package:unn_mobile/app/shell/tab_bar/tab_bar_context_menu_session.dart';
 import 'package:unn_mobile/app/shell/tab_bar/tab_bar_customization_sheet.dart';
@@ -17,6 +18,7 @@ import 'package:unn_mobile/app/shell/tab_bar/tab_bar_preferences.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 
 class MainPageNavigationBar extends StatefulWidget {
+  final Axis axis;
   final ValueChanged<MainPageRouteData>? onDestinationSelected;
   final MainPageRouteConfiguration configuration;
   final TabBarPathsSaver savePaths;
@@ -24,6 +26,7 @@ class MainPageNavigationBar extends StatefulWidget {
   static const navbarHeight = 60.0;
 
   const MainPageNavigationBar({
+    required this.axis,
     required this.configuration,
     required this.savePaths,
     super.key,
@@ -49,52 +52,73 @@ class _MainPageNavigationBarState extends State<MainPageNavigationBar> {
     final theme = Theme.of(context);
     final paths = widget.configuration.paths;
     final visible = widget.configuration.tabs;
+    final selected = MainPageNavigationBar.getSelectedBarIndex(context, paths);
+    final labels = [for (final route in visible) route.pageTitle];
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
-      child: TabBarLabelLayout(
-        labels: [for (final route in visible) route.pageTitle],
-        child: CupertinoTabBar(
-          key: _barKey,
-          height: MainPageNavigationBar.navbarHeight,
-          backgroundColor: theme.colorScheme.surface,
-          activeColor: theme.colorScheme.primary,
-          inactiveColor: theme.colorScheme.onSurfaceVariant,
-          iconSize: 24,
-          currentIndex: MainPageNavigationBar.getSelectedBarIndex(
-            context,
-            paths,
-          ),
-          onTap: (index) => widget.onDestinationSelected?.call(visible[index]),
-          items: [
-            for (final route in visible)
-              BottomNavigationBarItem(
-                icon: _tabButton(route, route.unselectedIcon, paths),
-                activeIcon: _tabButton(route, route.selectedIcon, paths),
+      child: widget.axis == Axis.vertical
+          ? _NavigationRail(
+              key: _barKey,
+              labels: labels,
+              children: [
+                for (final (index, route) in visible.indexed)
+                  Semantics(
+                    button: true,
+                    selected: index == selected,
+                    child: _tabButton(route, selected: index == selected),
+                  ),
+              ],
+            )
+          : TabBarLabelLayout(
+              labels: labels,
+              child: CupertinoTabBar(
+                key: _barKey,
+                height: MainPageNavigationBar.navbarHeight,
+                backgroundColor: theme.colorScheme.surface,
+                activeColor: theme.colorScheme.primary,
+                inactiveColor: theme.colorScheme.onSurfaceVariant,
+                iconSize: 24,
+                currentIndex: selected,
+                onTap: (index) =>
+                    widget.onDestinationSelected?.call(visible[index]),
+                items: [
+                  for (final route in visible)
+                    BottomNavigationBarItem(
+                      icon: _tabButton(route, selected: false),
+                      activeIcon: _tabButton(route, selected: true),
+                    ),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
     );
   }
 
-  Widget _tabButton(
-    MainPageRouteData route,
-    IconData icon,
-    List<String> paths,
-  ) => Builder(
-    builder: (context) => TabBarGestureDetector(
-      onTap: () => widget.onDestinationSelected?.call(route),
-      onHoldStart: (pointer) =>
-          _showCustomizationMenu(context, route, paths, pointer),
-      onHoldMove: (pointer) => _session?.move(pointer),
-      onHoldEnd: () => _session?.end(),
-      child: SizedBox.expand(
-        child: Center(
-          child: TabBarItemContent(icon: icon, label: route.pageTitle),
+  Widget _tabButton(MainPageRouteData route, {required bool selected}) =>
+      Builder(
+        builder: (context) => TabBarGestureDetector(
+          onTap: () => widget.onDestinationSelected?.call(route),
+          onHoldStart: (pointer) => _showCustomizationMenu(
+            context,
+            route,
+            widget.configuration.paths,
+            pointer,
+          ),
+          onHoldMove: (pointer) => _session?.move(pointer),
+          onHoldEnd: () => _session?.end(),
+          child: SizedBox.expand(
+            child: Center(
+              child: TabBarItemContent(
+                icon: selected ? route.selectedIcon : route.unselectedIcon,
+                label: route.pageTitle,
+                highlightIcon: selected && widget.axis == Axis.vertical,
+                color: selected
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Future<void> _showCustomizationMenu(
     BuildContext context,
@@ -114,6 +138,7 @@ class _MainPageNavigationBarState extends State<MainPageNavigationBar> {
     final anchor = context.findRenderObject()! as RenderBox;
     final bar = _barKey.currentContext!.findRenderObject()! as RenderBox;
     final session = TabBarContextMenuSession(
+      axis: widget.axis,
       paths: paths,
       barRect: bar.localToGlobal(Offset.zero, ancestor: overlay) & bar.size,
       anchor:
@@ -167,11 +192,50 @@ class _MainPageNavigationBarState extends State<MainPageNavigationBar> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Не удалось сохранить нижнее меню')),
+          const SnackBar(content: Text('Не удалось сохранить порядок вкладок')),
         );
       }
       return false;
     }
     return true;
+  }
+}
+
+class _NavigationRail extends StatelessWidget {
+  final List<String> labels;
+  final List<Widget> children;
+
+  const _NavigationRail({
+    required this.labels,
+    required this.children,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(right: BorderSide(color: colors.outlineVariant)),
+      ),
+      child: SizedBox(
+        width: NavigationPlacement.railWidth,
+        child: Center(
+          child: SizedBox(
+            height: 80.0 * children.length,
+            child: TabBarLabelLayout(
+              axis: Axis.vertical,
+              labels: labels,
+              child: Column(
+                children: [
+                  for (final child in children) Expanded(child: child),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

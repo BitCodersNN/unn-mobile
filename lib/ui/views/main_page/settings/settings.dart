@@ -14,6 +14,7 @@ import 'package:unn_mobile/core/models/common/custom_palette_config.dart';
 import 'package:unn_mobile/core/models/schedule_activity/schedule_activity_mode.dart';
 import 'package:unn_mobile/core/models/schedule_activity/schedule_activity_settings.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/settings/settings_screen_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/content_column.dart';
 import 'package:unn_mobile/ui/actions/custom_palette_share_action.dart';
 import 'package:unn_mobile/ui/theme/app_theme.dart';
 import 'package:unn_mobile/ui/theme/theme_palette.dart';
@@ -266,6 +267,7 @@ class _SettingsScreenViewState extends State<SettingsScreenView>
       backgroundColor: colors.surfaceContainerLow,
       appBar: buildMainPageAppBar(
         context,
+        contentConstraints: ContentColumn.settings,
         title: 'Настройки',
         backgroundColor: colors.surfaceContainerLow,
       ),
@@ -277,67 +279,63 @@ class _SettingsScreenViewState extends State<SettingsScreenView>
             unawaited(model.refreshActivityStatus());
           },
           onDispose: (model) => model.dispose(),
-          builder: (context, model, _) => Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
-                  _AppearanceSection(
-                    model: model,
-                    onSelectTheme: () => _selectTheme(model),
-                    onSaveThemeChange: _saveThemeChange,
-                    onEditCustomPalette: (brightness) =>
-                        _openCustomPaletteEditor(model, brightness: brightness),
-                    onImportCustomPalette: (brightness) =>
-                        _importCustomPalette(model, brightness: brightness),
-                    onShareCustomPalette: (brightness) =>
-                        _shareCustomPalette(model, brightness: brightness),
+          builder: (context, model, _) => ContentColumn(
+            constraints: ContentColumn.settings,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                _AppearanceSection(
+                  model: model,
+                  onSelectTheme: () => _selectTheme(model),
+                  onSaveThemeChange: _saveThemeChange,
+                  onEditCustomPalette: (brightness) =>
+                      _openCustomPaletteEditor(model, brightness: brightness),
+                  onImportCustomPalette: (brightness) =>
+                      _importCustomPalette(model, brightness: brightness),
+                  onShareCustomPalette: (brightness) =>
+                      _shareCustomPalette(model, brightness: brightness),
+                ),
+                _ApplicationSection(
+                  model: model,
+                  hasAccount: widget.hasAccount,
+                  onUpdateShowTabBarDate: (value) =>
+                      unawaited(_updateShowTabBarDate(model, value)),
+                  onOpenSystemAppSettings: () => _openSystemAppSettings(model),
+                  onCustomizeTabBar: widget.onCustomizeTabBar == null
+                      ? null
+                      : () => unawaited(widget.onCustomizeTabBar!(context)),
+                ),
+                if (widget.hasAccount)
+                  _FeedSection(
+                    reverseComments: model.reverseComments,
+                    onSelectCommentOrder: () => _selectCommentOrder(model),
                   ),
-                  _ApplicationSection(
-                    model: model,
-                    hasAccount: widget.hasAccount,
-                    onUpdateShowTabBarDate: (value) =>
-                        unawaited(_updateShowTabBarDate(model, value)),
-                    onOpenSystemAppSettings: () =>
-                        _openSystemAppSettings(model),
-                    onCustomizeTabBar: widget.onCustomizeTabBar == null
-                        ? null
-                        : () => unawaited(widget.onCustomizeTabBar!(context)),
-                  ),
-                  if (widget.hasAccount)
-                    _FeedSection(
-                      reverseComments: model.reverseComments,
-                      onSelectCommentOrder: () => _selectCommentOrder(model),
-                    ),
-                  _ScheduleSection(
-                    model: model,
-                    hasAccount: widget.hasAccount,
-                    onSelectScheduleSource: () => _selectScheduleSource(model),
-                    onSelectActivityMode: () => _selectActivityMode(model),
-                  ),
-                  _AppDataSection(
-                    model: model,
-                    onClearCache: () => _clearCache(model),
-                  ),
-                  if (widget.hasAccount)
-                    _AccountSection(onLogout: () => _logout(model)),
-                  FutureBuilder<String>(
-                    future: _version,
-                    builder: (context, snapshot) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        snapshot.hasData ? 'Версия ${snapshot.data}' : '',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                _ScheduleSection(
+                  model: model,
+                  hasAccount: widget.hasAccount,
+                  onSelectScheduleSource: () => _selectScheduleSource(model),
+                  onSelectActivityMode: () => _selectActivityMode(model),
+                ),
+                _AppDataSection(
+                  model: model,
+                  onClearCache: () => _clearCache(model),
+                ),
+                if (widget.hasAccount)
+                  _AccountSection(onLogout: () => _logout(model)),
+                FutureBuilder<String>(
+                  future: _version,
+                  builder: (context, snapshot) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      snapshot.hasData ? 'Версия ${snapshot.data}' : '',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -449,7 +447,7 @@ class _ApplicationSection extends StatelessWidget {
         SettingsSwitchTile(
           icon: Icons.today_outlined,
           title: 'Дата в заголовке',
-          subtitle: 'Показывать дату на вкладках нижнего меню',
+          subtitle: 'Показывать дату на основных вкладках',
           value: model.showTabBarDate,
           onChanged: onUpdateShowTabBarDate,
         ),
@@ -463,7 +461,7 @@ class _ApplicationSection extends StatelessWidget {
         SettingsActionTile(
           icon: Icons.tune_rounded,
           title: 'Быстрый доступ',
-          subtitle: 'Состав и порядок вкладок нижнего меню',
+          subtitle: 'Состав и порядок вкладок',
           onTap: onCustomizeTabBar,
         ),
     ],

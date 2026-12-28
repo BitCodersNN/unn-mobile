@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
 import 'package:unn_mobile/ui/widgets/route_pop_blocker.dart';
 
 enum AnchoredPopupPlacement { above, below }
@@ -21,16 +22,18 @@ Future<T?> showAnchoredPopup<T>(
   double gap = 8,
   double blurSigma = 0,
   double barrierOpacity = 0.06,
+  bool vibrate = true,
 }) async {
-  final source = context.findRenderObject();
-  if (source is! RenderBox || !source.attached) {
+  final source = OverlayAnchor.of(context);
+  if (source == null || source.rect == null) {
     return null;
   }
   final navigator = Navigator.of(context, rootNavigator: true);
-  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
+  if (vibrate) {
+    triggerHaptic(HapticIntensity.medium);
+  }
   final route = _AnchoredPopupRoute<T>(
-    anchor:
-        overlay.globalToLocal(source.localToGlobal(Offset.zero)) & source.size,
+    anchor: source,
     builder: builder,
     width: width,
     gap: gap,
@@ -56,7 +59,6 @@ Future<T?> _pushAnchoredPopupRoute<T>({
   required NavigatorState navigator,
   required _AnchoredPopupRoute<T> route,
 }) async {
-  triggerHaptic(HapticIntensity.medium);
   final result = await navigator.push(route);
   await route.completed;
   return context.mounted ? result : null;
@@ -76,7 +78,7 @@ void dismissAnchoredPopup<T>(
 }
 
 class _AnchoredPopupRoute<T> extends PopupRoute<T> {
-  final Rect anchor;
+  final OverlayAnchor anchor;
   final WidgetBuilder builder;
   final double width;
   final double gap;
@@ -117,66 +119,58 @@ class _AnchoredPopupRoute<T> extends PopupRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) => themes.wrap(
-    LayoutBuilder(
-      builder: (context, constraints) {
-        final media = MediaQuery.of(context);
-        final safeArea = EdgeInsets.fromLTRB(
-          media.padding.left + 16,
-          media.padding.top + 12,
-          media.padding.right + 16,
-          math.max(media.padding.bottom, media.viewInsets.bottom) + 12,
-        ).deflateRect(Offset.zero & constraints.biggest);
-        return AnimatedBuilder(
-          animation: animation,
-          builder: (context, child) {
-            final progress = Curves.easeInOutCubic.transform(animation.value);
-            final backdrop = ColoredBox(
-              color: Colors.black.withValues(alpha: barrierOpacity * progress),
-            );
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      if (ModalRoute.of(context)?.isCurrent ?? false) {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    child: blurSigma > 0
-                        ? BackdropFilter(
-                            filter: ui.ImageFilter.blur(
-                              sigmaX: blurSigma * progress,
-                              sigmaY: blurSigma * progress,
-                            ),
-                            child: backdrop,
-                          )
-                        : backdrop,
+    AnchoredRegion(
+      anchor: anchor,
+      builder: (context, anchor, safeArea) => AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) {
+          final progress = Curves.easeInOutCubic.transform(animation.value);
+          final backdrop = ColoredBox(
+            color: Colors.black.withValues(alpha: barrierOpacity * progress),
+          );
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (ModalRoute.of(context)?.isCurrent ?? false) {
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: blurSigma > 0
+                      ? BackdropFilter(
+                          filter: ui.ImageFilter.blur(
+                            sigmaX: blurSigma * progress,
+                            sigmaY: blurSigma * progress,
+                          ),
+                          child: backdrop,
+                        )
+                      : backdrop,
+                ),
+              ),
+              CustomSingleChildLayout(
+                delegate: _AnchoredPopupLayout(
+                  anchor: anchor,
+                  safeArea: safeArea,
+                  width: width,
+                  gap: gap,
+                  placement: placement,
+                  alignment: alignment,
+                ),
+                child: Opacity(
+                  opacity: progress,
+                  child: Transform.scale(
+                    scale: 0.96 + 0.04 * progress,
+                    child: child,
                   ),
                 ),
-                CustomSingleChildLayout(
-                  delegate: _AnchoredPopupLayout(
-                    anchor: anchor,
-                    safeArea: safeArea,
-                    width: width,
-                    gap: gap,
-                    placement: placement,
-                    alignment: alignment,
-                  ),
-                  child: Opacity(
-                    opacity: progress,
-                    child: Transform.scale(
-                      scale: 0.96 + 0.04 * progress,
-                      child: child,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-          child: Builder(builder: builder),
-        );
-      },
+              ),
+            ],
+          );
+        },
+        child: Builder(builder: builder),
+      ),
     ),
   );
 }

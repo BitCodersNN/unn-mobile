@@ -19,7 +19,7 @@ class TabBarContextMenuResult {
 class TabBarContextMenuSession extends ChangeNotifier {
   final List<String> originalPaths;
   final Rect barRect;
-  final Rect contentRect;
+  late final Rect _firstItem;
   final TextDirection textDirection;
   final String selectedPath;
   final TabBarDragController _drag;
@@ -30,6 +30,7 @@ class TabBarContextMenuSession extends ChangeNotifier {
   TabBarContextMenuSession({
     required List<String> paths,
     required this.barRect,
+    required Axis axis,
     required Rect anchor,
     required String heldPath,
     required this.selectedPath,
@@ -38,19 +39,16 @@ class TabBarContextMenuSession extends ChangeNotifier {
   }) : originalPaths = List.unmodifiable(paths),
        _basePaths = List.unmodifiable(paths),
        _drag = TabBarDragController(
+         axis: axis,
          itemCount: paths.length,
          editableCount: paths.length - 1,
-       ),
-       contentRect = Rect.fromLTWH(
-         anchor.left -
-             (textDirection == TextDirection.ltr
-                     ? paths.indexOf(heldPath)
-                     : paths.length - 1 - paths.indexOf(heldPath)) *
-                 anchor.width,
-         anchor.top,
-         anchor.width * paths.length,
-         anchor.height,
        ) {
+    final index = _drag.physicalIndex(paths.indexOf(heldPath), textDirection);
+    _firstItem = anchor.shift(
+      vertical
+          ? Offset(0, -index * anchor.height)
+          : Offset(-index * anchor.width, 0),
+    );
     _drag.addListener(notifyListeners);
     begin(heldPath, pointerOrigin);
   }
@@ -61,13 +59,19 @@ class TabBarContextMenuSession extends ChangeNotifier {
   bool get isDragging => _drag.isDragging;
   bool get closeRequested => _closeRequested;
   TabBarContextMenuResult? get result => _result;
-  double get itemWidth => contentRect.width / _basePaths.length;
-  double get draggedLeft =>
-      contentRect.left + _drag.draggedLeft(itemWidth, textDirection);
+  bool get vertical => _drag.axis == Axis.vertical;
+  double get _itemExtent => vertical ? _firstItem.height : _firstItem.width;
 
-  double leftFor(String path) =>
-      contentRect.left +
-      _drag.physicalIndex(paths.indexOf(path), textDirection) * itemWidth;
+  Rect itemRect(String path) {
+    final dragging = isDragging && heldPath == path;
+    final position = dragging
+        ? _drag.draggedOffset(_itemExtent, textDirection)
+        : _drag.physicalIndex(paths.indexOf(path), textDirection) * _itemExtent;
+    final lift = dragging ? 8.0 : 0.0;
+    return _firstItem.shift(
+      vertical ? Offset(lift, position) : Offset(position, -lift),
+    );
+  }
 
   void begin(String path, Offset pointerOrigin) {
     if (_closeRequested) {
@@ -76,7 +80,7 @@ class TabBarContextMenuSession extends ChangeNotifier {
     final currentPaths = paths;
     final index = currentPaths.indexOf(path);
     _basePaths = currentPaths;
-    _drag.begin(index, pointerOrigin.dx);
+    _drag.begin(index, pointerOrigin);
   }
 
   void move(Offset pointer) {
@@ -84,8 +88,8 @@ class TabBarContextMenuSession extends ChangeNotifier {
       return;
     }
     _drag.update(
-      pointerX: pointer.dx,
-      itemWidth: itemWidth,
+      pointer: pointer,
+      itemExtent: _itemExtent,
       direction: textDirection,
     );
   }
@@ -102,7 +106,7 @@ class TabBarContextMenuSession extends ChangeNotifier {
   void restoreOrder() {
     final path = heldPath;
     _basePaths = originalPaths;
-    _drag.begin(originalPaths.indexOf(path), 0);
+    _drag.begin(originalPaths.indexOf(path), Offset.zero);
   }
 
   void cancel() {

@@ -3,6 +3,7 @@
 
 import 'package:injector/injector.dart';
 import 'package:unn_mobile/app/navigation/app_router.dart';
+import 'package:unn_mobile/app/navigation/main_page_restoration.dart';
 import 'package:unn_mobile/app/navigation/main_page_routing.dart';
 import 'package:unn_mobile/app/shell/main_page.dart';
 import 'package:unn_mobile/app/shell/more_page.dart';
@@ -30,6 +31,7 @@ AppRouter createAppRouter(
   final onlineStatus = get<OnlineStatusData>().notifier;
 
   return AppRouter(
+    restoration: get<MainPageRestoration>(),
     initialDestination: initialDestination,
     userType: userStorage,
     tabPaths: preferences.tabPaths,

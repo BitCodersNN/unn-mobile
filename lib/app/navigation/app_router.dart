@@ -6,9 +6,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:unn_mobile/app/navigation/main_page_restoration.dart';
 import 'package:unn_mobile/app/navigation/main_page_route_configuration.dart';
 import 'package:unn_mobile/app/navigation/main_page_route_data.dart';
 import 'package:unn_mobile/app/navigation/route_paths.dart';
+import 'package:unn_mobile/shared/ui/layout/page_pane.dart';
+import 'package:unn_mobile/shared/ui/layout/primary_pane.dart';
+import 'package:unn_mobile/shared/ui/layout/window_safe_area.dart';
 import 'package:unn_mobile/ui/views/main_page/about/about.dart';
 import 'package:unn_mobile/ui/views/main_page/donations/donations.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/settings.dart';
@@ -24,6 +28,7 @@ class AppRouter extends ChangeNotifier {
   final StatefulShellRouteBuilder _buildShell;
   final WidgetBuilder _buildLoadingPage;
   final WidgetBuilder _buildAuthPage;
+  final MainPageRestoration? _restoration;
   final _rootRouteTransitions = RootRouteTransitions();
   final GlobalKey<StatefulNavigationShellState> _shellKey =
       GlobalKey<StatefulNavigationShellState>();
@@ -44,6 +49,7 @@ class AppRouter extends ChangeNotifier {
     required this._buildLoadingPage,
     required this._buildAuthPage,
     this._initialDestination,
+    this._restoration,
     this.userType,
     String initialLocation = loadingPageRoute,
   }) : _routes = List.unmodifiable(routes) {
@@ -70,6 +76,9 @@ class AppRouter extends ChangeNotifier {
   void requestDestination(String path) {
     if (!_routes.any((route) => route.pagePath == path && !route.isDisabled)) {
       return;
+    }
+    if (path == MainPagePaths.schedule) {
+      _restoration?.resetWeek();
     }
     if (_router.routerDelegate.currentConfiguration.uri.toString() ==
         locationFor(path)) {
@@ -114,6 +123,7 @@ class AppRouter extends ChangeNotifier {
     if (requested != null && matches.uri.toString() == locationFor(requested)) {
       _requestedDestination = null;
     }
+    _restoration?.rememberLocation(matches.uri);
     final destination = mainPageDestinationPath(matches.uri);
     if (destination == null) {
       _locations.clear();
@@ -159,32 +169,58 @@ class AppRouter extends ChangeNotifier {
     final existing = _branches[route.pagePath];
     if (existing != null &&
         existing.route.builder == route.builder &&
+        existing.route.shellBuilder == route.shellBuilder &&
         listEquals(existing.route.subroutes, route.subroutes)) {
       return existing.branch;
     }
-    final branch = StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: _configuration.locationFor(route.pagePath),
-          name: route.pageTitle,
-          pageBuilder: (context, state) => NoTransitionPage(
-            key: ValueKey(route.pagePath),
-            child: ShellBranchBackScope(
-              child: route.pagePath == MainPagePaths.more
-                  ? route.builder(context, state)
-                  : MainPageTabScope(
-                      title: route.pageTitle,
-                      showDate: _showTabBarDate,
-                      child: route.builder(context, state),
-                    ),
-            ),
-          ),
-          routes: _buildSubroutes(route.subroutes),
-        ),
-      ],
-    );
+    final branch = StatefulShellBranch(routes: [_routeFor(route, isTab: true)]);
     _branches[route.pagePath] = (route: route, branch: branch);
     return branch;
+  }
+
+  RouteBase _routeFor(MainPageRouteData route, {bool isTab = false}) {
+    final shell = route.shellBuilder;
+    final page = GoRoute(
+      path: isTab ? _configuration.locationFor(route.pagePath) : route.pagePath,
+      name: isTab ? route.pageTitle : null,
+      pageBuilder: (context, state) {
+        final child = route.builder(context, state);
+        if (shell != null) {
+          return NoTransitionPage(key: state.pageKey, child: child);
+        }
+        return _branchPage(route, state, child, isTab: isTab);
+      },
+      routes: [for (final subroute in route.subroutes) _routeFor(subroute)],
+    );
+    if (shell == null) {
+      return page;
+    }
+    return ShellRoute(
+      pageBuilder: (context, state, child) =>
+          _branchPage(route, state, shell(context, state, child), isTab: isTab),
+      routes: [page],
+    );
+  }
+
+  Page<void> _branchPage(
+    MainPageRouteData route,
+    GoRouterState state,
+    Widget child, {
+    required bool isTab,
+  }) {
+    if (isTab && route.pagePath != MainPagePaths.more) {
+      child = MainPageTabScope(
+        title: route.pageTitle,
+        showDate: _showTabBarDate,
+        child: child,
+      );
+    }
+    final content = ShellBranchBackScope(
+      child: route.managesPanes ? child : PagePane(child: child),
+    );
+    return isTab
+        ? NoTransitionPage(key: ValueKey(route.pagePath), child: content)
+        : MaterialPage(key: state.pageKey, child: content);
   }
 
   FutureOr<String?> _redirect(BuildContext context, GoRouterState state) {
@@ -206,7 +242,7 @@ class AppRouter extends ChangeNotifier {
     final destination = await initial;
     if (_initialDestination == initial) {
       _initialDestination = null;
-      _requestedDestination ??= destination;
+      _requestedDestination ??= destination ?? _restoration?.destination;
     }
     return _redirectToMainPage(state);
   }
@@ -235,33 +271,38 @@ class AppRouter extends ChangeNotifier {
   Widget _guardRootRoute(Widget child) =>
       RootRouteBackScope(transitions: _rootRouteTransitions, child: child);
 
+  Widget _standalonePage(Widget child) =>
+      _guardRootRoute(WindowSafeArea(child: PagePane(child: child)));
+
   RoutingConfig _buildRoutingConfig() => RoutingConfig(
     routes: [
       GoRoute(
         path: loadingPageRoute,
-        pageBuilder: (context, state) =>
-            NoTransitionPage(child: _buildLoadingPage(context)),
+        pageBuilder: (context, state) => NoTransitionPage(
+          child: PrimaryPane(child: _buildLoadingPage(context)),
+        ),
       ),
       GoRoute(
         path: authPageRoute,
         name: 'auth',
-        builder: (context, state) => _guardRootRoute(_buildAuthPage(context)),
+        builder: (context, state) =>
+            _guardRootRoute(PrimaryPane(child: _buildAuthPage(context))),
         routes: [
           GoRoute(
             path: settingsPath,
             name: 'settings',
             builder: (_, _) =>
-                _guardRootRoute(const SettingsScreenView(hasAccount: false)),
+                _standalonePage(const SettingsScreenView(hasAccount: false)),
           ),
           GoRoute(
             path: aboutPath,
             name: 'about',
-            builder: (_, _) => _guardRootRoute(const AboutScreenView()),
+            builder: (_, _) => _standalonePage(const AboutScreenView()),
           ),
           GoRoute(
             path: supportPath,
             name: 'support',
-            builder: (_, _) => _guardRootRoute(const DonationsScreenView()),
+            builder: (_, _) => _standalonePage(const DonationsScreenView()),
           ),
         ],
       ),
@@ -308,13 +349,3 @@ class AppRouterScope extends InheritedNotifier<AppRouter> {
     super.key,
   }) : super(notifier: router);
 }
-
-List<GoRoute> _buildSubroutes(List<MainPageRouteData> routes) => [
-  for (final route in routes)
-    GoRoute(
-      path: route.pagePath,
-      builder: (context, state) =>
-          ShellBranchBackScope(child: route.builder(context, state)),
-      routes: _buildSubroutes(route.subroutes),
-    ),
-];

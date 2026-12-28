@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:unn_mobile/app/navigation/app_router.dart';
+import 'package:unn_mobile/app/navigation/chat_navigation.dart';
 import 'package:unn_mobile/app/navigation/main_page_route_data.dart';
 import 'package:unn_mobile/app/navigation/route_paths.dart';
 import 'package:unn_mobile/app/shell/navigation_preferences.dart';
@@ -83,6 +84,7 @@ List<MainPageRouteData> buildMainPageRoutes({
     Icons.calendar_month_outlined,
     'Расписание',
     MainPagePaths.schedule,
+    managesPanes: true,
     builder: (_, _) => const ScheduleScreenView(),
     onReselect: _refresh<ScheduleScreenViewModel>,
     userTypes: [],
@@ -92,24 +94,29 @@ List<MainPageRouteData> buildMainPageRoutes({
     Icons.chat_bubble_outline,
     'Сообщения',
     MainPagePaths.chats,
-    builder: (_, _) => const ChatScreenView(),
+    managesPanes: true,
+    shellBuilder: (_, state, detail) => ChatScreenView(
+      detail: detail,
+      hasSelection: state.chatReference != null,
+      selectedChatId: state.chatId,
+      selectedDialog: state.initialDialog,
+    ),
+    builder: (_, _) => const ChatPlaceholder(),
     onReselect: _refresh<ChatScreenViewModel>,
     subroutes: [
       MainPageRouteData(
         Icons.chat,
         Icons.chat,
         'Чат',
-        'stored',
-        builder: (_, state) => const ChatInside(),
-        userTypes: [],
-      ),
-      MainPageRouteData(
-        Icons.chat,
-        Icons.chat,
-        'Чат',
         ':chatId',
+        managesPanes: true,
         builder: (_, state) => ChatInside(
-          chatId: int.tryParse(state.pathParameters['chatId'] ?? '0') ?? 0,
+          key: ValueKey((
+            state.chatId,
+            state.initialDialog?.dialogId.stringValue,
+          )),
+          chatId: state.chatId,
+          initialDialog: state.initialDialog,
         ),
         userTypes: [],
       ),

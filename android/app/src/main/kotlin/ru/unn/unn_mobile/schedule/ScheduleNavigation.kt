@@ -14,6 +14,10 @@ internal object ScheduleNavigation {
     fun isScheduleIntent(intent: Intent?): Boolean =
         intent?.getBooleanExtra(OPEN_SCHEDULE, false) == true
 
+    fun markConsumed(intent: Intent?) {
+        intent?.removeExtra(OPEN_SCHEDULE)
+    }
+
     fun pendingIntent(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             action = OPEN_SCHEDULE

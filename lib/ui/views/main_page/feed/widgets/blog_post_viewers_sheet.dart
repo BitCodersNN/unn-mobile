@@ -12,6 +12,7 @@ import 'package:unn_mobile/core/misc/user/user_functions.dart';
 import 'package:unn_mobile/core/models/feed/blog_post_viewer.dart';
 import 'package:unn_mobile/core/services/interfaces/feed/blog_post_viewers_service.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/feed/blog_post_viewers_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/functions/feed_navigation.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_metric_button.dart';
@@ -28,7 +29,7 @@ Future<void> showBlogPostViewers(
   final userId = await showAppBottomSheet<int>(
     context,
     heightFactor: 0.85,
-    constraints: const BoxConstraints(maxWidth: 640),
+    anchorPoint: OverlayAnchor.centerOf(context),
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
     builder: (_) => BlogPostViewersSheet(
       postId: postId,

@@ -19,6 +19,7 @@ import 'package:unn_mobile/core/services/interfaces/schedule_widget/schedule_wid
 import 'package:unn_mobile/core/services/interfaces/schedule_widget/schedule_widget_service.dart';
 import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
+import 'package:unn_mobile/shared/infrastructure/window/ios_window_regions.dart';
 import 'package:unn_mobile/ui/home_widget/schedule_appearance.dart';
 import 'package:unn_mobile/ui/theme/app_theme.dart';
 
@@ -33,6 +34,7 @@ class UnnMobile extends StatefulWidget {
   final LoggerService loggerService;
   final NavigationPreferences navigationPreferences;
   final AppRouter Function(Future<String?> initialDestination) createRouter;
+  final Stream<IosWindowRegions>? windowRegions;
 
   const UnnMobile({
     required this.themeController,
@@ -45,6 +47,7 @@ class UnnMobile extends StatefulWidget {
     required this.loggerService,
     required this.navigationPreferences,
     required this.createRouter,
+    this.windowRegions,
     super.key,
   });
 
@@ -118,6 +121,22 @@ class _UnnMobileState extends State<UnnMobile> {
     super.dispose();
   }
 
+  Widget _withWindowRegions(BuildContext context, Widget? child) =>
+      StreamBuilder<IosWindowRegions>(
+        stream: widget.windowRegions,
+        builder: (context, snapshot) {
+          final media = MediaQuery.of(context);
+          final features = snapshot.data?.featuresFor(
+            media.size,
+            media.displayFeatures,
+          );
+          return MediaQuery(
+            data: media.copyWith(displayFeatures: features),
+            child: child!,
+          );
+        },
+      );
+
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
@@ -130,6 +149,7 @@ class _UnnMobileState extends State<UnnMobile> {
     ],
     child: Consumer<AppThemeController>(
       builder: (context, themeController, _) => MaterialApp.router(
+        builder: widget.windowRegions == null ? null : _withWindowRegions,
         routerConfig: _router.router,
         theme: AppTheme.lightThemeFor(
           themeController.lightTheme,

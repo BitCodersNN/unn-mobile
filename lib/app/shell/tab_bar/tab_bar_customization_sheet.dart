@@ -86,7 +86,7 @@ class _TabBarCustomizationSheetState extends State<TabBarCustomizationSheet> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Не удалось сохранить нижнее меню')),
+          const SnackBar(content: Text('Не удалось сохранить порядок вкладок')),
         );
       }
     }
@@ -190,7 +190,7 @@ class _TabBarCustomizationSheetState extends State<TabBarCustomizationSheet> {
               child: Column(
                 children: [
                   Text(
-                    'Вы можете менять некоторые вкладки в нижнем меню. Нажмите на иконку внизу, а затем выберите нужный раздел.',
+                    'Чтобы заменить вкладку, нажмите на её значок внизу и выберите нужный раздел.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

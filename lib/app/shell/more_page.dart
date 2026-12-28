@@ -15,6 +15,7 @@ import 'package:unn_mobile/core/misc/birthday/birthday_greeting_manager.dart';
 import 'package:unn_mobile/core/misc/user/current_user_sync_storage.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/common/profile_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/content_column.dart';
 import 'package:unn_mobile/ui/birthday/birthday_banner.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/widgets/shimmer.dart';
@@ -63,16 +64,19 @@ class MorePage extends StatelessWidget {
                 byPath.keys,
                 savedPaths,
               ).map((path) => byPath[path]!).toList(growable: false);
-              return ReorderableMenuList(
-                routes: ordered,
-                header: _buildHeader(context, router),
-                itemBuilder: _buildDestination,
-                onReorder: (from, to) => _reorder(
-                  context,
+              return ContentColumn(
+                constraints: ContentColumn.settings,
+                child: ReorderableMenuList(
                   routes: ordered,
-                  available: configuration.destinations,
-                  from: from,
-                  to: to,
+                  header: _buildHeader(context, router),
+                  itemBuilder: _buildDestination,
+                  onReorder: (from, to) => _reorder(
+                    context,
+                    routes: ordered,
+                    available: configuration.destinations,
+                    from: from,
+                    to: to,
+                  ),
                 ),
               );
             },
