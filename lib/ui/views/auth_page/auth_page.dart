@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:injector/injector.dart';
+import 'package:unn_mobile/app/navigation/route_paths.dart';
 import 'package:unn_mobile/core/misc/app_open_tracker.dart';
 import 'package:unn_mobile/core/viewmodels/auth_page/auth_page_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/base_view_model.dart';
-import 'package:unn_mobile/ui/main_page_locations.dart';
+import 'package:unn_mobile/shared/ui/layout/content_column.dart';
 import 'package:unn_mobile/ui/views/auth_page/widgets/auth_error_text.dart';
 import 'package:unn_mobile/ui/views/auth_page/widgets/auth_text_field.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
@@ -21,7 +21,14 @@ import 'package:unn_mobile/ui/widgets/wide_button.dart';
 enum _InputType { login, password }
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key});
+  final AuthPageViewModel Function() createModel;
+  final AppOpenTracker appOpenTracker;
+
+  const AuthPage({
+    required this.createModel,
+    required this.appOpenTracker,
+    super.key,
+  });
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -48,7 +55,6 @@ class _AuthPageState extends State<AuthPage> {
   static const double _buttonTopPadding = 56;
   static const Duration _scrollDuration = Duration(milliseconds: 250);
   static const Duration _resizeDuration = Duration(milliseconds: 250);
-  static const Duration _keyboardAppearanceDelay = Duration(milliseconds: 300);
   static const Curve _scrollCurve = Curves.easeOutCubic;
   static const Curve _resizeCurve = Curves.easeOutCubic;
 
@@ -56,8 +62,6 @@ class _AuthPageState extends State<AuthPage> {
   final _passwordTextController = TextEditingController();
   final _loginFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
-  final _loginFieldKey = GlobalKey();
-  final _passwordFieldKey = GlobalKey();
   final _formScrollController = ScrollController();
 
   bool _hasSubmittedOnce = false;
@@ -68,8 +72,8 @@ class _AuthPageState extends State<AuthPage> {
 
     _loginTextController.addListener(_handleInputChanged);
     _passwordTextController.addListener(_handleInputChanged);
-    _loginFocusNode.addListener(_handleLoginFocusChanged);
-    _passwordFocusNode.addListener(_handlePasswordFocusChanged);
+    _loginFocusNode.addListener(_handleFocusChanged);
+    _passwordFocusNode.addListener(_handleFocusChanged);
 
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _showFirstTimeOpenDialogs(),
@@ -85,10 +89,10 @@ class _AuthPageState extends State<AuthPage> {
       ..removeListener(_handleInputChanged)
       ..dispose();
     _loginFocusNode
-      ..removeListener(_handleLoginFocusChanged)
+      ..removeListener(_handleFocusChanged)
       ..dispose();
     _passwordFocusNode
-      ..removeListener(_handlePasswordFocusChanged)
+      ..removeListener(_handleFocusChanged)
       ..dispose();
     _formScrollController.dispose();
     super.dispose();
@@ -96,26 +100,42 @@ class _AuthPageState extends State<AuthPage> {
 
   void _handleInputChanged() => setState(() {});
 
-  void _handleLoginFocusChanged() {
-    if (_loginFocusNode.hasFocus) {
-      _revealField(_loginFieldKey, _loginFocusNode, alignment: 0);
-    }
+  void _handleFocusChanged() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealFocusedField());
   }
 
-  void _handlePasswordFocusChanged() {
-    if (_passwordFocusNode.hasFocus) {
-      _revealField(_passwordFieldKey, _passwordFocusNode, alignment: 1);
+  bool _handleFormResize(ScrollMetricsNotification notification) {
+    if (notification.depth == 0) {
+      _revealFocusedField();
+    }
+    return false;
+  }
+
+  void _revealFocusedField() {
+    if (!mounted) {
+      return;
+    }
+    final field = _loginFocusNode.hasFocus
+        ? _loginFocusNode
+        : _passwordFocusNode;
+    final fieldContext = field.context;
+    if (field.hasFocus && fieldContext != null) {
+      Scrollable.ensureVisible(
+        fieldContext,
+        alignment: 0.5,
+        duration: _scrollDuration,
+        curve: _scrollCurve,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) => BaseView<AuthPageViewModel>(
+    createModel: widget.createModel,
     builder: (context, viewModel, child) {
       final theme = Theme.of(context);
-      final isKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
       return Scaffold(
-        backgroundColor: theme.colorScheme.surfaceContainerLowest,
         appBar: AppBar(
           titleTextStyle: TextStyle(
             fontSize: _titleFontSize,
@@ -148,28 +168,15 @@ class _AuthPageState extends State<AuthPage> {
           ],
         ),
         body: SafeArea(
-          bottom: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) => Column(
-              children: [
-                const SizedBox(height: _logoTopPadding),
-                AnimatedContainer(
-                  duration: _resizeDuration,
-                  curve: _resizeCurve,
-                  height: isKeyboardVisible
-                      ? 0
-                      : _logoHeight(constraints.maxHeight),
-                  child: AspectRatio(
-                    aspectRatio: _logoAspectRatio,
-                    child: SvgPicture.asset(
-                      _logoAssetPath,
-                      fit: BoxFit.contain,
-                      colorMapper: _AuthLogoColorMapper(theme.colorScheme),
-                    ),
-                  ),
-                ),
-                Expanded(child: _formCard(context, viewModel)),
-              ],
+          child: ContentColumn(
+            constraints: ContentColumn.settings,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Column(
+                children: [
+                  _logo(context, constraints.maxHeight),
+                  Expanded(child: _formCard(context, viewModel)),
+                ],
+              ),
             ),
           ),
         ),
@@ -196,38 +203,40 @@ class _AuthPageState extends State<AuthPage> {
           ),
         ],
       ),
-      child: SingleChildScrollView(
-        controller: _formScrollController,
-        padding: const EdgeInsets.fromLTRB(
-          _cardHorizontalPadding,
-          _cardTopPadding,
-          _cardHorizontalPadding,
-          _cardBottomPadding,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AuthErrorText(text: authError, boldPrefix: 'Ошибка: '),
-            const SizedBox(height: _errorToFieldPadding),
-            AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _loginField(),
-                  _passwordField(viewModel),
-                  const SizedBox(height: _buttonTopPadding),
-                  _loginButton(context, viewModel),
-                ],
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: _handleFormResize,
+        child: SingleChildScrollView(
+          controller: _formScrollController,
+          padding: const EdgeInsets.fromLTRB(
+            _cardHorizontalPadding,
+            _cardTopPadding,
+            _cardHorizontalPadding,
+            _cardBottomPadding,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthErrorText(text: authError, boldPrefix: 'Ошибка: '),
+              const SizedBox(height: _errorToFieldPadding),
+              AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _loginField(),
+                    _passwordField(viewModel),
+                    const SizedBox(height: _buttonTopPadding),
+                    _loginButton(context, viewModel),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _loginField() => AuthTextField(
-    key: _loginFieldKey,
     controller: _loginTextController,
     focusNode: _loginFocusNode,
     labelText: 'Логин',
@@ -239,7 +248,6 @@ class _AuthPageState extends State<AuthPage> {
   );
 
   Widget _passwordField(AuthPageViewModel viewModel) => AuthTextField(
-    key: _passwordFieldKey,
     controller: _passwordTextController,
     focusNode: _passwordFocusNode,
     labelText: 'Пароль',
@@ -276,40 +284,30 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 
-  double _logoHeight(double availableHeight) =>
-      (availableHeight - _titleBlockHeight - _minCardHeight)
-          .clamp(0, _maxLogoHeight)
-          .toDouble();
+  Widget _logo(BuildContext context, double availableHeight) {
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final space = availableHeight - _minCardHeight;
+    final height = (space - _titleBlockHeight).clamp(0.0, _maxLogoHeight);
 
-  void _revealField(
-    GlobalKey fieldKey,
-    FocusNode fieldFocusNode, {
-    required double alignment,
-  }) {
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _scrollFieldIntoView(fieldKey, fieldFocusNode, alignment),
-    );
-    Future<void>.delayed(
-      _keyboardAppearanceDelay,
-      () => _scrollFieldIntoView(fieldKey, fieldFocusNode, alignment),
-    );
-  }
-
-  void _scrollFieldIntoView(
-    GlobalKey fieldKey,
-    FocusNode fieldFocusNode,
-    double alignment,
-  ) {
-    final fieldContext = fieldKey.currentContext;
-    if (!mounted || fieldContext == null || !fieldFocusNode.hasFocus) {
-      return;
-    }
-
-    Scrollable.ensureVisible(
-      fieldContext,
-      alignment: alignment,
-      duration: _scrollDuration,
-      curve: _scrollCurve,
+    // Ограничиваем и промежуточные кадры анимации при повороте экрана.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: space.clamp(0.0, _maxLogoHeight + _logoTopPadding),
+      ),
+      child: AnimatedContainer(
+        duration: _resizeDuration,
+        curve: _resizeCurve,
+        height: _logoTopPadding + (keyboardVisible ? 0 : height),
+        padding: const EdgeInsets.only(top: _logoTopPadding),
+        child: AspectRatio(
+          aspectRatio: _logoAspectRatio,
+          child: SvgPicture.asset(
+            _logoAssetPath,
+            fit: BoxFit.contain,
+            colorMapper: _AuthLogoColorMapper(Theme.of(context).colorScheme),
+          ),
+        ),
+      ),
     );
   }
 
@@ -379,9 +377,7 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   Future<void> _showFirstTimeOpenDialogs() async {
-    if (!await Injector.appInstance
-        .get<AppOpenTracker>()
-        .isFirstTimeOpenOnVersion()) {
+    if (!await widget.appOpenTracker.isFirstTimeOpenOnVersion()) {
       return;
     }
 

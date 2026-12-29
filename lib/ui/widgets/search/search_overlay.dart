@@ -52,8 +52,8 @@ class SearchOverlay<T> extends StatelessWidget {
     final theme = Theme.of(context);
     return Positioned(
       top: 8,
-      left: 8,
-      right: 8,
+      left: 16,
+      right: 16,
       bottom: 8,
       child: LayoutBuilder(
         builder: (context, constraints) => Align(

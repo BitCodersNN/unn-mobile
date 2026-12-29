@@ -72,20 +72,22 @@ Future<void> showGiveawayPromoDialog(
       : (animation == AnnouncementAnimation.f1Tow
             ? const Duration(milliseconds: 180)
             : const Duration(milliseconds: 300)),
-  pageBuilder: (context, _, _) => GiveawayPromoOverlay(
-    category: category,
-    animation: animation,
-    badge: badge,
-    title: title,
-    body: body,
-    actionLabel: actionLabel,
-    telegramUrl: telegramUrl,
-    actionUrl: actionUrl,
-    images: images,
-    onShown: onShown,
-    onTelegramTap: onTelegramTap,
-    onDismissed: onDismissed,
-    onOpenUrl: onOpenUrl ?? launchGiveawayPromoUrl,
+  pageBuilder: (context, _, _) => ClipRect(
+    child: GiveawayPromoOverlay(
+      category: category,
+      animation: animation,
+      badge: badge,
+      title: title,
+      body: body,
+      actionLabel: actionLabel,
+      telegramUrl: telegramUrl,
+      actionUrl: actionUrl,
+      images: images,
+      onShown: onShown,
+      onTelegramTap: onTelegramTap,
+      onDismissed: onDismissed,
+      onOpenUrl: onOpenUrl ?? launchGiveawayPromoUrl,
+    ),
   ),
   transitionBuilder: (context, animation, _, child) => child,
 );

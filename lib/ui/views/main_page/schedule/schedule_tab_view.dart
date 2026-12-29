@@ -166,14 +166,16 @@ class _ScheduleTabViewState extends State<ScheduleTabView> {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
-                child: Text(
-                  shortName(model.foundName!),
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 200),
+                  child: Text(
+                    shortName(model.foundName!),
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -247,27 +249,30 @@ class _ScheduleTabViewState extends State<ScheduleTabView> {
                     ),
                   Expanded(
                     child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text(
-                              'На этой неделе занятий нет :)',
-                              softWrap: true,
-                            ),
-                            if (model.foundName != null) ...[
-                              const SizedBox(height: 12),
-                              _queryResetChip(context, model),
-                              const SizedBox(height: 4),
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'На этой неделе занятий нет :)',
+                                softWrap: true,
+                              ),
+                              if (model.foundName != null) ...[
+                                const SizedBox(height: 12),
+                                _queryResetChip(context, model),
+                                const SizedBox(height: 4),
+                              ],
+                              TextButton(
+                                onPressed: () async {
+                                  await model.refresh();
+                                },
+                                child: const Text('Обновить'),
+                              ),
                             ],
-                            TextButton(
-                              onPressed: () async {
-                                await model.refresh();
-                              },
-                              child: const Text('Обновить'),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),

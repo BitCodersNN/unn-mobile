@@ -45,7 +45,7 @@ class _LinkContextMenuState extends State<LinkContextMenu> {
       );
       final action = await showAnchoredPopup<ContextMenuAction>(
         context,
-        width: 360,
+        width: 280,
         gap: 10,
         placement: AnchoredPopupPlacement.below,
         alignment: AnchoredPopupAlignment.start,

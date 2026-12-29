@@ -11,18 +11,18 @@ class PreviewMenuLayout extends MultiChildLayoutDelegate {
   final Rect sourceRect;
   final double progress;
   final double minActionsWidth;
-  final EdgeInsets padding;
+  final double aspectRatio;
 
   PreviewMenuLayout({
     required this.sourceRect,
     required this.progress,
     required this.minActionsWidth,
-    required this.padding,
+    required this.aspectRatio,
   });
 
   @override
   void performLayout(Size size) {
-    final available = padding.deflateRect(Offset.zero & size);
+    final available = Offset.zero & size;
     final width = math.min(sourceRect.width, available.width);
     final gap = math.min(12.0, available.height * 0.05);
     final accessory = hasChild(PreviewMenuSlot.accessory)
@@ -48,9 +48,7 @@ class PreviewMenuLayout extends MultiChildLayoutDelegate {
       ),
     );
     final accessorySpace = accessory.height > 0 ? accessory.height + gap : 0.0;
-    final targetAspectHeight = sourceRect.width > 0
-        ? sourceRect.height * width / sourceRect.width
-        : 0.0;
+    final targetAspectHeight = width / aspectRatio;
     final height = math.min(
       targetAspectHeight,
       math.max(0.0, available.height - accessorySpace - actions.height - gap),
@@ -102,5 +100,5 @@ class PreviewMenuLayout extends MultiChildLayoutDelegate {
       sourceRect != oldDelegate.sourceRect ||
       progress != oldDelegate.progress ||
       minActionsWidth != oldDelegate.minActionsWidth ||
-      padding != oldDelegate.padding;
+      aspectRatio != oldDelegate.aspectRatio;
 }

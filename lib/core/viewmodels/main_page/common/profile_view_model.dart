@@ -52,6 +52,17 @@ class ProfileViewModel extends BaseViewModel {
 
   UserData? get userData => _loadedData;
 
+  int? get messageRecipientId {
+    final id = _loadedData?.bitrixId;
+    if (isMe ||
+        id == null ||
+        id <= 0 ||
+        id == _currentUserSyncStorage.currentUserData?.bitrixId) {
+      return null;
+    }
+    return id;
+  }
+
   EmployeeData? get employeeData =>
       _loadedData is EmployeeData ? _loadedData! as EmployeeData : null;
 

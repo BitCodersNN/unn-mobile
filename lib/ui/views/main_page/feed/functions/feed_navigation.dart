@@ -3,16 +3,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:unn_mobile/core/constants/main_page_paths.dart';
-import 'package:unn_mobile/ui/router.dart';
-import 'package:unn_mobile/ui/views/main_page/main_page_routing.dart';
+import 'package:unn_mobile/app/navigation/app_router.dart';
+import 'package:unn_mobile/app/navigation/route_paths.dart';
 
 Future<void> openFeedUserProfile(BuildContext context, int userId) {
-  final profilePath = feedUserProfileRoute.pagePath.replaceFirst(
-    ':userId',
-    userId.toString(),
-  );
   final location = AppRouter.of(context)
-      .locationFor('${MainPagePaths.feed}/$profilePath');
+      .locationFor('${MainPagePaths.feed}/${feedUserProfilePath(userId)}');
   return context.push<void>(location);
 }

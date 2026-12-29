@@ -15,6 +15,8 @@ import io.flutter.embedding.engine.FlutterShellArgs
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import ru.bitcodersnn.unnstudenthub.palette.PaletteLinkBridge
+import ru.bitcodersnn.unnstudenthub.schedule.ScheduleNavigation
+import ru.bitcodersnn.unnstudenthub.schedulewidget.ScheduleLaunch
 import ru.bitcodersnn.unnstudenthub.schedulewidget.ScheduleWidgetBridge
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -32,6 +34,7 @@ data class OpenResult(val type: Int, val message: String)
 
 
 class MainActivity : FlutterActivity() {
+    private lateinit var scheduleLaunch: ScheduleLaunch
     private var scheduleActivityBridge: ScheduleActivityBridge? = null
     private var scheduleWidgetBridge: ScheduleWidgetBridge? = null
     private var paletteLinkBridge: PaletteLinkBridge? = null
@@ -55,6 +58,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        scheduleLaunch = ScheduleLaunch(ScheduleNavigation.hasPendingLaunch(intent, savedInstanceState))
         if (savedInstanceState != null) {
             intent.removeExtra(FlutterShellArgs.ARG_KEY_START_PAUSED)
             PaletteLinkBridge.markConsumed(intent)
@@ -62,10 +66,15 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        ScheduleNavigation.saveLaunch(outState, scheduleLaunch.isPending)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         scheduleActivityBridge = ScheduleActivityBridge(this, flutterEngine)
-        scheduleWidgetBridge = ScheduleWidgetBridge(this, flutterEngine, intent)
+        scheduleWidgetBridge = ScheduleWidgetBridge(this, flutterEngine, scheduleLaunch)
         paletteLinkBridge = PaletteLinkBridge(flutterEngine, intent)
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -143,7 +152,9 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        scheduleWidgetBridge?.onNewIntent(intent)
+        if (ScheduleNavigation.isScheduleIntent(intent)) {
+            scheduleWidgetBridge?.openSchedule()
+        }
         paletteLinkBridge?.onNewIntent(intent)
     }
 

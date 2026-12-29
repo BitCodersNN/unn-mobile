@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:injector/injector.dart';
 import 'package:unn_mobile/core/services/interfaces/common/message_ignore_service.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
 import 'package:unn_mobile/ui/widgets/adaptive_dialog_action.dart';
 
 class MessageDialog extends StatefulWidget {
@@ -42,7 +43,7 @@ class _MessageDialogState extends State<MessageDialog> {
                     });
                   },
                 ),
-                const Text('Больше не показывать'),
+                const Flexible(child: Text('Больше не показывать')),
               ],
             ),
         ],
@@ -78,15 +79,16 @@ Future<void> showMessage(
   if (!context.mounted) {
     return;
   }
-  final ignoredNow = await showDialog(
+  final ignoredNow = await showDialog<bool>(
     context: context,
+    anchorPoint: OverlayAnchor.centerOf(context),
     builder: (context) => MessageDialog(
       message: Text(text, textAlign: TextAlign.center),
       messageKey: messageKey ?? '',
       canBeIgnored: messageKey != null,
     ),
   );
-  if (messageKey != null && ignoredNow) {
+  if (messageKey != null && ignoredNow == true) {
     await messageIgnoreService.addIgnoreMessageKey(messageKey);
   }
 }

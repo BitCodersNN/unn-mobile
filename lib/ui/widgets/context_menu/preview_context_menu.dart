@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
 import 'package:unn_mobile/ui/widgets/context_menu/context_menu_action.dart';
 import 'package:unn_mobile/ui/widgets/context_menu/preview_menu_route.dart';
 import 'package:unn_mobile/ui/widgets/route_pop_blocker.dart';
@@ -104,8 +105,8 @@ Future<void> _showPreviewContextMenu({
     return;
   }
   final navigator = Navigator.of(context, rootNavigator: true);
-  final overlay = navigator.overlay?.context.findRenderObject();
-  if (overlay is! RenderBox) {
+  final anchor = OverlayAnchor.of(context);
+  if (anchor == null) {
     return;
   }
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
@@ -117,7 +118,7 @@ Future<void> _showPreviewContextMenu({
     () => _openPreviewContextMenu(
       context: context,
       source: source,
-      overlay: overlay,
+      anchor: anchor,
       navigator: navigator,
       themes: themes,
       dismissLabel: dismissLabel,
@@ -135,7 +136,7 @@ Future<void> _showPreviewContextMenu({
 Future<void> _openPreviewContextMenu({
   required BuildContext context,
   required RenderRepaintBoundary source,
-  required RenderBox overlay,
+  required OverlayAnchor anchor,
   required NavigatorState navigator,
   required CapturedThemes themes,
   required String dismissLabel,
@@ -152,11 +153,9 @@ Future<void> _openPreviewContextMenu({
   if (!context.mounted) {
     return;
   }
-  if (!source.attached || !overlay.attached || source.size.isEmpty) {
+  if (!source.attached || anchor.rect == null || source.size.isEmpty) {
     return;
   }
-  final rect =
-      overlay.globalToLocal(source.localToGlobal(Offset.zero)) & source.size;
   final pixelRatio = math.min(
     devicePixelRatio.clamp(1.0, 2.0),
     math.sqrt(4000000 / (source.size.width * source.size.height)),
@@ -168,7 +167,7 @@ Future<void> _openPreviewContextMenu({
         ? await _pushPreviewMenuRoute(
             navigator: navigator,
             image: image,
-            sourceRect: rect,
+            anchor: anchor,
             borderRadius: borderRadius,
             minActionsWidth: minActionsWidth,
             actions: actions,
@@ -190,7 +189,7 @@ Future<void> _openPreviewContextMenu({
 Future<VoidCallback?> _pushPreviewMenuRoute({
   required NavigatorState navigator,
   required ui.Image image,
-  required Rect sourceRect,
+  required OverlayAnchor anchor,
   required BorderRadius borderRadius,
   required double minActionsWidth,
   required List<ContextMenuAction> actions,
@@ -202,7 +201,7 @@ Future<VoidCallback?> _pushPreviewMenuRoute({
 }) async {
   final route = PreviewMenuRoute(
     image: image,
-    sourceRect: sourceRect,
+    anchor: anchor,
     borderRadius: borderRadius,
     minActionsWidth: minActionsWidth,
     actions: actions,

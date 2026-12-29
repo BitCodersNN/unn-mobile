@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/grades/grades_screen_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/content_column.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/grades/widgets/grade_book_content.dart';
 import 'package:unn_mobile/ui/views/main_page/widgets/main_page_app_bar.dart';
@@ -23,22 +24,18 @@ class GradesScreenView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OfflineOverlayDisplayer(
     child: Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: buildMainPageAppBar(
         context,
+        contentConstraints: ContentColumn.reading,
         title: 'Зачётная книжка',
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       ),
       body: SafeArea(
         top: false,
         child: BaseView<GradesScreenViewModel>(
           onModelReady: (model) => unawaited(model.refresh()),
-          builder: (context, model, _) => Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: _buildContent(model),
-            ),
+          builder: (context, model, _) => ContentColumn(
+            constraints: ContentColumn.reading,
+            child: _buildContent(model),
           ),
         ),
       ),

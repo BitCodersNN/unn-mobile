@@ -4,6 +4,8 @@
 import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/models/common/custom_palette_config.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/settings/custom_palette_editor_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/adaptive_app_bar.dart';
+import 'package:unn_mobile/shared/ui/layout/content_column.dart';
 import 'package:unn_mobile/ui/theme/app_theme.dart';
 import 'package:unn_mobile/ui/theme/palette_slot_labels.dart';
 import 'package:unn_mobile/ui/theme/theme_palette.dart';
@@ -13,8 +15,6 @@ import 'package:unn_mobile/ui/views/main_page/settings/widgets/hsv_color_picker.
 import 'package:unn_mobile/ui/views/main_page/settings/widgets/palette_live_preview.dart';
 import 'package:unn_mobile/ui/widgets/menu_button.dart';
 import 'package:unn_mobile/ui/widgets/segmented_tab_bar.dart';
-
-const double _editorMaxWidth = 640;
 
 class CustomPaletteEditorScreen extends StatelessWidget {
   final Brightness brightness;
@@ -53,16 +53,13 @@ class CustomPaletteEditorScreen extends StatelessWidget {
       );
 
       return Scaffold(
-        backgroundColor: colors.surface,
-        appBar: AppBar(
+        appBar: AdaptiveAppBar(
           title: Text(
             brightness == Brightness.dark
                 ? 'Своя тёмная палитра'
                 : 'Своя светлая палитра',
           ),
-          centerTitle: false,
-          backgroundColor: colors.surface,
-          scrolledUnderElevation: 0,
+          contentConstraints: ContentColumn.settings,
           actions: [
             MenuButton(
               entries: [
@@ -94,71 +91,68 @@ class CustomPaletteEditorScreen extends StatelessWidget {
         body: SafeArea(
           top: false,
           bottom: false,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _editorMaxWidth),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isCompact = constraints.maxHeight < 580;
-                  final topControls = _CategorySlotSelector(
-                    selectedCategory: model.selectedCategory,
-                    selectedSlot: model.selectedSlot,
-                    slots: model.slotsForSelectedCategory,
-                    colorForSlot: model.colorForSlot,
-                    onCategorySelected: model.selectCategory,
-                    onSlotSelected: model.selectSlot,
-                  );
-                  final preview = PaletteLivePreview(
-                    previewTheme: previewTheme,
-                    selectedCategory: model.selectedCategory,
-                    selectedSlot: model.selectedSlot,
-                    selectedSlotColor: model.currentColor,
-                    onSlotSelected: model.selectSlotInCurrentCategory,
-                  );
-                  final colorStudio = _ColorStudioCard(
-                    selectedSlot: model.selectedSlot,
-                    hsv: model.currentHsv,
-                    hex: model.currentHex,
-                    currentColor: model.currentColor,
-                    canReset: model.isCurrentSlotCustomized,
-                    onHueSaturationChanged: model.updateHueSaturation,
-                    onValueChanged: model.updateValue,
-                    onHexChanged: model.updateHex,
-                    onReset: model.resetCurrentSlot,
-                  );
+          child: ContentColumn(
+            constraints: ContentColumn.settings,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isCompact = constraints.maxHeight < 580;
+                final topControls = _CategorySlotSelector(
+                  selectedCategory: model.selectedCategory,
+                  selectedSlot: model.selectedSlot,
+                  slots: model.slotsForSelectedCategory,
+                  colorForSlot: model.colorForSlot,
+                  onCategorySelected: model.selectCategory,
+                  onSlotSelected: model.selectSlot,
+                );
+                final preview = PaletteLivePreview(
+                  previewTheme: previewTheme,
+                  selectedCategory: model.selectedCategory,
+                  selectedSlot: model.selectedSlot,
+                  selectedSlotColor: model.currentColor,
+                  onSlotSelected: model.selectSlotInCurrentCategory,
+                );
+                final colorStudio = _ColorStudioCard(
+                  selectedSlot: model.selectedSlot,
+                  hsv: model.currentHsv,
+                  hex: model.currentHex,
+                  currentColor: model.currentColor,
+                  canReset: model.isCurrentSlotCustomized,
+                  onHueSaturationChanged: model.updateHueSaturation,
+                  onValueChanged: model.updateValue,
+                  onHexChanged: model.updateHex,
+                  onReset: model.resetCurrentSlot,
+                );
 
-                  return SingleChildScrollView(
-                    child: SizedBox(
-                      height: isCompact ? null : constraints.maxHeight,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          16,
-                          4,
-                          16,
-                          isCompact ? 16 : 12,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            topControls,
-                            const SizedBox(height: 10),
-                            Expanded(
-                              flex: isCompact ? 0 : 1,
-                              child: SizedBox(
-                                height: isCompact ? 240 : null,
-                                child: preview,
-                              ),
+                return SingleChildScrollView(
+                  child: SizedBox(
+                    height: isCompact ? null : constraints.maxHeight,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        4,
+                        16,
+                        isCompact ? 16 : 12,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          topControls,
+                          const SizedBox(height: 10),
+                          Expanded(
+                            flex: isCompact ? 0 : 1,
+                            child: SizedBox(
+                              height: isCompact ? 240 : null,
+                              child: preview,
                             ),
-                            const SizedBox(height: 12),
-                            colorStudio,
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 12),
+                          colorStudio,
+                        ],
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -313,7 +307,7 @@ class _EditorBottomBar extends StatelessWidget {
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _editorMaxWidth),
+            constraints: ContentColumn.settings,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               child: Row(

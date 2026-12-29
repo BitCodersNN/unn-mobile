@@ -3,7 +3,6 @@
 
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:unn_mobile/core/aggregators/interfaces/message_service_aggregator.dart';
 import 'package:unn_mobile/core/misc/date_time_utilities/date_time_extensions.dart';
@@ -17,16 +16,13 @@ import 'package:unn_mobile/core/models/dialog/message/enum/message_state.dart';
 import 'package:unn_mobile/core/models/dialog/message/message.dart';
 import 'package:unn_mobile/core/services/interfaces/common/online_request_service.dart';
 import 'package:unn_mobile/core/viewmodels/base_view_model.dart';
-import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/chat/chat_screen_view_model.dart';
 
 class ChatInsideViewModel extends BaseViewModel {
-  final MainPageRoutesViewModelsFactory _routesViewModelFactory;
+  final ChatScreenViewModel _dialogsViewModel;
   final MessageServiceAggregator _messagesAggregator;
   final CurrentUserSyncStorage _currentUserSyncStorage;
   final OnlineRequestService _onlineRequestService;
-
-  ChatScreenViewModel? _dialogsViewModel;
 
   BaseDialogInfo? _dialog;
 
@@ -46,15 +42,13 @@ class ChatInsideViewModel extends BaseViewModel {
 
   bool _hasMessagesAfter = false;
 
-  bool refreshLoopStopFlag = false;
-
-  bool _isInitializing = false;
-
-  bool refreshLoopRunning = false;
+  Timer? _refreshTimer;
+  Future<void>? _pendingRefresh;
+  Set<int> _lastReadBatch = const {};
   Message? _replyMessage;
 
   ChatInsideViewModel(
-    this._routesViewModelFactory,
+    this._dialogsViewModel,
     this._messagesAggregator,
     this._currentUserSyncStorage,
     this._onlineRequestService,
@@ -80,140 +74,105 @@ class ChatInsideViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  Future<PaginatedResult<Message>?> getMessagesByDialogId(
-    String dialogId,
-  ) async {
-    final messages = await _messagesAggregator.fetchByDialogId(
-      dialogId: dialogId,
-    );
-    if (messages == null) {
+  Future<PaginatedResult<Message>?> _fetchMessages({int? lastMessageId}) async {
+    final dialog = _dialog;
+    if (dialog == null || disposed) {
       return null;
     }
-    if (messages is PaginatedResultWithChatId<Message>) {
-      chatId = messages.chatId;
+    final id = chatId;
+    final page = await _onlineRequestService
+        .executeAuthorized<PaginatedResult<Message>>(
+          () => id == null
+              ? _messagesAggregator.fetchByDialogId(
+                  dialogId: dialog.dialogId.stringValue,
+                )
+              : _messagesAggregator.fetchByChatId(
+                  chatId: id,
+                  lastMessageId: lastMessageId,
+                ),
+        );
+    if (disposed || page == null) {
+      return null;
     }
-    return messages;
+    if (page is PaginatedResultWithChatId<Message>) {
+      chatId = page.chatId;
+    }
+    if (chatId != null && page.items.isNotEmpty) {
+      await _readMessages(chatId!, page.items, latest: lastMessageId == null);
+    }
+    return disposed ? null : page;
   }
 
-  FutureOr<void> getNewMessages() async {
-    if (_dialog == null) {
-      return;
-    }
-
-    final messages = await _onlineRequestService
-        .executeAuthorized<PaginatedResult<Message>>(
-          () => chatId == null
-              ? getMessagesByDialogId(_dialog!.dialogId.stringValue)
-              : _messagesAggregator.fetchByChatId(chatId: chatId!),
-        );
+  Future<void> _refreshMessages() async {
+    final messages = await _fetchMessages();
     if (messages == null) {
       _hasError = true;
       return;
     }
-    if (chatId != null) {
-      await _readMessages(chatId!, messages.items);
-    }
-    final messagesToRemove =
-        messages.items.length -
-        messages.items.reversed
-            .takeWhile(
-              (m) =>
-                  m.messageId != _unpartitionedMessages.firstOrNull?.messageId,
-            )
-            .length;
-
-    if (refreshLoopRunning && !refreshLoopStopFlag) {
-      await _dialogsViewModel!.init();
-
-      fetchDialogFromRoot(chatId);
-
-      _dialogsViewModel!.notifyListeners();
-    }
+    _hasError = false;
+    final updatedIds = messages.items.map((m) => m.messageId).toSet();
     _unpartitionedMessages
-      ..removeRange(0, min(messagesToRemove, _unpartitionedMessages.length))
+      ..removeWhere((m) => updatedIds.contains(m.messageId))
       ..insertAll(0, messages.items.reversed);
-
     _messages
       ..clear()
       ..addAll(_partitionMessages(_unpartitionedMessages));
+    await _dialogsViewModel.refreshPreviews();
+    if (chatId != null) {
+      _dialog = _dialogsViewModel.findDialog(chatId!) ?? _dialog;
+    }
+    notifyListeners();
   }
 
-  void fetchDialogFromRoot(int? chatId) {
-    final viewModel = _dialogsViewModel;
-    final storedInfo = viewModel?.storedDialogInfo;
+  FutureOr<void> init(int? chatId, {BaseDialogInfo? initialDialog}) =>
+      busyCallAsync(() => _init(chatId, initialDialog));
 
-    if (viewModel == null && storedInfo == null) {
-      _dialog = null;
+  Future<void> loadMoreMessages() async {
+    if (!_hasMessagesBefore || _unpartitionedMessages.isEmpty) {
       return;
     }
-
-    _dialog =
-        viewModel?.dialogs.cast<BaseDialogInfo>().firstWhere(
-          (d) => d is Dialog && d.chatId == chatId,
-          orElse: () => storedInfo!,
-        ) ??
-        storedInfo;
+    await busyCallAsync(_loadMoreMessages);
   }
 
-  FutureOr<void> init(int? chatId) async {
-    _isInitializing = true;
-    try {
-      await busyCallAsync(() => _init(chatId));
-    } finally {
-      _isInitializing = false;
-    }
-  }
-
-  FutureOr<void> loadMoreMessages() async => await busyCallAsync(() async {
-    if (_dialog == null) {
-      return;
-    }
-    if (_isInitializing) {
-      return;
-    }
-    if (!_hasMessagesBefore) {
-      return;
-    }
-    final messages = await _onlineRequestService
-        .executeAuthorized<PaginatedResult<Message>?>(
-          () => chatId == null
-              ? getMessagesByDialogId(_dialog!.dialogId.stringValue)
-              : _messagesAggregator.fetchByChatId(
-                  chatId: chatId!,
-                  lastMessageId: _unpartitionedMessages.last.messageId,
-                ),
-        );
+  Future<void> _loadMoreMessages() async {
+    await _pendingRefresh;
+    final messages = await _fetchMessages(
+      lastMessageId: _unpartitionedMessages.last.messageId,
+    );
     if (messages == null) {
       _hasError = true;
       return;
-    }
-    if (chatId != null) {
-      await _readMessages(chatId!, messages.items);
     }
     _unpartitionedMessages.addAll(messages.items);
     _messages
       ..clear()
       ..addAll(_partitionMessages(_unpartitionedMessages));
     _hasMessagesBefore = messages.hasNextPage;
-  });
+  }
 
-  Future<void> refreshLoop({bool checkStartConditions = true}) async {
-    if (checkStartConditions) {
-      if (refreshLoopRunning) {
-        return;
+  void _scheduleRefresh() {
+    _refreshTimer?.cancel();
+    if (!disposed) {
+      _refreshTimer = Timer(const Duration(seconds: 5), _poll);
+    }
+  }
+
+  Future<void> _poll() async {
+    try {
+      if (!isBusy) {
+        _pendingRefresh = _refreshMessages();
+        await _pendingRefresh;
       }
-      refreshLoopRunning = true;
+    } finally {
+      _pendingRefresh = null;
+      _scheduleRefresh();
     }
+  }
 
-    if (refreshLoopStopFlag) {
-      return;
-    }
-    await Future.delayed(const Duration(seconds: 5));
-    if (!_isInitializing) {
-      await getNewMessages();
-      notifyListeners();
-    }
-    await refreshLoop(checkStartConditions: false);
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   FutureOr<bool> sendFiles(Iterable<String> uris, {String? text}) =>
@@ -239,35 +198,33 @@ class ChatInsideViewModel extends BaseViewModel {
               ),
       );
 
-  FutureOr<void> _init(int? chatId) async {
+  Future<void> _init(int? id, BaseDialogInfo? initialDialog) async {
+    _refreshTimer?.cancel();
+    await _pendingRefresh;
     _hasError = false;
     _hasMessagesBefore = false;
     _hasMessagesAfter = false;
-    this.chatId = chatId;
+    _lastReadMessageId = null;
+    chatId = id;
     _messages.clear();
     _unpartitionedMessages.clear();
-    _dialogsViewModel = _routesViewModelFactory
-        .getCached<ChatScreenViewModel>();
-    fetchDialogFromRoot(chatId);
-    final messages = await _onlineRequestService
-        .executeAuthorized<PaginatedResult<Message>>(
-          () => this.chatId == null
-              ? getMessagesByDialogId(_dialog!.dialogId.stringValue)
-              : _messagesAggregator.fetchByChatId(chatId: this.chatId!),
-        );
+    if (id != null && initialDialog == null) {
+      await _dialogsViewModel.ensureLoaded();
+    }
+    _dialog = id == null
+        ? initialDialog
+        : _dialogsViewModel.findDialog(id) ?? initialDialog;
+    final messages = await _fetchMessages();
     if (messages == null) {
       _hasError = true;
       return;
-    }
-    if (this.chatId != null) {
-      await _readMessages(this.chatId!, messages.items);
     }
     _unpartitionedMessages.addAll(messages.items.reversed);
     _messages.addAll(_partitionMessages(messages.items.reversed));
     _hasMessagesBefore = messages.hasPreviousPage;
     _hasMessagesAfter = messages.hasNextPage;
 
-    unawaited(refreshLoop());
+    _scheduleRefresh();
   }
 
   List<List<List<Message>>> _partitionMessages(Iterable<Message> messages) {
@@ -310,14 +267,27 @@ class ChatInsideViewModel extends BaseViewModel {
     return partitions;
   }
 
-  Future<void> _readMessages(int chatId, List<Message> messages) async {
+  Future<void> _readMessages(
+    int chatId,
+    List<Message> messages, {
+    required bool latest,
+  }) async {
     if (DemoModeStatus.demoModeEnabled) {
       return;
     }
-    await _messagesAggregator.readMessages(
+    // При опросе портал возвращает последние сообщения вместе с новыми.
+    final ids = messages.map((message) => message.messageId).toSet();
+    final pending = ids.difference(_lastReadBatch);
+    if (pending.isEmpty) {
+      return;
+    }
+    final success = await _messagesAggregator.readMessages(
       chatId: chatId,
-      messageIds: messages.map((m) => m.messageId),
+      messageIds: pending,
     );
+    if (latest && success) {
+      _lastReadBatch = ids;
+    }
   }
 
   FutureOr<bool> _sendMessageWrapper<T>(
@@ -337,7 +307,8 @@ class ChatInsideViewModel extends BaseViewModel {
           sendFunction,
         );
 
-        await getNewMessages();
+        await _pendingRefresh;
+        await _refreshMessages();
         replyMessage = null;
 
         return result != null;

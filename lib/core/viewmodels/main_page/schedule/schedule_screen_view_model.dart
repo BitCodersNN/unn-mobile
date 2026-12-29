@@ -30,6 +30,7 @@ class ScheduleScreenViewModel extends BaseViewModel
   final ExportScheduleService _exportScheduleService;
   final OfflineScheduleService _offlineScheduleService;
   final OnlineRequestService _onlineRequestService;
+  final ValueChanged<DateTime>? _onWeekChanged;
 
   Future<void>? _initialization;
   bool _lastCanExport = false;
@@ -41,10 +42,10 @@ class ScheduleScreenViewModel extends BaseViewModel
     notifyListeners();
   }
 
-  WeekRange selectedWeek = WeekRange(weekOffset: 0);
+  late WeekRange selectedWeek;
   final defaultTimeRange = WeekRange(weekOffset: 0);
 
-  int weekOffset = 0;
+  int get weekOffset => selectedWeek.weekOffset;
 
   List<IdType> get sortedUserTypeList => switch (_userStorage.typeOfUser) {
     const (EmployeeData) => [
@@ -79,8 +80,19 @@ class ScheduleScreenViewModel extends BaseViewModel
     this._searchHistoryService,
     this._exportScheduleService,
     this._offlineScheduleService,
-    this._onlineRequestService,
-  );
+    this._onlineRequestService, {
+    DateTime? initialWeekStart,
+    this._onWeekChanged,
+  }) {
+    selectedWeek = initialWeekStart == null
+        ? defaultTimeRange
+        : WeekRange(
+            reference: defaultTimeRange.reference,
+            weekOffset:
+                initialWeekStart.difference(defaultTimeRange.start).inDays ~/
+                DateTime.daysPerWeek,
+          );
+  }
 
   @override
   void dispose() {
@@ -136,17 +148,13 @@ class ScheduleScreenViewModel extends BaseViewModel
     if (offset == weekOffset) {
       return;
     }
-    weekOffset = offset;
-    recalculateDateTimeRange();
-    notifyListeners();
-    refreshTab();
-  }
-
-  void recalculateDateTimeRange() {
     selectedWeek = WeekRange(
-      weekOffset: weekOffset,
+      weekOffset: offset,
       reference: selectedWeek.reference,
     );
+    _onWeekChanged?.call(selectedWeek.start);
+    notifyListeners();
+    refreshTab();
   }
 
   Future<RequestCalendarPermissionResult> askForExportPermission() =>

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:unn_mobile/core/models/common/custom_palette_codec.dart';
 import 'package:unn_mobile/core/models/common/custom_palette_config.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
 import 'package:unn_mobile/ui/theme/app_theme.dart';
 import 'package:unn_mobile/ui/widgets/adaptive_dialog_action.dart';
 
@@ -14,6 +15,7 @@ Future<CustomPaletteConfig?> showCustomPaletteImportDialog(
   required Brightness brightness,
 }) => showAdaptiveDialog<CustomPaletteConfig>(
   context: context,
+  anchorPoint: OverlayAnchor.centerOf(context),
   builder: (_) => _CustomPaletteImportDialog(brightness: brightness),
 );
 
@@ -25,6 +27,7 @@ Future<bool> showCustomPaletteConfirmImportDialog(
     (await showAdaptiveDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
+        scrollable: true,
         title: const Text('Применить палитру?'),
         content: Padding(
           padding: const EdgeInsets.only(top: 8),

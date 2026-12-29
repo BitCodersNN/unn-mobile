@@ -5,7 +5,6 @@ import 'dart:async';
 
 import 'package:unn_mobile/core/misc/objects_with_pagination.dart';
 import 'package:unn_mobile/core/misc/user/current_user_sync_storage.dart';
-import 'package:unn_mobile/core/models/dialog/base_dialog_info.dart';
 import 'package:unn_mobile/core/models/dialog/dialog.dart';
 import 'package:unn_mobile/core/models/dialog/dialog_query_parameter.dart';
 import 'package:unn_mobile/core/models/dialog/preview_dialog.dart';
@@ -28,7 +27,7 @@ class ChatScreenViewModel extends BaseViewModel {
 
   final List<Dialog> _dialogs = [];
 
-  BaseDialogInfo? storedDialogInfo;
+  Future<void>? _loading;
 
   int? _currentUserId;
 
@@ -51,8 +50,34 @@ class ChatScreenViewModel extends BaseViewModel {
 
   bool get hasMoreDialogs => _hasMoreDialogs;
 
-  FutureOr<void> init() async {
-    await busyCallAsync(() => _init(0));
+  Dialog? findDialog(int chatId) =>
+      _dialogs.where((dialog) => dialog.chatId == chatId).firstOrNull;
+
+  Future<void> ensureLoaded() => _dialogs.isEmpty ? init() : Future.value();
+
+  Future<void> init() =>
+      _loading ??= Future<void>.sync(() => busyCallAsync(() => _init(0)))
+          .whenComplete(() => _loading = null);
+
+  /// Обновляет начало списка, сохраняя загруженные страницы и прокрутку.
+  Future<void> refreshPreviews() async {
+    if (disposed || isBusy) {
+      return;
+    }
+    final result = await _getDialogItems(limit: dialogLimit);
+    if (result == null || disposed || isBusy) {
+      return;
+    }
+    final ids = result.items.map((item) => item.chatId).toSet();
+    if (result.hasMore) {
+      _dialogs.removeWhere((item) => ids.contains(item.chatId));
+    } else {
+      _dialogs.clear();
+    }
+    _dialogs.insertAll(0, result.items);
+    _hasMoreDialogs =
+        result.hasMore && (_hasMoreDialogs || _dialogs.length <= dialogLimit);
+    notifyListeners();
   }
 
   FutureOr<void> loadMore() => busyCallAsync(() async {
@@ -86,14 +111,15 @@ class ChatScreenViewModel extends BaseViewModel {
       return;
     }
     _hasError = false;
-    _dialogs.clear();
     final dialogItems = await _getDialogItems(limit: dialogLimit);
     if (dialogItems == null) {
       await _init(failedAttempts + 1);
       return;
     }
     _hasMoreDialogs = dialogItems.hasMore;
-    _dialogs.addAll(dialogItems.items);
+    _dialogs
+      ..clear()
+      ..addAll(dialogItems.items);
 
     _currentUserId = _currentUserSyncStorage.currentUserData?.bitrixId;
   }

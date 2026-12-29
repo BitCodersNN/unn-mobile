@@ -3,10 +3,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:injector/injector.dart';
-import 'package:unn_mobile/core/models/common/online_status_data.dart';
-import 'package:unn_mobile/ui/widgets/offline_overlay.dart';
+import 'package:unn_mobile/core/services/interfaces/authorisation/authorisation_refresh_service.dart';
+import 'package:unn_mobile/shared/ui/feedback/offline_banner.dart';
+import 'package:unn_mobile/ui/builders/online_status_builder.dart';
 
-class OfflineOverlayDisplayer extends StatefulWidget {
+class OfflineOverlayDisplayer extends StatelessWidget {
   final Widget child;
   final double bottomOffset;
 
@@ -17,40 +18,28 @@ class OfflineOverlayDisplayer extends StatefulWidget {
   });
 
   @override
-  State<OfflineOverlayDisplayer> createState() =>
-      _OfflineOverlayDisplayerState();
-}
-
-class _OfflineOverlayDisplayerState extends State<OfflineOverlayDisplayer> {
-  final OnlineStatusData _onlineStatusData = Injector.appInstance
-      .get<OnlineStatusData>();
-
-  bool _isOnline = false;
-
-  @override
   Widget build(BuildContext context) => Column(
     children: [
-      Expanded(child: widget.child),
-      if (!_isOnline) OfflineOverlay(bottomOffset: widget.bottomOffset),
+      Expanded(child: child),
+      OnlineStatusBuilder(
+        builder: (context, online) => AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          child: online
+              ? const SizedBox(width: double.infinity)
+              : SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + bottomOffset),
+                    child: OfflineBanner(
+                      onRetry: () => Injector.appInstance
+                          .get<AuthRefreshService>()
+                          .refreshLogin(),
+                    ),
+                  ),
+                ),
+        ),
+      ),
     ],
   );
-
-  @override
-  void initState() {
-    super.initState();
-    _onlineStatusData.notifier.addListener(_onOnlineChanged);
-    _onOnlineChanged();
-  }
-
-  void _onOnlineChanged() {
-    setState(() {
-      _isOnline = _onlineStatusData.isOnline;
-    });
-  }
-
-  @override
-  void dispose() {
-    _onlineStatusData.notifier.removeListener(_onOnlineChanged);
-    super.dispose();
-  }
 }

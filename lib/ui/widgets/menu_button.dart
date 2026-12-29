@@ -2,9 +2,13 @@
 // Copyright 2026 BitCodersNN
 
 import 'dart:async';
+import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
+import 'package:unn_mobile/shared/ui/layout/window_layout.dart';
+import 'package:unn_mobile/ui/widgets/anchored_popup.dart';
 
 sealed class AppMenuEntry {
   const AppMenuEntry();
@@ -51,10 +55,11 @@ class MenuButton extends StatelessWidget {
     super.key,
   });
 
-  Future<void> _showCupertinoSheet(BuildContext context) async {
+  Future<AppMenuAction?> _showCupertinoSheet(BuildContext context) {
     final actions = entries.whereType<AppMenuAction>().toList();
-    final selected = await showCupertinoModalPopup<AppMenuAction>(
+    return showCupertinoModalPopup<AppMenuAction>(
       context: context,
+      anchorPoint: OverlayAnchor.centerOf(context),
       builder: (sheetContext) => CupertinoActionSheet(
         title: sheetTitle != null ? Text(sheetTitle!) : null,
         actions: [
@@ -74,57 +79,73 @@ class MenuButton extends StatelessWidget {
         ),
       ),
     );
-    if (selected != null) {
-      selected.onSelected();
+  }
+
+  Future<AppMenuAction?> _showMenu(BuildContext context) {
+    final hasAnyLeading = entries.whereType<AppMenuAction>().any(
+      (action) => action.icon != null || action.leading != null,
+    );
+    return showAnchoredPopup<AppMenuAction>(
+      context,
+      width: 280,
+      placement: AnchoredPopupPlacement.below,
+      barrierOpacity: 0,
+      vibrate: false,
+      builder: (context) => Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        elevation: 3,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Semantics(
+            container: true,
+            role: SemanticsRole.menu,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final entry in entries)
+                  switch (entry) {
+                    AppMenuDivider() => const PopupMenuDivider(),
+                    final AppMenuAction action => PopupMenuItem<AppMenuAction>(
+                      value: action,
+                      enabled: action.enabled,
+                      child: _MaterialMenuActionRow(
+                        action: action,
+                        reserveLeadingSpace: hasAnyLeading,
+                      ),
+                    ),
+                  },
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final isApple = switch (Theme.of(context).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
+    final compact =
+        WindowLayout(MediaQuery.of(context)).widthClass == WindowWidth.compact;
+    final action = await (isApple && compact
+        ? _showCupertinoSheet(context)
+        : _showMenu(context));
+    if (context.mounted) {
+      action?.onSelected();
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isApple = switch (theme.platform) {
-      TargetPlatform.iOS || TargetPlatform.macOS => true,
-      _ => false,
-    };
-
-    if (isApple) {
-      return IconButton(
-        tooltip: tooltip,
-        icon: Icon(icon, color: iconColor),
-        onPressed: () => unawaited(_showCupertinoSheet(context)),
-      );
-    }
-
-    final hasAnyLeading = entries.whereType<AppMenuAction>().any(
-      (action) => action.icon != null || action.leading != null,
-    );
-
-    return PopupMenuButton<AppMenuAction>(
-      tooltip: tooltip,
-      position: PopupMenuPosition.under,
-      color: colors.surfaceContainerHigh,
-      surfaceTintColor: Colors.transparent,
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      icon: Icon(icon, color: iconColor),
-      onSelected: (action) => action.onSelected(),
-      itemBuilder: (context) => [
-        for (final entry in entries)
-          switch (entry) {
-            AppMenuDivider() => const PopupMenuDivider(),
-            final AppMenuAction action => PopupMenuItem<AppMenuAction>(
-              value: action,
-              enabled: action.enabled,
-              child: _MaterialMenuActionRow(
-                action: action,
-                reserveLeadingSpace: hasAnyLeading,
-              ),
-            ),
-          },
-      ],
-    );
-  }
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    icon: Icon(icon, color: iconColor),
+    onPressed: () => unawaited(_open(context)),
+  );
 }
 
 class _CupertinoMenuActionContent extends StatelessWidget {
