@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:adaptive_dialog/adaptive_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:unn_mobile/app/navigation/route_paths.dart';
 import 'package:unn_mobile/core/misc/app_version.dart';
 import 'package:unn_mobile/core/models/common/app_dark_theme.dart';
 import 'package:unn_mobile/core/models/common/app_light_theme.dart';
@@ -14,8 +15,6 @@ import 'package:unn_mobile/core/models/schedule_activity/schedule_activity_mode.
 import 'package:unn_mobile/core/models/schedule_activity/schedule_activity_settings.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/settings/settings_screen_view_model.dart';
 import 'package:unn_mobile/ui/actions/custom_palette_share_action.dart';
-import 'package:unn_mobile/ui/main_page_locations.dart';
-import 'package:unn_mobile/ui/router.dart';
 import 'package:unn_mobile/ui/theme/app_theme.dart';
 import 'package:unn_mobile/ui/theme/theme_palette.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
@@ -24,7 +23,6 @@ import 'package:unn_mobile/ui/views/main_page/settings/widgets/settings_minutes_
 import 'package:unn_mobile/ui/views/main_page/settings/widgets/settings_section.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/widgets/settings_tile.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/widgets/theme_palette_selector.dart';
-import 'package:unn_mobile/ui/views/main_page/tab_bar/tab_bar_customization_sheet.dart';
 import 'package:unn_mobile/ui/views/main_page/widgets/main_page_app_bar.dart';
 import 'package:unn_mobile/ui/widgets/dialogs/custom_palette_import_dialog.dart';
 
@@ -36,8 +34,13 @@ const _themeLabels = {
 
 class SettingsScreenView extends StatefulWidget {
   final bool hasAccount;
+  final Future<void> Function(BuildContext)? onCustomizeTabBar;
 
-  const SettingsScreenView({super.key, this.hasAccount = true});
+  const SettingsScreenView({
+    super.key,
+    this.hasAccount = true,
+    this.onCustomizeTabBar,
+  });
 
   @override
   State<SettingsScreenView> createState() => _SettingsScreenViewState();
@@ -151,11 +154,6 @@ class _SettingsScreenViewState extends State<SettingsScreenView>
     await _saveThemeChange(
       () => model.saveCustomPalette(result, brightness: brightness),
     );
-  }
-
-  Future<void> _customizeTabBar() async {
-    final routes = AppRouter.of(context).configuration.destinations;
-    await showTabBarCustomizationSheet(context, routes: routes);
   }
 
   Future<T?> _selectSetting<T>({
@@ -304,7 +302,9 @@ class _SettingsScreenViewState extends State<SettingsScreenView>
                         unawaited(_updateShowTabBarDate(model, value)),
                     onOpenSystemAppSettings: () =>
                         _openSystemAppSettings(model),
-                    onCustomizeTabBar: _customizeTabBar,
+                    onCustomizeTabBar: widget.onCustomizeTabBar == null
+                        ? null
+                        : () => unawaited(widget.onCustomizeTabBar!(context)),
                   ),
                   if (widget.hasAccount)
                     _FeedSection(
@@ -424,7 +424,7 @@ class _ApplicationSection extends StatelessWidget {
   final bool hasAccount;
   final ValueChanged<bool> onUpdateShowTabBarDate;
   final VoidCallback onOpenSystemAppSettings;
-  final VoidCallback onCustomizeTabBar;
+  final VoidCallback? onCustomizeTabBar;
 
   const _ApplicationSection({
     required this.model,
@@ -459,7 +459,7 @@ class _ApplicationSection extends StatelessWidget {
         subtitle: 'Разрешения, уведомления и другие параметры',
         onTap: onOpenSystemAppSettings,
       ),
-      if (hasAccount)
+      if (hasAccount && onCustomizeTabBar != null)
         SettingsActionTile(
           icon: Icons.tune_rounded,
           title: 'Быстрый доступ',

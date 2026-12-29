@@ -5,11 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:injector/injector.dart';
+import 'package:unn_mobile/app/navigation/route_paths.dart';
 import 'package:unn_mobile/core/misc/app_open_tracker.dart';
 import 'package:unn_mobile/core/viewmodels/auth_page/auth_page_view_model.dart';
 import 'package:unn_mobile/core/viewmodels/base_view_model.dart';
-import 'package:unn_mobile/ui/main_page_locations.dart';
 import 'package:unn_mobile/ui/views/auth_page/widgets/auth_error_text.dart';
 import 'package:unn_mobile/ui/views/auth_page/widgets/auth_text_field.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
@@ -21,7 +20,14 @@ import 'package:unn_mobile/ui/widgets/wide_button.dart';
 enum _InputType { login, password }
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key});
+  final AuthPageViewModel Function() createModel;
+  final AppOpenTracker appOpenTracker;
+
+  const AuthPage({
+    required this.createModel,
+    required this.appOpenTracker,
+    super.key,
+  });
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -110,6 +116,7 @@ class _AuthPageState extends State<AuthPage> {
 
   @override
   Widget build(BuildContext context) => BaseView<AuthPageViewModel>(
+    createModel: widget.createModel,
     builder: (context, viewModel, child) {
       final theme = Theme.of(context);
       final isKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -379,9 +386,7 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   Future<void> _showFirstTimeOpenDialogs() async {
-    if (!await Injector.appInstance
-        .get<AppOpenTracker>()
-        .isFirstTimeOpenOnVersion()) {
+    if (!await widget.appOpenTracker.isFirstTimeOpenOnVersion()) {
       return;
     }
 

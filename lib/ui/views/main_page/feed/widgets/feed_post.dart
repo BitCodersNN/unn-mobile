@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injector/injector.dart';
+import 'package:unn_mobile/app/navigation/route_paths.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/models/feed/rating_list.dart';
 import 'package:unn_mobile/core/viewmodels/factories/feed_post_view_model_factory.dart';
@@ -26,7 +27,6 @@ import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_item_context_men
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/feed_metric_button.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/packed_post_images.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/widgets/text_html_widget.dart';
-import 'package:unn_mobile/ui/views/main_page/main_page_routing.dart';
 import 'package:unn_mobile/ui/widgets/context_menu/context_menu_factory.dart';
 import 'package:unn_mobile/ui/widgets/height_limiter.dart';
 import 'package:unn_mobile/ui/widgets/shimmer.dart';
@@ -366,7 +366,7 @@ class _FeedPostState extends State<FeedPost> {
     final location = Uri(
       path:
           '${router.routeInformationProvider.value.uri.path}/'
-          '${postCommentsRoute.pagePath.replaceAll(':postId', model.blogData!.id.toString())}',
+          '${postCommentsPath(model.blogData!.id)}',
       fragment: scrollToComments ? 'comments' : null,
     );
     router.go(location.toString());

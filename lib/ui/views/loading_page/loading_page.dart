@@ -6,12 +6,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:unn_mobile/app/navigation/route_paths.dart';
 import 'package:unn_mobile/core/viewmodels/loading_page/loading_page_view_model.dart';
-import 'package:unn_mobile/ui/main_page_locations.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 
 class LoadingPage extends StatefulWidget {
-  const LoadingPage({super.key});
+  final LoadingPageViewModel Function() createModel;
+
+  const LoadingPage({required this.createModel, super.key});
 
   @override
   State<LoadingPage> createState() => _LoadingPageState();
@@ -38,6 +40,7 @@ class _LoadingPageState extends State<LoadingPage> {
 
   @override
   Widget build(BuildContext context) => BaseView<LoadingPageViewModel>(
+    createModel: widget.createModel,
     onModelReady: (model) {
       _loadingPages = model.initLoadingPages(
         brightness: Theme.of(context).brightness,
