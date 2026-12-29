@@ -86,7 +86,6 @@ PreferredSizeWidget buildMainPageAppBar(
   List<Widget> actions = const [],
   BoxConstraints contentConstraints = const BoxConstraints(),
   PreferredSizeWidget? bottom,
-  Color? backgroundColor,
 }) {
   final tab = MainPageTabScope.maybeOf(context);
   final showDate = tab?.showDate ?? false;
@@ -109,7 +108,6 @@ PreferredSizeWidget buildMainPageAppBar(
     allowSideActions: allowSideActions,
     contentConstraints: contentConstraints,
     automaticallyImplyLeading: tab == null,
-    backgroundColor: backgroundColor,
     toolbarHeight: math.max(
       kToolbarHeight,
       _toolbarVerticalPadding + titleHeight + dateHeight,

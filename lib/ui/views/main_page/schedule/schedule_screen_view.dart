@@ -115,21 +115,23 @@ class _ScheduleScreenViewState extends State<ScheduleScreenView> {
                     onPressed: _search.open,
                   ),
                 if (!_search.isOpen)
-                  MenuButton(
-                    entries: [
-                      AppMenuAction(
-                        title: 'Экспорт в календарь',
-                        onSelected: () => unawaited(
-                          runExportFlow(
-                            context,
-                            model,
-                            onOpenSearch: _search.open,
+                  Builder(
+                    builder: (buttonContext) => MenuButton(
+                      entries: [
+                        AppMenuAction(
+                          title: 'Экспорт в календарь',
+                          onSelected: () => unawaited(
+                            runExportFlow(
+                              buttonContext,
+                              model,
+                              onOpenSearch: _search.open,
+                            ),
                           ),
+                          icon: Icons.calendar_month,
+                          enabled: online && model.canExport,
                         ),
-                        icon: Icons.calendar_month,
-                        enabled: online && model.canExport,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
               ],
               bottom: ScheduleControls(

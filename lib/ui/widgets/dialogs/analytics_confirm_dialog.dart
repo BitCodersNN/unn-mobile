@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:injector/injector.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/services/interfaces/common/message_ignore_service.dart';
+import 'package:unn_mobile/shared/ui/layout/primary_pane.dart';
 
 Future<void> showAnalyticsConfirmation(BuildContext context) async {
   const analyticsConfirmKey = 'analyticsConfirmationShown';
@@ -21,6 +22,7 @@ Future<void> showAnalyticsConfirmation(BuildContext context) async {
 
   final result = await showAlertDialog<bool>(
     context: context,
+    builder: PrimaryPane.dialogBuilder(context),
     title: 'Телеметрия',
     message:
         'Приложение использует сервисы Firebase Crashlytics и Firebase Analytics '

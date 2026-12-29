@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:unn_mobile/core/misc/date_time_utilities/date_time_range_type.dart';
 import 'package:unn_mobile/core/services/interfaces/schedule/export_schedule_service.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
+import 'package:unn_mobile/shared/ui/layout/primary_pane.dart';
 import 'package:unn_mobile/ui/widgets/dialogs/message_dialog.dart';
 
 Future<void> runExportFlow(
@@ -21,6 +22,7 @@ Future<void> runExportFlow(
     if (context.mounted) {
       final result = await showOkCancelAlertDialog(
         context: context,
+        builder: PrimaryPane.dialogBuilder(context),
         title: 'Доступ к календарю',
         message:
             'Приложению запрещён доступ к календарю. '
@@ -55,6 +57,7 @@ Future<void> runExportFlow(
 
   final selectedType = await showConfirmationDialog<DateTimeRangeType>(
     context: context,
+    builder: PrimaryPane.dialogBuilder(context),
     title: 'Экспортировать расписание',
     message: usedRaspFallback
         ? 'Сервис rasp.unn.ru не поддерживает экспорт в календарь, '
@@ -108,6 +111,7 @@ Future<void> _showExportError(
   if (usedRaspFallback && onOpenSearch != null) {
     final result = await showOkCancelAlertDialog(
       context: context,
+      builder: PrimaryPane.dialogBuilder(context),
       title: 'Не удалось экспортировать',
       message: message,
       okLabel: 'Открыть поиск',
@@ -121,6 +125,7 @@ Future<void> _showExportError(
 
   await showOkAlertDialog(
     context: context,
+    builder: PrimaryPane.dialogBuilder(context),
     title: 'Не удалось экспортировать',
     message: message,
   );

@@ -11,6 +11,7 @@ import 'package:unn_mobile/core/misc/date_time_utilities/date_time_extensions.da
 import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/source/source_page_view_model.dart';
 import 'package:unn_mobile/shared/ui/layout/content_column.dart';
+import 'package:unn_mobile/shared/ui/layout/primary_pane.dart';
 import 'package:unn_mobile/ui/builders/online_status_builder.dart';
 import 'package:unn_mobile/ui/views/base_view.dart';
 import 'package:unn_mobile/ui/views/main_page/source/source_course_view.dart';
@@ -43,6 +44,7 @@ class SourcePageView extends StatelessWidget {
 
     final selectedSem = await showConfirmationDialog<int>(
       context: context,
+      builder: PrimaryPane.dialogBuilder(context),
       title: 'Выберите семестр',
       actions: actions,
       cancelLabel: 'Отмена',
@@ -92,14 +94,17 @@ class SourcePageView extends StatelessWidget {
                 ),
                 actions: [
                   if (model.semesters.isNotEmpty)
-                    MenuButton(
-                      entries: [
-                        AppMenuAction(
-                          title: 'Выбрать семестр',
-                          onSelected: () =>
-                              unawaited(_selectSemester(context, model)),
-                        ),
-                      ],
+                    Builder(
+                      builder: (buttonContext) => MenuButton(
+                        entries: [
+                          AppMenuAction(
+                            title: 'Выбрать семестр',
+                            onSelected: () => unawaited(
+                              _selectSemester(buttonContext, model),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),

@@ -24,12 +24,10 @@ class GradesScreenView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OfflineOverlayDisplayer(
     child: Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: buildMainPageAppBar(
         context,
         contentConstraints: ContentColumn.reading,
         title: 'Зачётная книжка',
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       ),
       body: SafeArea(
         top: false,

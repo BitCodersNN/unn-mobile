@@ -8,6 +8,7 @@ enum NavigationPlacement {
   side;
 
   static const double railWidth = 80;
+  static const double barHeight = 60;
   static const double _minContentWidth = 320;
 
   /// Выбор панели зависит от окна до появления клавиатуры.

@@ -13,11 +13,21 @@ class WindowSafeArea extends StatelessWidget {
 
   final Widget child;
   final WindowLayout? layout;
+  final double? bottomBarHeight;
 
-  const WindowSafeArea({required this.child, this.layout, super.key});
+  const WindowSafeArea({
+    required this.child,
+    this.layout,
+    this.bottomBarHeight,
+    super.key,
+  });
 
   static Rect? freeSideAreaOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_WindowArea>()?.side;
+
+  static double? adjacentBarHeightOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<_WindowArea>()
+      ?.adjacentBarHeight;
 
   /// Границы страницы внутри безопасной области. Слева может быть панель
   /// навигации, снизу — вкладки или клавиатура.
@@ -49,6 +59,9 @@ class WindowSafeArea extends StatelessWidget {
       bottom: (extra.bottom - media.viewInsets.bottom).clamp(0.0, extra.bottom),
     );
     final padding = media.padding;
+    final side = hasSideStatusBar ? window.freeSideArea : null;
+    final bottom =
+        window.bounds.bottom - math.max(padding.bottom, minimum.bottom);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -64,7 +77,11 @@ class WindowSafeArea extends StatelessWidget {
               window.bounds.right - math.max(padding.right, minimum.right),
               window.bounds.top + math.max(padding.top, minimum.top),
             ),
-            side: hasSideStatusBar ? window.freeSideArea : null,
+            side: side,
+            adjacentBarHeight:
+                side?.bottom == bottom && media.viewInsets.bottom == 0
+                ? bottomBarHeight
+                : null,
             child: child,
           ),
         ),
@@ -76,14 +93,18 @@ class WindowSafeArea extends StatelessWidget {
 class _WindowArea extends InheritedWidget {
   final Offset topRight;
   final Rect? side;
+  final double? adjacentBarHeight;
 
   const _WindowArea({
     required this.topRight,
     required this.side,
+    required this.adjacentBarHeight,
     required super.child,
   });
 
   @override
   bool updateShouldNotify(_WindowArea oldWidget) =>
-      oldWidget.topRight != topRight || oldWidget.side != side;
+      oldWidget.topRight != topRight ||
+      oldWidget.side != side ||
+      oldWidget.adjacentBarHeight != adjacentBarHeight;
 }

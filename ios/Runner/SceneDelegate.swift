@@ -5,6 +5,13 @@ import Flutter
 import UIKit
 
 final class SceneDelegate: FlutterSceneDelegate {
+    #if compiler(>=6.2)
+    @available(iOS 26.0, *)
+    override func preferredWindowingControlStyle(for windowScene: UIWindowScene) -> UIWindowScene.WindowingControlStyle {
+        windowScene.traitCollection.userInterfaceIdiom == .pad ? .minimal : .automatic
+    }
+    #endif
+
     override func scene(
         _ scene: UIScene,
         willConnectTo session: UISceneSession,

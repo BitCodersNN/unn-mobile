@@ -136,7 +136,6 @@ class _AuthPageState extends State<AuthPage> {
       final theme = Theme.of(context);
 
       return Scaffold(
-        backgroundColor: theme.colorScheme.surfaceContainerLowest,
         appBar: AppBar(
           titleTextStyle: TextStyle(
             fontSize: _titleFontSize,

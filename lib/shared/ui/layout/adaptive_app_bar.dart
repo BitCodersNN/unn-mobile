@@ -15,7 +15,6 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool allowSideActions;
   final List<Widget> actions;
   final PreferredSizeWidget? bottom;
-  final Color? backgroundColor;
   final double toolbarHeight;
   final BoxConstraints contentConstraints;
 
@@ -26,7 +25,6 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.allowSideActions = true,
     this.actions = const [],
     this.bottom,
-    this.backgroundColor,
     this.toolbarHeight = kToolbarHeight,
     this.contentConstraints = const BoxConstraints(),
     super.key,
@@ -54,10 +52,14 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
     final back = _leading(context);
     final controls = [?back, ...actions];
     final area = WindowSafeArea.freeSideAreaOf(context);
-    final useSide =
-        allowSideActions &&
-        area != null &&
-        _SideActions.fits(area, controls.length);
+    final side = allowSideActions && area != null
+        ? _SideActions(
+            area: area,
+            controls: controls,
+            barHeight: WindowSafeArea.adjacentBarHeightOf(context),
+          )
+        : null;
+    final useSide = side != null && side.fits;
     final inlineBack = useSide ? null : back;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -76,9 +78,7 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
           leadingWidth: math.max(kToolbarHeight, titleStart),
           titleSpacing: inlineBack == null ? titleStart : 0,
-          actions: useSide
-              ? [_SideActions(area: area, controls: controls)]
-              : actions,
+          actions: useSide ? [side] : actions,
           actionsPadding: useSide || actions.isEmpty
               ? null
               : EdgeInsets.only(right: gutter),
@@ -92,8 +92,7 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
           toolbarHeight: toolbarHeight,
-          backgroundColor: backgroundColor,
-          forceMaterialTransparency: backgroundColor == null,
+          forceMaterialTransparency: true,
           scrolledUnderElevation: 0,
         );
       },
@@ -104,18 +103,28 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
 /// Рисуем кнопки за пределами SafeArea, сохраняя навигатор и тему страницы.
 class _SideActions extends StatefulWidget {
   static const _gap = 8.0;
-  static const _bottomInset = 16.0;
   static const _extent = kMinInteractiveDimension;
 
   final Rect area;
   final List<Widget> controls;
+  final double? barHeight;
 
-  const _SideActions({required this.area, required this.controls});
+  const _SideActions({
+    required this.area,
+    required this.controls,
+    required this.barHeight,
+  });
 
-  static bool fits(Rect area, int count) =>
-      count > 0 &&
+  // Нижняя кнопка располагается на одной оси с рядом вкладок.
+  double get bottomInset => switch (barHeight) {
+    final height? => math.max(0, (height - _extent) / 2),
+    null => 16,
+  };
+
+  bool get fits =>
+      controls.isNotEmpty &&
       area.width >= _extent + 2 * _gap &&
-      area.height >= count * (_extent + _gap) + _bottomInset;
+      area.height >= controls.length * (_extent + _gap) + bottomInset;
 
   @override
   State<_SideActions> createState() => _SideActionsState();
@@ -133,12 +142,18 @@ class _SideActionsState extends State<_SideActions> {
       bottom:
           MediaQuery.sizeOf(context).height -
           widget.area.bottom +
-          _SideActions._bottomInset,
+          widget.bottomInset,
       child: Offstage(
         offstage:
             !Visibility.of(context) || ModalRoute.isCurrentOf(context) == false,
         child: Material(
-          type: MaterialType.transparency,
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: _SideActions._gap,

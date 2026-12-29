@@ -15,6 +15,7 @@ import 'package:unn_mobile/core/models/schedule_activity/schedule_activity_mode.
 import 'package:unn_mobile/core/models/schedule_activity/schedule_activity_settings.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/settings/settings_screen_view_model.dart';
 import 'package:unn_mobile/shared/ui/layout/content_column.dart';
+import 'package:unn_mobile/shared/ui/layout/primary_pane.dart';
 import 'package:unn_mobile/ui/actions/custom_palette_share_action.dart';
 import 'package:unn_mobile/ui/theme/app_theme.dart';
 import 'package:unn_mobile/ui/theme/theme_palette.dart';
@@ -245,6 +246,7 @@ class _SettingsScreenViewState extends State<SettingsScreenView>
   Future<void> _logout(SettingsScreenViewModel model) async {
     final result = await showOkCancelAlertDialog(
       context: context,
+      builder: PrimaryPane.dialogBuilder(context),
       title: 'Выйти из аккаунта?',
       okLabel: 'Выйти',
       cancelLabel: 'Отмена',
@@ -264,12 +266,10 @@ class _SettingsScreenViewState extends State<SettingsScreenView>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Scaffold(
-      backgroundColor: colors.surfaceContainerLow,
       appBar: buildMainPageAppBar(
         context,
         contentConstraints: ContentColumn.settings,
         title: 'Настройки',
-        backgroundColor: colors.surfaceContainerLow,
       ),
       body: SafeArea(
         top: false,

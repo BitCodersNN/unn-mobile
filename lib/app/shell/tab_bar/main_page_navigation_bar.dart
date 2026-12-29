@@ -23,8 +23,6 @@ class MainPageNavigationBar extends StatefulWidget {
   final MainPageRouteConfiguration configuration;
   final TabBarPathsSaver savePaths;
 
-  static const navbarHeight = 60.0;
-
   const MainPageNavigationBar({
     required this.axis,
     required this.configuration,
@@ -73,7 +71,7 @@ class _MainPageNavigationBarState extends State<MainPageNavigationBar> {
               labels: labels,
               child: CupertinoTabBar(
                 key: _barKey,
-                height: MainPageNavigationBar.navbarHeight,
+                height: NavigationPlacement.barHeight,
                 backgroundColor: theme.colorScheme.surface,
                 activeColor: theme.colorScheme.primary,
                 inactiveColor: theme.colorScheme.onSurfaceVariant,

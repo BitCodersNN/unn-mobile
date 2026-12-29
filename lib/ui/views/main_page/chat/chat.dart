@@ -245,7 +245,7 @@ class ChatPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ColoredBox(
-      color: theme.colorScheme.surfaceContainerLow,
+      color: theme.scaffoldBackgroundColor,
       child: Center(
         child: SingleChildScrollView(
           primary: false,

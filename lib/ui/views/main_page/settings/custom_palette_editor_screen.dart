@@ -53,7 +53,6 @@ class CustomPaletteEditorScreen extends StatelessWidget {
       );
 
       return Scaffold(
-        backgroundColor: colors.surface,
         appBar: AdaptiveAppBar(
           title: Text(
             brightness == Brightness.dark
@@ -61,7 +60,6 @@ class CustomPaletteEditorScreen extends StatelessWidget {
                 : 'Своя светлая палитра',
           ),
           contentConstraints: ContentColumn.settings,
-          backgroundColor: colors.surface,
           actions: [
             MenuButton(
               entries: [

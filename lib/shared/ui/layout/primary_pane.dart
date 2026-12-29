@@ -2,6 +2,7 @@
 // Copyright 2026 BitCodersNN
 
 import 'package:flutter/material.dart';
+import 'package:unn_mobile/shared/ui/layout/overlay_anchor.dart';
 import 'package:unn_mobile/shared/ui/layout/window_layout.dart';
 
 /// Размещает страницу в одной области окна, сохраняя её состояние при сгибе.
@@ -16,6 +17,18 @@ class PrimaryPane extends StatelessWidget {
     this.backgroundColor,
     super.key,
   });
+
+  /// Для диалогов, чей маршрут не поддерживает anchorPoint.
+  static Widget Function(BuildContext, Widget) dialogBuilder(
+    BuildContext source,
+  ) {
+    final anchor = OverlayAnchor.centerOf(source);
+    return (_, child) => PrimaryPane(
+      anchorPoint: anchor,
+      backgroundColor: Colors.transparent,
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

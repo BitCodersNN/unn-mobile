@@ -40,51 +40,45 @@ class MorePage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      body: ValueListenableBuilder<bool>(
-        valueListenable: onlineStatus,
-        builder: (context, isOnline, _) {
-          final router = AppRouter.of(context);
-          final configuration = router.configuration;
-          final routes = configuration.tabs.last.subroutes
-              .where(
-                (route) => !route.isDisabled && (!route.onlineOnly || isOnline),
-              )
-              .toList(growable: false);
-          return ValueListenableBuilder<List<String>>(
-            valueListenable: preferences.moreMenuPaths,
-            builder: (context, savedPaths, _) {
-              final byPath = {
-                for (final route in routes) route.pagePath: route,
-              };
-              final ordered = MenuOrderPreferences.orderedPaths(
-                byPath.keys,
-                savedPaths,
-              ).map((path) => byPath[path]!).toList(growable: false);
-              return ContentColumn(
-                constraints: ContentColumn.settings,
-                child: ReorderableMenuList(
+  Widget build(BuildContext context) => Scaffold(
+    body: ValueListenableBuilder<bool>(
+      valueListenable: onlineStatus,
+      builder: (context, isOnline, _) {
+        final router = AppRouter.of(context);
+        final configuration = router.configuration;
+        final routes = configuration.tabs.last.subroutes
+            .where(
+              (route) => !route.isDisabled && (!route.onlineOnly || isOnline),
+            )
+            .toList(growable: false);
+        return ValueListenableBuilder<List<String>>(
+          valueListenable: preferences.moreMenuPaths,
+          builder: (context, savedPaths, _) {
+            final byPath = {for (final route in routes) route.pagePath: route};
+            final ordered = MenuOrderPreferences.orderedPaths(
+              byPath.keys,
+              savedPaths,
+            ).map((path) => byPath[path]!).toList(growable: false);
+            return ContentColumn(
+              constraints: ContentColumn.settings,
+              child: ReorderableMenuList(
+                routes: ordered,
+                header: _buildHeader(context, router),
+                itemBuilder: _buildDestination,
+                onReorder: (from, to) => _reorder(
+                  context,
                   routes: ordered,
-                  header: _buildHeader(context, router),
-                  itemBuilder: _buildDestination,
-                  onReorder: (from, to) => _reorder(
-                    context,
-                    routes: ordered,
-                    available: configuration.destinations,
-                    from: from,
-                    to: to,
-                  ),
+                  available: configuration.destinations,
+                  from: from,
+                  to: to,
                 ),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
+              ),
+            );
+          },
+        );
+      },
+    ),
+  );
 
   Future<void> _reorder(
     BuildContext context, {

@@ -28,6 +28,7 @@ class MainPageScaffold extends StatelessWidget {
     // Ветка с навигаторами остаётся на месте при смене оси панели.
     return WindowSafeArea(
       layout: layout,
+      bottomBarHeight: side ? null : NavigationPlacement.barHeight,
       child: Row(
         textDirection: TextDirection.ltr,
         children: [

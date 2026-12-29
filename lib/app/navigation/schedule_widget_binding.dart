@@ -54,10 +54,19 @@ class ScheduleWidgetBinding with WidgetsBindingObserver {
     }
   }
 
+  bool get _scheduleVisible =>
+      mainPageDestinationPath(
+        _router.router.routerDelegate.currentConfiguration.uri,
+      ) ==
+      MainPagePaths.schedule;
+
   void _requestOpen() {
-    _pendingOpen = true;
+    final alreadyVisible = _scheduleVisible;
+    _pendingOpen = !alreadyVisible;
     _router.requestDestination(MainPagePaths.schedule);
-    _openIfReady();
+    if (alreadyVisible) {
+      _onOpen();
+    }
   }
 
   void _onRouteChanged() {
@@ -72,21 +81,14 @@ class ScheduleWidgetBinding with WidgetsBindingObserver {
   }
 
   void _openIfReady() {
-    final uri = _router.router.routerDelegate.currentConfiguration.uri;
-    if (!_pendingOpen ||
-        mainPageDestinationPath(uri) != MainPagePaths.schedule) {
+    if (!_pendingOpen || !_scheduleVisible) {
       return;
     }
     _pendingOpen = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_disposed) {
-        return;
+      if (!_disposed && _scheduleVisible) {
+        _onOpen();
       }
-      final uri = _router.router.routerDelegate.currentConfiguration.uri;
-      if (mainPageDestinationPath(uri) != MainPagePaths.schedule) {
-        return;
-      }
-      _onOpen();
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
