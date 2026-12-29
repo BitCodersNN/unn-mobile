@@ -19,7 +19,7 @@ import 'package:unn_mobile/core/services/interfaces/schedule_widget/schedule_wid
 import 'package:unn_mobile/core/services/interfaces/schedule_widget/schedule_widget_service.dart';
 import 'package:unn_mobile/core/viewmodels/factories/main_page_routes_view_models_factory.dart';
 import 'package:unn_mobile/core/viewmodels/main_page/schedule/schedule_screen_view_model.dart';
-import 'package:unn_mobile/shared/infrastructure/window/ios_window_regions.dart';
+import 'package:unn_mobile/shared/infrastructure/window/window_regions.dart';
 import 'package:unn_mobile/ui/home_widget/schedule_appearance.dart';
 import 'package:unn_mobile/ui/theme/app_theme.dart';
 
@@ -34,7 +34,7 @@ class UnnMobile extends StatefulWidget {
   final LoggerService loggerService;
   final NavigationPreferences navigationPreferences;
   final AppRouter Function(Future<String?> initialDestination) createRouter;
-  final Stream<IosWindowRegions>? windowRegions;
+  final Stream<WindowRegions>? windowRegions;
 
   const UnnMobile({
     required this.themeController,
@@ -122,7 +122,7 @@ class _UnnMobileState extends State<UnnMobile> {
   }
 
   Widget _withWindowRegions(BuildContext context, Widget? child) =>
-      StreamBuilder<IosWindowRegions>(
+      StreamBuilder<WindowRegions>(
         stream: widget.windowRegions,
         builder: (context, snapshot) {
           final media = MediaQuery.of(context);

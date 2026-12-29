@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:unn_mobile/shared/ui/layout/window_layout.dart';
 import 'package:unn_mobile/shared/ui/layout/window_safe_area.dart';
 
 /// Область страницы после размещения навигации и системных панелей.
@@ -16,45 +17,49 @@ class PagePane extends StatelessWidget {
 
   const PagePane({required this.child, this.header, super.key});
 
+  ({EdgeInsets padding, double headerHeight, double gap}) _layout(
+    WindowLayout window,
+  ) {
+    final height = header?.preferredSize.height ?? 0.0;
+    final panes = window.panes;
+    // В режиме ноутбука список начинается под сгибом, если сверху
+    // помещается заголовок, а снизу хотя бы одна строка действий.
+    if (header != null &&
+        window.hasHorizontalFold &&
+        panes.length == 2 &&
+        panes.first.height >= height &&
+        panes.last.height >= _minBodyHeight) {
+      return (
+        padding: EdgeInsets.zero,
+        headerHeight: height,
+        gap: panes.last.top - window.bounds.top - height,
+      );
+    }
+    final page = window.contentPane;
+    return (
+      padding: window.insetsFor(page),
+      headerHeight: math.min(
+        height,
+        math.max(0.0, page.height - _minBodyHeight),
+      ),
+      gap: 0.0,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final window = WindowSafeArea.pageLayout(context, constraints.biggest);
-      final bounds = window.bounds;
-      final panes = window.panes;
+      final page = _layout(window);
       final bar = header;
-      var page = window.contentPane;
-      var gap = 0.0;
-
-      // В режиме ноутбука список начинается под сгибом, пока там
-      // помещается хотя бы одна строка с областью нажатия.
-      if (bar != null && window.hasHorizontalFold && panes.length == 2) {
-        final upper = panes.first;
-        final lower = panes.last;
-        final height = bar.preferredSize.height;
-        if (upper.height >= height && lower.height >= _minBodyHeight) {
-          page = bounds;
-          gap = lower.top - bounds.top - height;
-        }
-      }
-
-      final headerHeight = math.min(
-        bar?.preferredSize.height ?? 0.0,
-        math.max(0.0, page.height - _minBodyHeight),
-      );
       return Padding(
-        padding: EdgeInsets.fromLTRB(
-          page.left - bounds.left,
-          page.top - bounds.top,
-          bounds.right - page.right,
-          bounds.bottom - page.bottom,
-        ),
+        padding: page.padding,
         child: ClipRect(
           child: bar == null
               ? child
               : Scaffold(
                   appBar: PreferredSize(
-                    preferredSize: Size.fromHeight(headerHeight),
+                    preferredSize: Size.fromHeight(page.headerHeight),
                     child: SingleChildScrollView(
                       primary: false,
                       reverse: true,
@@ -65,7 +70,7 @@ class PagePane extends StatelessWidget {
                     ),
                   ),
                   body: Padding(
-                    padding: EdgeInsets.only(top: gap),
+                    padding: EdgeInsets.only(top: page.gap),
                     child: child,
                   ),
                 ),

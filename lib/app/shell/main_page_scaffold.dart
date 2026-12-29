@@ -19,40 +19,27 @@ class MainPageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layout = WindowLayout(MediaQuery.of(context));
-    final side =
-        NavigationPlacement.forLayout(layout) == NavigationPlacement.side;
-    final navigation = navigationBuilder(
-      side ? Axis.vertical : Axis.horizontal,
-    );
+    final placement = NavigationPlacement.forLayout(layout);
+    final navigation = navigationBuilder(placement.axis);
 
     // Ветка с навигаторами остаётся на месте при смене оси панели.
     return WindowSafeArea(
       layout: layout,
-      bottomBarHeight: side ? null : NavigationPlacement.barHeight,
+      bottomBarHeight: placement.isSide ? null : NavigationPlacement.barHeight,
       child: Row(
         textDirection: TextDirection.ltr,
         children: [
-          if (side) navigation else const SizedBox.shrink(),
+          if (placement.isSide) navigation else const SizedBox.shrink(),
           Expanded(
             child: Scaffold(
-              bottomNavigationBar: side ? null : _bottomBar(layout, navigation),
+              bottomNavigationBar: placement.isSide
+                  ? null
+                  : Padding(padding: placement.padding, child: navigation),
               body: body,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _bottomBar(WindowLayout layout, Widget navigation) {
-    final safe = layout.contentBounds(layout.bounds, avoidKeyboard: false);
-    final pane = layout.within(safe).contentPane;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: pane.left - safe.left,
-        right: safe.right - pane.right,
-      ),
-      child: navigation,
     );
   }
 }

@@ -4,20 +4,21 @@
 package ru.bitcodersnn.unnstudenthub.schedulewidget
 
 import android.content.Context
-import android.content.Intent
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import ru.bitcodersnn.unnstudenthub.BridgeChannels
 import ru.bitcodersnn.unnstudenthub.schedule.ScheduleAppearance
-import ru.bitcodersnn.unnstudenthub.schedule.ScheduleNavigation
 import ru.bitcodersnn.unnstudenthub.schedule.ScheduleSnapshotProvider
 import ru.bitcodersnn.unnstudenthub.scheduleactivity.ScheduleLiveUpdate
 
-class ScheduleWidgetBridge(context: Context, engine: FlutterEngine, initialIntent: Intent?) {
+internal class ScheduleWidgetBridge(
+    context: Context,
+    engine: FlutterEngine,
+    private val launch: ScheduleLaunch,
+) {
     private val context = context.applicationContext
     private val channel = MethodChannel(engine.dartExecutor.binaryMessenger, BridgeChannels.SCHEDULE_WIDGET)
-    private var pendingLaunch: Boolean = ScheduleNavigation.isScheduleIntent(initialIntent)
 
     init {
         channel.setMethodCallHandler { call, result ->
@@ -50,21 +51,17 @@ class ScheduleWidgetBridge(context: Context, engine: FlutterEngine, initialInten
                 }
                 result.success(null)
             }
-            "consumeLaunch" -> {
-                val value = pendingLaunch
-                pendingLaunch = false
-                result.success(value)
-            }
+            "consumeLaunch" -> result.success(launch.consume())
             else -> result.notImplemented()
         }
     }
 
-    fun onNewIntent(intent: Intent) {
-        if (!ScheduleNavigation.isScheduleIntent(intent)) return
+    fun openSchedule() {
+        if (!launch.requestOpen()) return
         channel.invokeMethod("openSchedule", null, object : MethodChannel.Result {
-            override fun success(result: Any?) { pendingLaunch = false }
-            override fun error(code: String, message: String?, details: Any?) { pendingLaunch = true }
-            override fun notImplemented() { pendingLaunch = true }
+            override fun success(result: Any?) = launch.complete(delivered = true)
+            override fun error(code: String, message: String?, details: Any?) = launch.complete(delivered = false)
+            override fun notImplemented() = launch.complete(delivered = false)
         })
     }
 

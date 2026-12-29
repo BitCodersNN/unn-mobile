@@ -24,19 +24,21 @@ class ListDetailLayout extends StatelessWidget {
 
   static const _dividerWidth = 1.0;
 
-  (Rect, Rect)? _columns(WindowLayout layout) {
+  ({Rect list, Rect detail})? _columns(WindowLayout layout) {
     final panes = layout.panes;
     if (panes.length == 2 && !layout.hasHorizontalFold) {
       final left = panes.first;
       final right = panes.last;
       if (left.width >= minListWidth && right.width >= minDetailWidth) {
-        return (left, right);
+        return (list: left, detail: right);
       }
       return null;
     }
-    final area = layout.bounds;
-    if (panes.length != 1 ||
-        area.width < minListWidth + _dividerWidth + minDetailWidth) {
+    if (panes.length != 1) {
+      return null;
+    }
+    final area = panes.single;
+    if (area.width < minListWidth + _dividerWidth + minDetailWidth) {
       return null;
     }
     final width = (area.width / 3).clamp(
@@ -45,8 +47,13 @@ class ListDetailLayout extends StatelessWidget {
     );
     final edge = area.left + width;
     return (
-      Rect.fromLTRB(area.left, area.top, edge, area.bottom),
-      Rect.fromLTRB(edge + _dividerWidth, area.top, area.right, area.bottom),
+      list: Rect.fromLTRB(area.left, area.top, edge, area.bottom),
+      detail: Rect.fromLTRB(
+        edge + _dividerWidth,
+        area.top,
+        area.right,
+        area.bottom,
+      ),
     );
   }
 
@@ -56,8 +63,8 @@ class ListDetailLayout extends StatelessWidget {
       final layout = WindowSafeArea.pageLayout(context, constraints.biggest);
       final columns = _columns(layout);
       final origin = layout.bounds.topLeft;
-      final left = (columns?.$1 ?? layout.contentPane).shift(-origin);
-      final right = (columns?.$2 ?? layout.contentPane).shift(-origin);
+      final left = (columns?.list ?? layout.contentPane).shift(-origin);
+      final right = (columns?.detail ?? layout.contentPane).shift(-origin);
       return Stack(
         fit: StackFit.expand,
         children: [

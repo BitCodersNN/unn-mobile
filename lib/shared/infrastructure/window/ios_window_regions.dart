@@ -4,17 +4,17 @@
 import 'dart:ui';
 
 import 'package:flutter/services.dart';
+import 'package:unn_mobile/shared/infrastructure/window/window_regions.dart';
 
-/// Активные области UIKit в логических координатах окна.
-class IosWindowRegions {
+abstract final class IosWindowRegions {
   static const _channel = EventChannel('unn_mobile/window_regions');
 
-  final Size _size;
-  final List<DisplayFeature> _features;
+  static Stream<WindowRegions> watch() =>
+      _channel.receiveBroadcastStream().map(fromMessage);
 
-  factory IosWindowRegions.fromMessage(Map<Object?, Object?> data) {
+  static WindowRegions fromMessage(Object? data) {
     if (data case {'width': final num width, 'height': final num height}) {
-      return IosWindowRegions._(Size(width.toDouble(), height.toDouble()), [
+      return WindowRegions(Size(width.toDouble(), height.toDouble()), [
         for (final rect in _rects(data['divisions']))
           DisplayFeature(
             bounds: rect,
@@ -29,22 +29,7 @@ class IosWindowRegions {
           ),
       ]);
     }
-    return const IosWindowRegions._(Size.zero, []);
-  }
-
-  const IosWindowRegions._(this._size, this._features);
-
-  static Stream<IosWindowRegions> watch() => _channel
-      .receiveBroadcastStream()
-      .cast<Map<Object?, Object?>>()
-      .map(IosWindowRegions.fromMessage);
-
-  /// При повороте Flutter и UIKit могут обновить размеры в разных кадрах.
-  List<DisplayFeature> featuresFor(Size size, List<DisplayFeature> existing) {
-    if (size != _size || _features.isEmpty) {
-      return existing;
-    }
-    return {...existing, ..._features}.toList();
+    return WindowRegions(Size.zero, const []);
   }
 
   static Iterable<Rect> _rects(Object? value) sync* {

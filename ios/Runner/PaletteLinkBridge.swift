@@ -7,18 +7,14 @@ import Flutter
 final class PaletteLinkBridge {
     private let channel: FlutterMethodChannel
     private var pendingLink: String?
-    private var launchLink: String?
-    private var launchDeadline: Date?
+    private var dartReady = false
+    private var launchEcho: (link: String, deadline: Date)?
 
-    init(messenger: FlutterBinaryMessenger, initialURL: URL?) {
+    init(messenger: FlutterBinaryMessenger) {
         channel = FlutterMethodChannel(
             name: ScheduleConstants.paletteLinkChannel,
             binaryMessenger: messenger
         )
-        let initialLink = Self.isPaletteURL(initialURL) ? initialURL?.absoluteString : nil
-        pendingLink = initialLink
-        launchLink = initialLink
-        launchDeadline = initialLink == nil ? nil : Date().addingTimeInterval(2)
         channel.setMethodCallHandler { [weak self] call, result in
             self?.handle(call, result: result)
         }
@@ -27,12 +23,9 @@ final class PaletteLinkBridge {
     private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "consumeInitialLink":
+            dartReady = true
             let link = pendingLink
             pendingLink = nil
-            if let launchDeadline, Date() >= launchDeadline {
-                launchLink = nil
-                self.launchDeadline = nil
-            }
             result(link)
         default:
             result(FlutterMethodNotImplemented)
@@ -42,14 +35,19 @@ final class PaletteLinkBridge {
     func handleURL(_ url: URL) -> Bool {
         guard Self.isPaletteURL(url) else { return false }
         let link = url.absoluteString
-        let isLaunchEcho = link == launchLink && launchDeadline.map { Date() < $0 } == true
-        if link == pendingLink || isLaunchEcho {
-            launchLink = nil
-            launchDeadline = nil
+        guard dartReady else {
+            pendingLink = link
+            launchEcho = (link, Date().addingTimeInterval(2))
             return true
         }
-        launchLink = nil
-        launchDeadline = nil
+        let echo = launchEcho
+        launchEcho = nil
+        if let echo, echo.link == link, Date() < echo.deadline {
+            return true
+        }
+        if pendingLink == link {
+            return true
+        }
         channel.invokeMethod("openPaletteLink", arguments: link) { [weak self] result in
             let failed = result is FlutterError || (result as? NSObject) == FlutterMethodNotImplemented
             if failed {

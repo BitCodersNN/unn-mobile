@@ -7,13 +7,13 @@ import WidgetKit
 @MainActor
 final class ScheduleWidgetBridge {
     private let channel: FlutterMethodChannel
-    private var pendingLaunch: Bool
+    private var pendingLaunch = false
+    private var dartReady = false
     private let snapshotProvider = ScheduleSnapshotProvider()
 
-    init(messenger: FlutterBinaryMessenger, initialURL: URL?) {
+    init(messenger: FlutterBinaryMessenger) {
         channel = FlutterMethodChannel(name: ScheduleConstants.widgetChannel,
                                        binaryMessenger: messenger)
-        pendingLaunch = ScheduleNavigation.isScheduleURL(initialURL)
         channel.setMethodCallHandler { [weak self] call, result in
             self?.handle(call, result: result)
         }
@@ -49,6 +49,7 @@ final class ScheduleWidgetBridge {
             if changed { reloadSchedule() }
             result(nil)
         case "consumeLaunch":
+            dartReady = true
             let launch = pendingLaunch
             pendingLaunch = false
             result(launch)
@@ -66,6 +67,10 @@ final class ScheduleWidgetBridge {
 
     func handleURL(_ url: URL) -> Bool {
         guard ScheduleNavigation.isScheduleURL(url) else { return false }
+        guard dartReady else {
+            pendingLaunch = true
+            return true
+        }
         channel.invokeMethod("openSchedule", arguments: nil) { [weak self] result in
             self?.pendingLaunch = result is FlutterError || (result as? NSObject) == FlutterMethodNotImplemented
         }

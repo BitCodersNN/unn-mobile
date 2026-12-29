@@ -18,9 +18,11 @@ final class SceneDelegate: FlutterSceneDelegate {
         options connectionOptions: UIScene.ConnectionOptions
     ) {
         super.scene(scene, willConnectTo: session, options: connectionOptions)
-        if let controller = window?.rootViewController as? FlutterViewController {
-            WindowRegionsView.attach(to: controller)
-        }
+        let delegate = UIApplication.shared.delegate as? AppDelegate
+        delegate?.connect(
+            window?.rootViewController as? FlutterViewController,
+            urls: connectionOptions.urlContexts.map(\.url)
+        )
     }
 
     override func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {

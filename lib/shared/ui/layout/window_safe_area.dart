@@ -33,18 +33,18 @@ class WindowSafeArea extends StatelessWidget {
   /// навигации, снизу — вкладки или клавиатура.
   static WindowLayout pageLayout(BuildContext context, Size size) {
     final area = context.dependOnInheritedWidgetOfExactType<_WindowArea>();
-    final media = MediaQuery.of(context);
+    final window = area?.window ?? WindowLayout(MediaQuery.of(context));
     final origin = area == null
         ? Offset.zero
         : Offset(area.topRight.dx - size.width, area.topRight.dy);
-    return WindowLayout(media, parent: origin & size);
+    return window.within(origin & size);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final media = MediaQuery.of(context);
-    final window = layout ?? WindowLayout(media);
+    final window = layout ?? WindowLayout(MediaQuery.of(context));
+    final media = window.media;
     final extra = window.insetsFor(window.avoidCutouts(window.bounds));
     final hasSideStatusBar =
         theme.platform == TargetPlatform.iOS && window.hasSingleSideInset;
@@ -73,6 +73,7 @@ class WindowSafeArea extends StatelessWidget {
         child: SafeArea(
           minimum: minimum,
           child: _WindowArea(
+            window: window,
             topRight: Offset(
               window.bounds.right - math.max(padding.right, minimum.right),
               window.bounds.top + math.max(padding.top, minimum.top),
@@ -91,11 +92,13 @@ class WindowSafeArea extends StatelessWidget {
 }
 
 class _WindowArea extends InheritedWidget {
+  final WindowLayout window;
   final Offset topRight;
   final Rect? side;
   final double? adjacentBarHeight;
 
   const _WindowArea({
+    required this.window,
     required this.topRight,
     required this.side,
     required this.adjacentBarHeight,
@@ -104,6 +107,8 @@ class _WindowArea extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_WindowArea oldWidget) =>
+      oldWidget.window.media != window.media ||
+      oldWidget.window.bounds != window.bounds ||
       oldWidget.topRight != topRight ||
       oldWidget.side != side ||
       oldWidget.adjacentBarHeight != adjacentBarHeight;

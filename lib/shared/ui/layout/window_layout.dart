@@ -9,14 +9,13 @@ enum WindowWidth { compact, medium, expanded }
 
 /// Границы окна или родительской панели в логических пикселях окна.
 class WindowLayout {
-  final MediaQueryData _media;
+  final MediaQueryData media;
   final Rect bounds;
   final List<Rect> panes;
 
-  factory WindowLayout(MediaQueryData media, {Rect? parent}) {
+  factory WindowLayout(MediaQueryData media) {
     final window = Offset.zero & media.size;
-    final bounds = parent == null ? window : window.intersect(parent);
-    if (bounds.isEmpty) {
+    if (window.isEmpty) {
       return WindowLayout._(media, Rect.zero, const []);
     }
     final dividers = media.displayFeatures.where(
@@ -30,17 +29,41 @@ class WindowLayout {
       },
     );
     // Сначала делим всё окно. Сгиб вне родителя не должен менять его границы.
-    final panes = DisplayFeatureSubScreen.subScreensInBounds(
-      window,
-      dividers.map((feature) => feature.bounds),
-    ).map(bounds.intersect).where((pane) => !pane.isEmpty);
-    return WindowLayout._(media, bounds, List.unmodifiable(panes));
+    var panes = [window];
+    for (final divider in dividers) {
+      // Flutter делит прямоугольник по всей длине сгиба. Параллельный
+      // шарнир за пределами панели не должен расширять её до своего края.
+      panes = [
+        for (final pane in panes)
+          if (pane.overlaps(divider.bounds))
+            ...DisplayFeatureSubScreen.subScreensInBounds(pane, [
+              divider.bounds,
+            ])
+          else
+            pane,
+      ];
+    }
+    return WindowLayout._(media, window, List.unmodifiable(panes));
   }
 
-  const WindowLayout._(this._media, this.bounds, this.panes);
+  const WindowLayout._(this.media, this.bounds, this.panes);
 
-  WindowLayout within(Rect area) =>
-      WindowLayout(_media, parent: bounds.intersect(area));
+  WindowLayout within(Rect area) {
+    final clipped = bounds.intersect(area);
+    if (clipped == bounds) {
+      return this;
+    }
+    if (clipped.isEmpty) {
+      return WindowLayout._(media, Rect.zero, const []);
+    }
+    return WindowLayout._(
+      media,
+      clipped,
+      List.unmodifiable(
+        panes.map(clipped.intersect).where((pane) => !pane.isEmpty),
+      ),
+    );
+  }
 
   WindowWidth get widthClass => switch (bounds.width) {
     < 600 => WindowWidth.compact,
@@ -66,16 +89,25 @@ class WindowLayout {
       a.width * a.height >= b.width * b.height ? a : b;
 
   bool get hasSingleSideInset =>
-      (_media.viewPadding.left > 0) != (_media.viewPadding.right > 0);
+      (media.viewPadding.left > 0) != (media.viewPadding.right > 0);
 
   /// Если точка попала на шарнир, выбираем ближайшую доступную область.
-  Rect paneFor(Offset? point) {
-    if (point == null || panes.length < 2) {
-      return panes.firstOrNull ?? bounds;
+  Rect paneFor(Offset? point, {bool avoidKeyboard = false}) {
+    if (panes.length < 2) {
+      return contentPane;
     }
-    var closest = panes.first;
+    final candidates = avoidKeyboard
+        ? panes.where((pane) => !contentBounds(pane).isEmpty).toList()
+        : panes;
+    if (candidates.isEmpty) {
+      return contentPane;
+    }
+    if (point == null) {
+      return candidates.reduce(_largerArea);
+    }
+    var closest = candidates.first;
     var distance = double.infinity;
-    for (final pane in panes) {
+    for (final pane in candidates) {
       final nearest = Offset(
         point.dx.clamp(pane.left, pane.right),
         point.dy.clamp(pane.top, pane.bottom),
@@ -90,7 +122,7 @@ class WindowLayout {
   }
 
   Rect popupBounds(Offset point) {
-    final area = contentBounds(paneFor(point));
+    final area = contentBounds(paneFor(point, avoidKeyboard: true));
     const margins = EdgeInsets.symmetric(horizontal: 16, vertical: 12);
     final inset = margins.deflateRect(area);
     return inset.isEmpty ? area : inset;
@@ -99,7 +131,7 @@ class WindowLayout {
   /// Свободная часть бокового отступа рядом с угловой системной областью.
   /// Обычного отступа без данных об области недостаточно для размещения кнопок.
   Rect? get freeSideArea {
-    final padding = _media.viewPadding;
+    final padding = media.viewPadding;
     final safe = contentBounds(bounds);
     if (safe.isEmpty || !hasSingleSideInset) {
       return null;
@@ -119,7 +151,7 @@ class WindowLayout {
           );
     var free = strip;
     var hasCornerRegion = false;
-    for (final feature in _media.displayFeatures) {
+    for (final feature in media.displayFeatures) {
       final rect = feature.bounds;
       if (!strip.overlaps(rect)) {
         continue;
@@ -139,19 +171,19 @@ class WindowLayout {
     return hasCornerRegion && free.width == strip.width ? free : null;
   }
 
-  /// Отступы от краёв всего окна до выбранной области.
+  /// Отступы внутри текущей области, в том числе после [within].
   EdgeInsets insetsFor(Rect area) => EdgeInsets.fromLTRB(
-    area.left,
-    area.top,
-    _media.size.width - area.right,
-    _media.size.height - area.bottom,
+    area.left - bounds.left,
+    area.top - bounds.top,
+    bounds.right - area.right,
+    bounds.bottom - area.bottom,
   );
 
   /// Убирает только вырезы, которые не закрыты системными отступами.
   Rect avoidCutouts(Rect pane) {
-    final safe = _media.viewPadding.deflateRect(Offset.zero & _media.size);
+    final safe = media.viewPadding.deflateRect(Offset.zero & media.size);
     var area = pane;
-    for (final feature in _media.displayFeatures) {
+    for (final feature in media.displayFeatures) {
       if (feature.type == DisplayFeatureType.cutout &&
           area.intersect(safe).overlaps(feature.bounds)) {
         area = _avoidCutout(area, feature.bounds);
@@ -163,10 +195,10 @@ class WindowLayout {
   /// Свободная область панели. Для постоянной навигации клавиатуру игнорируем.
   Rect contentBounds(Rect pane, {bool avoidKeyboard = true}) {
     final insets = avoidKeyboard
-        ? _media.padding + _media.viewInsets
-        : _media.viewPadding;
+        ? media.padding + media.viewInsets
+        : media.viewPadding;
     final area = avoidCutouts(pane)
-        .intersect(insets.deflateRect(Offset.zero & _media.size));
+        .intersect(insets.deflateRect(Offset.zero & media.size));
     return area.isEmpty ? Rect.zero : area;
   }
 
