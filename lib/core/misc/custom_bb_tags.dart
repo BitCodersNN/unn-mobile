@@ -2,9 +2,9 @@
 // Copyright 2025 BitCodersNN
 
 import 'package:bbob_dart/bbob_dart.dart' as bbob;
-import 'package:flutter/material.dart';
 import 'package:flutter_bbcode/flutter_bbcode.dart';
 import 'package:injector/injector.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/constants/api/protocol_type.dart';
 import 'package:unn_mobile/core/misc/hex_color.dart';
 import 'package:unn_mobile/core/misc/html_utils/html_widget_callbacks.dart';

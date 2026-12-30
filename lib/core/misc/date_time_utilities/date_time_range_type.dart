@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/misc/date_time_utilities/date_time_ranges.dart';
 
 typedef DateRangeBuilder = DateTimeRange Function({

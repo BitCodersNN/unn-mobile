@@ -6,10 +6,9 @@
 
 ## Требования
 
-- **Flutter SDK**: `3.47.9` (актуальная версия проекта указана в [`pubspec.yaml`](../pubspec.yaml)).
-  > Если на более новой версии Flutter возникают ошибки компиляции, переключитесь на версию `3.47.9` ([документация Flutter](https://docs.flutter.dev/install/upgrade#switch-to-a-specific-flutter-version)).
-- **Dart SDK**: `>=3.13.0 <4.0.0` (поставляется вместе с Flutter).
-- **Android**: JDK 17, Android SDK (Gradle `9.3.1`, AGP `9.1.0`, Kotlin `2.4.0`).
+- **Flutter SDK** `3.50.4` (stable). Для локальной сборки и CI используйте версию из [`pubspec.yaml`](../pubspec.yaml). [Как переключить версию Flutter](https://docs.flutter.dev/install/upgrade#switch-to-a-specific-flutter-version).
+- **Dart SDK** `3.14.4` входит в состав Flutter 3.50.4.
+- **Android**: JDK 17, Android SDK (Gradle `9.3.1`, AGP `9.1.1`, Kotlin `2.4.10`).
 - **iOS**: macOS, Xcode, CocoaPods (цель сборки: iOS `15.0+`).
 - **Firebase**: собственный проект в [Firebase Console](https://console.firebase.google.com/) и установленный [Firebase CLI](https://firebase.google.com/docs/cli#setup_update_cli).
 
@@ -101,12 +100,12 @@ flutter build ipa --no-codesign
 
 ## Проверка кода
 
-Перед открытием Pull Request убедитесь, что форматирование и статический анализатор проходят без ошибок (так же, как в [CI-пайплайне](../.github/workflows/flutter.yml)):
+Перед открытием Pull Request проверьте форматирование, запустите статический анализ и тесты.
 
 ```bash
-dart format --set-exit-if-changed ./lib/
-flutter analyze lib
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze lib test
+flutter test
 ```
 
-> [!NOTE]
-> Набор автоматических Dart-тестов (каталог `test/`) в репозитории на данный момент отсутствует; проверка в CI выполняется через `dart format` и `flutter analyze lib`.
+[CI](../.github/workflows/flutter.yml) проверяет форматирование и запускает статический анализ каталога `lib/`.

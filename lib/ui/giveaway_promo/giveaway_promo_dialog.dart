@@ -4,8 +4,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/misc/giveaway_promo/giveaway_promo_manager.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/core/misc/hex_color.dart';

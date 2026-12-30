@@ -6,8 +6,8 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:injector/injector.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/models/common/online_status_data.dart';
 
 /// Данный виджет отслеживает состояние онлайн/оффлайн

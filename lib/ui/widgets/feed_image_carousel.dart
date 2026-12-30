@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/ui/widgets/image_page_counter.dart';
 import 'package:unn_mobile/ui/widgets/image_viewer_screen.dart';

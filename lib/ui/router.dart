@@ -4,8 +4,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/constants/main_page_paths.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/ui/main_page_locations.dart';
@@ -267,6 +267,7 @@ class AppRouter extends ChangeNotifier {
         ],
       ),
       StatefulShellRoute(
+        notifyRootObserver: false,
         navigatorContainerBuilder: (context, shell, children) =>
             ThemeAwareIndexedStack(
               index: shell.currentIndex,

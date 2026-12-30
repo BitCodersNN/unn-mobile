@@ -4,7 +4,7 @@
 import 'dart:async';
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/misc/logging/diagnostic_event.dart';
 import 'package:unn_mobile/core/misc/logging/diagnostic_sanitizer.dart';
 import 'package:unn_mobile/core/services/interfaces/common/logger_service.dart';

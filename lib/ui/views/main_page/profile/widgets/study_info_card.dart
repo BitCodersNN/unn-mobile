@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2025 BitCodersNN
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/models/profile/student/student_data.dart';
 import 'package:unn_mobile/ui/views/main_page/profile/widgets/profile_card.dart';
 import 'package:unn_mobile/ui/views/main_page/profile/widgets/profile_info_tile.dart';

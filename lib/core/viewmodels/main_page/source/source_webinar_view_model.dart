@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2025 BitCodersNN
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/models/distance_learning/webinar.dart';
 import 'package:unn_mobile/core/viewmodels/base_view_model.dart';
 

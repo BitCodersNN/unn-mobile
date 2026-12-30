@@ -14,7 +14,7 @@
   **Неофициальное мобильное приложение для Портала ННГУ им. Н.И. Лобачевского (UNN Portal)**
 
   [![Version](https://img.shields.io/badge/version-0.7.0-00BBB0?style=flat-square)](https://github.com/BitCodersNN/unn-mobile/releases)
-  [![Flutter](https://img.shields.io/badge/Flutter-3.47.9-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
+  [![Flutter](https://img.shields.io/badge/Flutter-3.50.4-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
   [![License](https://img.shields.io/github/license/BitCodersNN/unn-mobile?style=flat-square&color=blue)](LICENSE)
   [![GitHub Downloads](https://img.shields.io/github/downloads/BitCodersNN/unn-mobile/total?style=flat-square&label=GitHub%20Releases&color=24292e)](https://github.com/BitCodersNN/unn-mobile/releases)
   [![RuStore](https://img.shields.io/badge/RuStore-6000%2B%20%E2%98%854.6-0077FF?style=flat-square)](https://www.rustore.ru/catalog/app/ru.unn.unn_mobile)
