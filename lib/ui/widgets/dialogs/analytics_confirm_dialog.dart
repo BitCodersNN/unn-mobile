@@ -2,8 +2,8 @@
 // Copyright 2026 BitCodersNN
 
 import 'package:adaptive_dialog/adaptive_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:injector/injector.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/services/interfaces/common/message_ignore_service.dart';
 

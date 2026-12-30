@@ -2,7 +2,7 @@
 // Copyright 2025 BitCodersNN
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/models/profile/user_data.dart';
 
 ImageProvider<Object>? getUserAvatar(UserData? userData) =>

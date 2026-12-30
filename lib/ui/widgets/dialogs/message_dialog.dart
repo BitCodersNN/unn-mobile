@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2025 BitCodersNN
 
-import 'package:flutter/material.dart';
 import 'package:injector/injector.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/services/interfaces/common/message_ignore_service.dart';
 import 'package:unn_mobile/ui/widgets/adaptive_dialog_action.dart';
 

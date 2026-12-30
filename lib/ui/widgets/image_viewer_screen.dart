@@ -2,8 +2,8 @@
 // Copyright 2026 BitCodersNN
 
 import 'package:extended_image/extended_image.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/ui/widgets/image_page_counter.dart';
 
 Future<void> showImageViewer(

@@ -2,9 +2,9 @@
 // Copyright 2026 BitCodersNN
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:injector/injector.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/constants/main_page_paths.dart';
 import 'package:unn_mobile/core/misc/app_settings.dart';
 import 'package:unn_mobile/core/misc/birthday/birthday_greeting_manager.dart';

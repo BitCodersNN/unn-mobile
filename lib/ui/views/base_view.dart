@@ -4,8 +4,8 @@
 // Нужно это учитывать, но проблем пока с этим не было
 // ignore_for_file: unsafe_variance
 
-import 'package:flutter/material.dart';
 import 'package:injector/injector.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:unn_mobile/core/viewmodels/base_view_model.dart';
 

@@ -2,7 +2,7 @@
 // Copyright 2026 BitCodersNN
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/misc/feed/feed_image_request.dart';
 import 'package:unn_mobile/core/misc/haptic_utils.dart';
 import 'package:unn_mobile/ui/widgets/image_viewer_screen.dart';

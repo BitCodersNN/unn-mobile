@@ -4,7 +4,7 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/core/misc/feed/feed_image_request.dart';
 import 'package:unn_mobile/ui/views/main_page/feed/functions/feed_image_viewer.dart';
 import 'package:unn_mobile/ui/widgets/feed_image_carousel.dart';

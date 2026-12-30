@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/widgets/editor/hex_color_header.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/widgets/editor/hsv_spectrum_panel.dart';
 import 'package:unn_mobile/ui/views/main_page/settings/widgets/editor/hsv_value_slider.dart';

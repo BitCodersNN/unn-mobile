@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 BitCodersNN
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:unn_mobile/ui/views/main_page/tab_bar/tab_bar_label_layout.dart';
 
 class TabBarItemContent extends StatelessWidget {

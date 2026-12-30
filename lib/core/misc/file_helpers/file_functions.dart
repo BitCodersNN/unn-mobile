@@ -96,14 +96,10 @@ Future<Iterable<String>?> openUploadFilePicker({required bool gallery}) async {
     final uriStrings = locations?.cast<String>() ?? [];
     return resolveAndroidContentUris(uriStrings);
   } else {
-    final FilePickerResult? result = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: gallery ? FileType.media : FileType.any,
-      allowMultiple: true,
     );
-    if (result == null) {
-      return [];
-    }
-    return result.paths.nonNulls.cast<String>().toList();
+    return files.map((file) => file.path).nonNulls.toList();
   }
 }
 
